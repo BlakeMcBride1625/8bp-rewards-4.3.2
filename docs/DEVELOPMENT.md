@@ -37,8 +37,8 @@ Local setup, environment configuration, scripts, and development workflow.
 ## Installation
 
 ```bash
-git clone https://github.com/BlakeMcBride1625/8bp-rewards-5.0-Public.git
-cd 8bp-rewards-5.0-Public
+git clone https://github.com/gitEpildev/8bp-rewards-5.2-Public.git
+cd 8bp-rewards-5.2-Public
 
 # Install root dependencies
 npm install

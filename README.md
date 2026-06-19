@@ -38,8 +38,8 @@ Backend API (Node.js + Express + TypeScript)
 ### Setup
 
 ```bash
-git clone https://github.com/BlakeMcBride1625/8bp-rewards-5.0-Public.git
-cd 8bp-rewards-5.0-Public
+git clone https://github.com/gitEpildev/8bp-rewards-5.2-Public.git
+cd 8bp-rewards-5.2-Public
 
 npm install
 cd frontend && npm install && cd ..
@@ -96,8 +96,14 @@ npm run build && npm start  # production
 
 ## Author
 
-**Blake McBride** - [@BlakeMcBride1625](https://github.com/BlakeMcBride1625)
+**Epildev** - [GitEpildev](https://github.com/GitEpildev)
+
+- Website: [developer.epildevconnect.uk](https://developer.epildevconnect.uk/)
+- Discord: Epildev
+- Company: [Epildevconnect Ltd](https://find-and-update.company-information.service.gov.uk/company/17247566) (Company No. 17247566), registered in England and Wales
 
 ## Licence
 
-MIT
+MIT License with Additional Terms. See [LICENSE](./LICENSE) for full terms.
+
+Copyright (c) 2026 Epildevconnect Ltd (Epildev)
