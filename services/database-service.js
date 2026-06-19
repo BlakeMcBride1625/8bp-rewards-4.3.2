@@ -109,32 +109,32 @@ class DatabaseService {
 
       if (filter.eightBallPoolId) {
         paramCount++;
-        sql += `WHERE eight_ball_pool_id = $${paramCount}`;
+        sql += ` WHERE eight_ball_pool_id = $${paramCount}`;
         params.push(filter.eightBallPoolId);
       }
 
       if (filter.status) {
         paramCount++;
-        sql += paramCount === 1 ? 'WHERE': 'AND';
-        sql += `status = $${paramCount}`;
+        sql += paramCount === 1 ? ' WHERE' : ' AND';
+        sql += ` status = $${paramCount}`;
         params.push(filter.status);
       }
 
       if (filter.claimedAt && filter.claimedAt.$gte) {
         paramCount++;
-        sql += paramCount === 1 ? 'WHERE': 'AND';
-        sql += `claimed_at >= $${paramCount}`;
+        sql += paramCount === 1 ? ' WHERE' : ' AND';
+        sql += ` claimed_at >= $${paramCount}`;
         params.push(filter.claimedAt.$gte);
       }
 
       if (filter.claimedAt && filter.claimedAt.$lte) {
         paramCount++;
-        sql += paramCount === 1 ? 'WHERE': 'AND';
-        sql += `claimed_at <= $${paramCount}`;
+        sql += paramCount === 1 ? ' WHERE' : ' AND';
+        sql += ` claimed_at <= $${paramCount}`;
         params.push(filter.claimedAt.$lte);
       }
 
-      sql += 'ORDER BY claimed_at DESC';
+      sql += ' ORDER BY claimed_at DESC';
 
       const result = await client.query(sql, params);
       return result.rows.map(row => ({
@@ -189,7 +189,7 @@ class DatabaseService {
             WHERE source_module IN ('claimer', 'scheduler', 'first-time-claim')
               AND (
                 validation_result->>'isValid'= 'false'
-                OR validation_result->>'status'= 'failed'
+                OR validation_result->>'status' = 'failed'
               )
           `
         );
@@ -233,18 +233,18 @@ class DatabaseService {
 
       if (filter.eightBallPoolId) {
         paramCount++;
-        sql += `WHERE eight_ball_pool_id = $${paramCount}`;
+        sql += ` WHERE eight_ball_pool_id = $${paramCount}`;
         params.push(filter.eightBallPoolId);
       }
 
       if (filter.createdAt && filter.createdAt.$gte) {
         paramCount++;
-        sql += paramCount === 1 ? 'WHERE': 'AND';
-        sql += `created_at >= $${paramCount}`;
+        sql += paramCount === 1 ? ' WHERE' : ' AND';
+        sql += ` created_at >= $${paramCount}`;
         params.push(filter.createdAt.$gte);
       }
 
-      sql += 'ORDER BY created_at DESC';
+      sql += ' ORDER BY created_at DESC';
 
       const result = await client.query(sql, params);
       return result.rows.map(row => ({
@@ -503,33 +503,33 @@ class DatabaseService {
       
       if (filters.uniqueId) {
         paramCount++;
-        query += `AND unique_id = $${paramCount}`;
+        query += ` AND unique_id = $${paramCount}`;
         values.push(filters.uniqueId);
       }
       
       if (filters.sourceModule) {
         paramCount++;
-        query += `AND source_module = $${paramCount}`;
+        query += ` AND source_module = $${paramCount}`;
         values.push(filters.sourceModule);
       }
       
       if (filters.startDate) {
         paramCount++;
-        query += `AND timestamp >= $${paramCount}`;
+        query += ` AND timestamp >= $${paramCount}`;
         values.push(filters.startDate);
       }
       
       if (filters.endDate) {
         paramCount++;
-        query += `AND timestamp <= $${paramCount}`;
+        query += ` AND timestamp <= $${paramCount}`;
         values.push(filters.endDate);
       }
       
-      query += `ORDER BY timestamp DESC`;
+      query += ` ORDER BY timestamp DESC`;
       
       if (filters.limit) {
         paramCount++;
-        query += `LIMIT $${paramCount}`;
+        query += ` LIMIT $${paramCount}`;
         values.push(filters.limit);
       }
       

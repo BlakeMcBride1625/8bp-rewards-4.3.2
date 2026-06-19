@@ -391,7 +391,7 @@ export class DatabaseService {
             WHERE source_module IN ('claimer', 'scheduler', 'first-time-claim')
               AND (
                 validation_result->>'isValid'= 'false'
-                OR validation_result->>'status'= 'failed'
+                OR validation_result->>'status' = 'failed'
               )
           `
         );
@@ -571,33 +571,33 @@ export class DatabaseService {
       
       if (filters.uniqueId) {
         paramCount++;
-        query += `AND unique_id = $${paramCount}`;
+        query += ` AND unique_id = $${paramCount}`;
         values.push(filters.uniqueId);
       }
       
       if (filters.sourceModule) {
         paramCount++;
-        query += `AND source_module = $${paramCount}`;
+        query += ` AND source_module = $${paramCount}`;
         values.push(filters.sourceModule);
       }
       
       if (filters.startDate) {
         paramCount++;
-        query += `AND timestamp >= $${paramCount}`;
+        query += ` AND timestamp >= $${paramCount}`;
         values.push(filters.startDate);
       }
       
       if (filters.endDate) {
         paramCount++;
-        query += `AND timestamp <= $${paramCount}`;
+        query += ` AND timestamp <= $${paramCount}`;
         values.push(filters.endDate);
       }
       
-      query += `ORDER BY timestamp DESC`;
+      query += ` ORDER BY timestamp DESC`;
       
       if (filters.limit) {
         paramCount++;
-        query += `LIMIT $${paramCount}`;
+        query += ` LIMIT $${paramCount}`;
         values.push(filters.limit);
       }
       

@@ -15,6 +15,7 @@ import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import UserDashboardPage from './pages/UserDashboardPage';
 import DashboardSelectionPage from './pages/DashboardSelectionPage';
 import FAQPage from './pages/FAQPage';
+import ActiveServicesPage from './pages/ActiveServicesPage';
 
 const ExternalRedirect: React.FC<{ url: string }> = ({ url }) => {
   useEffect(() => { window.location.href = url; }, [url]);
@@ -35,6 +36,7 @@ function App() {
                 <Route path="/deregister" element={<DeRegisterPage />} />
                 <Route path="/dashboard-selection" element={<DashboardSelectionPage />} />
                 <Route path="/admin-dashboard" element={<AdminDashboardPage />} />
+                <Route path="/active-services" element={<ActiveServicesPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/leaderboard" element={<LeaderboardPage />} />
                 <Route path="/developer" element={<ExternalRedirect url="https://developer.epildevconnect.uk" />} />

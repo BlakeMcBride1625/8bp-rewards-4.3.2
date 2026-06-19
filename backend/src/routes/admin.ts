@@ -435,16 +435,16 @@ router.get('/registrations', throttleAdminRequest, async (req, res) => {
     let paramCount = 0;
 
     if (search) {
-      sql += `AND (eight_ball_pool_id ILIKE $${++paramCount} OR username ILIKE $${++paramCount})`;
+      sql += ` AND (eight_ball_pool_id ILIKE $${++paramCount} OR username ILIKE $${++paramCount})`;
       const searchPattern = `%${search}%`;
       values.push(searchPattern, searchPattern);
     }
 
-    sql += 'ORDER BY created_at DESC';
+    sql += ' ORDER BY created_at DESC';
     
     // Apply pagination
     const offset = (page - 1) * limit;
-    sql += `LIMIT $${++paramCount} OFFSET $${++paramCount}`;
+    sql += ` LIMIT $${++paramCount} OFFSET $${++paramCount}`;
     values.push(limit, offset);
 
     const result = await dbService.executeQuery(sql, values);
@@ -455,7 +455,7 @@ router.get('/registrations', throttleAdminRequest, async (req, res) => {
     let countParamCount = 0;
     
     if (search) {
-      countSql += `AND (eight_ball_pool_id ILIKE $${++countParamCount} OR username ILIKE $${++countParamCount})`;
+      countSql += ` AND (eight_ball_pool_id ILIKE $${++countParamCount} OR username ILIKE $${++countParamCount})`;
       const searchPattern = `%${search}%`;
       countValues.push(searchPattern, searchPattern);
     }
@@ -976,19 +976,19 @@ router.get('/logs', throttleAdminRequest, async (req, res) => {
       let paramCount = 0;
       
       if (level) {
-        query += `AND level = $${++paramCount}`;
+        query += ` AND level = $${++paramCount}`;
         queryParams.push(level);
       }
       if (service) {
-        query += `AND service = $${++paramCount}`;
+        query += ` AND service = $${++paramCount}`;
         queryParams.push(service);
       }
       if (action) {
-        query += `AND metadata->>'action'= $${++paramCount}`;
+        query += ` AND metadata->>'action' = $${++paramCount}`;
         queryParams.push(action);
       }
       
-      query += `ORDER BY timestamp DESC LIMIT $${++paramCount} OFFSET $${++paramCount}`;
+      query += ` ORDER BY timestamp DESC LIMIT $${++paramCount} OFFSET $${++paramCount}`;
       queryParams.push(limit, (page - 1) * limit);
       
       const result = await dbService.executeQuery(query, queryParams);
@@ -1007,15 +1007,15 @@ router.get('/logs', throttleAdminRequest, async (req, res) => {
       let countParamCount = 0;
       
       if (level) {
-        countQuery += `AND level = $${++countParamCount}`;
+        countQuery += ` AND level = $${++countParamCount}`;
         countParams.push(level);
       }
       if (service) {
-        countQuery += `AND service = $${++countParamCount}`;
+        countQuery += ` AND service = $${++countParamCount}`;
         countParams.push(service);
       }
       if (action) {
-        countQuery += `AND metadata->>'action'= $${++countParamCount}`;
+        countQuery += ` AND metadata->>'action' = $${++countParamCount}`;
         countParams.push(action);
       }
       
