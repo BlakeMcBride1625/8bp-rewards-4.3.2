@@ -1,5 +1,5 @@
 -- PostgreSQL Database Schema for 8BP Rewards System
--- This script initializes the PostgreSQL database with tables matching MongoDB collections
+-- This script initialises the PostgreSQL database with tables matching MongoDB collections
 
 -- Create extensions
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";

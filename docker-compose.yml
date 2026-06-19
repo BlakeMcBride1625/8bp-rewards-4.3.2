@@ -38,6 +38,7 @@ services:
         REACT_APP_SOCIAL_X: ${REACT_APP_SOCIAL_X}
         REACT_APP_SOCIAL_TELEGRAM: ${REACT_APP_SOCIAL_TELEGRAM}
     container_name: 8bp-backend
+    init: true
     environment:
       # Load all environment variables from .env
       - NODE_ENV=${NODE_ENV:-production}
@@ -199,7 +200,10 @@ services:
       - 8bp-network
     command: ["node", "services/discord-api-server.js"]
 
-  # Claimer Service - Scheduled Claims
+  # Claimer — Playwright + Chromium live in this image only (not on the host).
+  # One-off (all DB users): docker compose run --rm claimer node playwright-claimer-discord.js  →  npm run claim-discord:docker
+  # If this service is already up (--schedule), compose run starts a second container; stop claimer first to avoid overlap.
+  # Rebuild after editing playwright-claimer-discord.js: docker compose build claimer
   claimer:
     build:
       context: .
@@ -214,6 +218,7 @@ services:
         REACT_APP_SOCIAL_X: ${REACT_APP_SOCIAL_X}
         REACT_APP_SOCIAL_TELEGRAM: ${REACT_APP_SOCIAL_TELEGRAM}
     container_name: 8bp-claimer
+    init: true
     environment:
       # Load all environment variables from .env
       - NODE_ENV=${NODE_ENV:-production}
@@ -240,6 +245,9 @@ services:
       - DELAY_BETWEEN_USERS=${DELAY_BETWEEN_USERS:-10000}
       - TZ=${TZ:-Europe/London}
       - TARGET_USER_IDS=${TARGET_USER_IDS}
+      - PROXY_SERVER=${PROXY_SERVER:-socks5://172.18.0.1:40001}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./logs:/app/logs
       - ./screenshots:/app/screenshots
@@ -313,6 +321,7 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: 8bp-verification-bot
+    init: true
     environment:
       - NODE_ENV=${NODE_ENV:-production}
       - VERIFICATION_BOT_TOKEN=${VERIFICATION_BOT_TOKEN}

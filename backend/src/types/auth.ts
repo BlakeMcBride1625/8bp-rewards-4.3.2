@@ -1,5 +1,5 @@
 /**
- * Authentication and authorization type definitions
+ * Authentication and authorisation type definitions
  */
 
 import { Request } from 'express';

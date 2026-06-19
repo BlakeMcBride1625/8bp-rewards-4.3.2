@@ -3,6 +3,9 @@ import { logger } from '../services/LoggerService';
 import { validateRegistrationData } from '../utils/validation';
 import axios from 'axios';
 
+const guildMemberCache = new Map<string, { verified: boolean; expiresAt: number }>();
+const GUILD_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
 // Authenticate any user (Discord server member)
 export const authenticateUser = async (req: Request, res: Response, next: NextFunction): Promise<void | Response> => {
   // Development bypass - auto-authenticate in development mode
@@ -26,13 +29,23 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
     const guildId = process.env.DISCORD_GUILD_ID;
     const botToken = process.env.DISCORD_TOKEN;
 
-    // If no guild ID is set, allow all authenticated users (fallback)
     if (!guildId) {
       logger.warn('DISCORD_GUILD_ID not set, allowing all authenticated users');
       return next();
     }
 
-    // Check if user is in the Discord server
+    // Check cache first to avoid Discord API rate limits (especially with many concurrent image requests)
+    const cached = guildMemberCache.get(discordId);
+    if (cached && cached.expiresAt > Date.now()) {
+      if (cached.verified) {
+        return next();
+      }
+      return res.status(403).json({
+        error: 'You must be a member of the 8BP Rewards Discord server to access this page.',
+        joinUrl: process.env.DISCORD_INVITE_URL || 'https://discord.gg/7EgQJSXY6d'
+      });
+    }
+
     try {
       const memberResponse = await axios.get(
         `https://discord.com/api/v10/guilds/${guildId}/members/${discordId}`,
@@ -45,6 +58,7 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
       );
 
       if (memberResponse.status === 404) {
+        guildMemberCache.set(discordId, { verified: false, expiresAt: Date.now() + GUILD_CACHE_TTL_MS });
         logger.warn('User not in Discord server', {
           action: 'user_not_in_guild',
           discordId,
@@ -54,6 +68,16 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
           error: 'You must be a member of the 8BP Rewards Discord server to access this page.',
           joinUrl: process.env.DISCORD_INVITE_URL || 'https://discord.gg/7EgQJSXY6d'
         });
+      }
+
+      if (memberResponse.status === 429) {
+        // Rate limited -- allow through rather than blocking legitimate users
+        logger.warn('Discord rate limited during guild check, allowing user', {
+          action: 'guild_check_rate_limited',
+          discordId
+        });
+        guildMemberCache.set(discordId, { verified: true, expiresAt: Date.now() + GUILD_CACHE_TTL_MS });
+        return next();
       }
 
       if (memberResponse.status !== 200) {
@@ -67,7 +91,7 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
         });
       }
 
-      // User is in the server, proceed
+      guildMemberCache.set(discordId, { verified: true, expiresAt: Date.now() + GUILD_CACHE_TTL_MS });
       logger.info('User authenticated', {
         action: 'user_authenticated',
         discordId,
@@ -75,6 +99,7 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
       });
       return next();
     } catch (error) {
+      // On network errors, allow through if previously verified or just let them in
       logger.error('Error checking Discord guild membership', {
         action: 'guild_check_exception',
         error: error instanceof Error ? error.message : 'Unknown error',
@@ -146,7 +171,7 @@ export const authenticateAdmin = (req: Request, res: Response, next: NextFunctio
       });
       next();
     } else {
-      logger.warn('Unauthorized admin access attempt', {
+      logger.warn('Unauthorised admin access attempt', {
         action: 'admin_access_denied',
         userId: user.id,
         username: user.username,

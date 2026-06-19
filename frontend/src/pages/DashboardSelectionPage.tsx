@@ -11,8 +11,8 @@ const DashboardSelectionPage: React.FC = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-          <p className="text-text-secondary dark:text-text-dark-secondary">Loading...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-content-primary mx-auto mb-4"></div>
+          <p className="text-content-secondary">Loading...</p>
         </div>
       </div>
     );
@@ -32,10 +32,10 @@ const DashboardSelectionPage: React.FC = () => {
           transition={{ duration: 0.8 }}
           className="text-center mb-12"
         >
-          <h1 className="text-4xl md:text-5xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+          <h1 className="text-4xl md:text-5xl font-bold text-content-primary mb-4">
             Welcome back, {user?.username}!
           </h1>
-          <p className="text-xl text-text-secondary dark:text-text-dark-secondary">
+          <p className="text-xl text-content-secondary">
             Choose where you'd like to go.
           </p>
         </motion.div>
@@ -50,16 +50,16 @@ const DashboardSelectionPage: React.FC = () => {
           >
             <Link
               to="/user-dashboard"
-              className="card group hover:shadow-lg transition-all duration-300 block h-full"
+              className="card group hover:shadow-glow-sm transition-all duration-300 block h-full"
             >
               <div className="flex flex-col items-center text-center p-8">
-                <div className="w-20 h-20 bg-primary-100 dark:bg-dark-accent-navy/30 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                  <User className="w-10 h-10 text-primary-600 dark:text-dark-accent-navy" />
+                <div className="w-20 h-20 bg-surface-elevated rounded-full flex items-center justify-center mb-6 group-hover:scale-105 transition-transform">
+                  <User className="w-10 h-10 text-content-primary" />
                 </div>
-                <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-3">
+                <h2 className="text-2xl font-bold text-content-primary mb-3">
                   My User Dashboard
                 </h2>
-                <p className="text-text-secondary dark:text-text-dark-secondary mb-6">
+                <p className="text-content-secondary mb-6">
                   View your linked accounts, confirmation screenshots, and manage your registration requests.
                 </p>
                 <div className="btn-primary w-full inline-flex items-center justify-center space-x-2">
@@ -78,16 +78,16 @@ const DashboardSelectionPage: React.FC = () => {
           >
             <Link
               to="/admin-dashboard"
-              className="card group hover:shadow-lg transition-all duration-300 block h-full"
+              className="card group hover:shadow-glow-sm transition-all duration-300 block h-full"
             >
               <div className="flex flex-col items-center text-center p-8">
-                <div className="w-20 h-20 bg-primary-100 dark:bg-dark-accent-navy/30 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                  <Shield className="w-10 h-10 text-primary-600 dark:text-dark-accent-navy" />
+                <div className="w-20 h-20 bg-surface-elevated rounded-full flex items-center justify-center mb-6 group-hover:scale-105 transition-transform">
+                  <Shield className="w-10 h-10 text-content-primary" />
                 </div>
-                <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-3">
+                <h2 className="text-2xl font-bold text-content-primary mb-3">
                   Admin Dashboard
                 </h2>
-                <p className="text-text-secondary dark:text-text-dark-secondary mb-6">
+                <p className="text-content-secondary mb-6">
                   Manage the 8BP Rewards system, view registrations, monitor claims, and handle user requests.
                 </p>
                 <div className="btn-primary w-full inline-flex items-center justify-center space-x-2">
@@ -120,5 +120,3 @@ const DashboardSelectionPage: React.FC = () => {
 };
 
 export default DashboardSelectionPage;
-
-

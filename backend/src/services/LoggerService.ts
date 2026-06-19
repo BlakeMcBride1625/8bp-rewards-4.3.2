@@ -22,7 +22,7 @@ class LoggerService {
         winston.format.errors({ stack: true }),
         winston.format.json()
       ),
-      defaultMeta: { service: '8bp-rewards' },
+      defaultMeta: { service: '8bp-rewards'},
       transports: [
         // Console transport
         new winston.transports.Console({
@@ -59,17 +59,17 @@ class LoggerService {
         database: process.env.POSTGRES_DB || '8bp_rewards',
         user: process.env.POSTGRES_USER || 'admin',
         password: process.env.POSTGRES_PASSWORD || '',
-        ssl: process.env.POSTGRES_SSL === 'true' ? { rejectUnauthorized: false } : false,
-        // Minimized pool for logging only (reduced from max:20 to max:3)
+        ssl: process.env.POSTGRES_SSL === 'true'? { rejectUnauthorized: false } : false,
+        // Minimised pool for logging only (reduced from max:20 to max:3)
         max: 3,
         min: 1,
         idleTimeoutMillis: 30000,
         connectionTimeoutMillis: 2000
       });
       this.isConnected = true;
-      console.log('✅ Logger database connection initialized with minimal pooling');
+      console.log('Logger database connection initialised with minimal pooling');
     } catch (error) {
-      console.error('❌ Failed to initialize logger database connection:', error);
+      console.error('Failed to initialise logger database connection:', error);
       this.isConnected = false;
     }
   }
@@ -85,7 +85,7 @@ class LoggerService {
         [new Date(), level, message, '8bp-rewards', JSON.stringify(meta)]
       );
     } catch (error) {
-      console.error('❌ Failed to log to database:', error);
+      console.error('Failed to log to database:', error);
     }
   }
 
@@ -111,7 +111,7 @@ class LoggerService {
 
   // Specific logging methods for different actions
   public logClaim(eightBallPoolId: string, username: string, items: string[], success: boolean, ip?: string): void {
-    const status = success ? 'success' : 'failed';
+    const status = success ? 'success': 'failed';
     this.info(`Claim ${status}: ${username} (${eightBallPoolId}) - Items: ${items.join(', ')}`, {
       action: 'claim',
       userId: eightBallPoolId,
@@ -130,8 +130,8 @@ class LoggerService {
     });
   }
 
-  public logClaimAttempt(eightBallPoolId: string, status: 'success' | 'failed', items?: string[], error?: string): void {
-    const message = status === 'success' 
+  public logClaimAttempt(eightBallPoolId: string, status: 'success'| 'failed', items?: string[], error?: string): void {
+    const message = status === 'success'
       ? `Claim successful for ${eightBallPoolId}: ${items?.join(', ') || 'No items'}`
       : `Claim failed for ${eightBallPoolId}: ${error}`;
 
@@ -171,9 +171,9 @@ class LoggerService {
       : `Failed to send email to ${to}: ${subject}`;
 
     if (success) {
-      this.info(message, { action: 'email_sent' });
+      this.info(message, { action: 'email_sent'});
     } else {
-      this.error(message, { action: 'email_failed' });
+      this.error(message, { action: 'email_failed'});
     }
   }
 
@@ -183,9 +183,9 @@ class LoggerService {
       : `Failed to send Discord notification to ${channel}: ${type}`;
 
     if (success) {
-      this.info(message, { action: 'discord_notification' });
+      this.info(message, { action: 'discord_notification'});
     } else {
-      this.error(message, { action: 'discord_notification_failed' });
+      this.error(message, { action: 'discord_notification_failed'});
     }
   }
 

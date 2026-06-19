@@ -34,8 +34,8 @@ router.get('/bot-status-public', async (req, res) => {
     const discordPort = process.env.DISCORD_API_PORT || '2700';
     // In Docker, use service name; otherwise use localhost
     const botServiceUrl = process.env.DISCORD_BOT_SERVICE_URL || 
-      (process.env.NODE_ENV === 'production' && process.env.POSTGRES_HOST === 'postgres' 
-        ? `http://discord-api:${discordPort}` 
+      (process.env.NODE_ENV === 'production'&& process.env.POSTGRES_HOST === 'postgres'
+        ? `http://discord-api:${discordPort}`
         : `http://localhost:${discordPort}`);
     
     try {
@@ -124,7 +124,7 @@ router.get('/overview', throttleAdminRequest, async (req, res) => {
       );
       recentRegistrationsCount = parseInt(result.rows[0].count);
     } catch (error) {
-      logger.warn('Failed to get recent registrations count', { error: error instanceof Error ? error.message : 'Unknown error' });
+      logger.warn('Failed to get recent registrations count', { error: error instanceof Error ? error.message : 'Unknown error'});
     }
 
     // Get claim statistics - match leaderboard query format (last 7 days for consistency)
@@ -144,13 +144,13 @@ router.get('/overview', throttleAdminRequest, async (req, res) => {
         FROM claim_records cr
         WHERE cr.claimed_at >= $1
         AND (
-          cr.status = 'success' 
+          cr.status = 'success'
           OR (
-            cr.status = 'failed' 
+            cr.status = 'failed'
             AND NOT EXISTS (
               SELECT 1 FROM claim_records cr2 
               WHERE cr2.eight_ball_pool_id = cr.eight_ball_pool_id 
-              AND cr2.status = 'success' 
+              AND cr2.status = 'success'
               AND DATE(cr2.claimed_at) = DATE(cr.claimed_at)
               AND cr2.claimed_at >= $1
             )
@@ -166,7 +166,7 @@ router.get('/overview', throttleAdminRequest, async (req, res) => {
         totalitems: parseInt(row.totalitems) || 0
       }));
       
-      // Ensure we always have entries for 'success' and 'failed' even if count is 0
+      // Ensure we always have entries for 'success'and 'failed'even if count is 0
       if (!claimStats.find((c: any) => c._id === 'success')) {
         claimStats.push({ _id: 'success', count: 0, totalitems: 0 });
       }
@@ -181,7 +181,7 @@ router.get('/overview', throttleAdminRequest, async (req, res) => {
       });
     } catch (error) {
       logger.warn('Failed to get claim stats, using fallback', { 
-        error: error instanceof Error ? error.message : 'Unknown error' 
+        error: error instanceof Error ? error.message : 'Unknown error'
       });
       // Fallback to all-time stats if timeframe query fails
       claimStats = await dbService.getClaimStats();
@@ -215,7 +215,7 @@ router.get('/overview', throttleAdminRequest, async (req, res) => {
         latest: new Date().toISOString()
       }));
     } catch (error) {
-      logger.warn('Failed to read log statistics from database', { error: error instanceof Error ? error.message : 'Unknown error' });
+      logger.warn('Failed to read log statistics from database', { error: error instanceof Error ? error.message : 'Unknown error'});
     }
 
     // Get recent claims (last 7 days, same as leaderboard for consistency)
@@ -241,7 +241,7 @@ router.get('/overview', throttleAdminRequest, async (req, res) => {
     // Map recent claims with screenshot paths from metadata
     const mappedRecentClaims = recentClaims.slice(0, 10).map((claim: any) => {
       // Extract screenshot path from metadata if available
-      const metadata = typeof claim.metadata === 'object' 
+      const metadata = typeof claim.metadata === 'object'
         ? claim.metadata 
         : (claim.metadata ? JSON.parse(claim.metadata) : {});
       
@@ -278,7 +278,7 @@ router.get('/overview', throttleAdminRequest, async (req, res) => {
         });
       }
     } catch (error) {
-      logger.warn('Failed to fetch usernames for recent claims', { error: error instanceof Error ? error.message : 'Unknown error' });
+      logger.warn('Failed to fetch usernames for recent claims', { error: error instanceof Error ? error.message : 'Unknown error'});
     }
 
     res.json({
@@ -331,7 +331,7 @@ router.get('/user-count', async (req, res) => {
     const activeQuery = `
       SELECT COUNT(*) as total 
       FROM registrations 
-      WHERE status = 'active' OR status IS NULL
+      WHERE status = 'active'OR status IS NULL
     `;
     const activeResult = await dbService.executeQuery(activeQuery);
     const activeUsers = parseInt(activeResult.rows[0].total);
@@ -340,7 +340,7 @@ router.get('/user-count', async (req, res) => {
     const inactiveQuery = `
       SELECT COUNT(*) as total 
       FROM registrations 
-      WHERE status != 'active' AND status IS NOT NULL
+      WHERE status != 'active'AND status IS NOT NULL
     `;
     const inactiveResult = await dbService.executeQuery(inactiveQuery);
     const inactiveUsers = parseInt(inactiveResult.rows[0].total);
@@ -380,9 +380,9 @@ router.get('/test-users', throttleAdminRequest, async (req, res) => {
   try {
     // Default test users - can be configured via environment variables
     const defaultTestUsers = [
-      { id: '1826254746', username: 'TestUser1', description: 'Primary test user' },
-      { id: '3057211056', username: 'TestUser2', description: 'Secondary test user' },
-      { id: '110141', username: 'TestUser3', description: 'Tertiary test user' }
+      { id: '1826254746', username: 'TestUser1', description: 'Primary test user'},
+      { id: '3057211056', username: 'TestUser2', description: 'Secondary test user'},
+      { id: '110141', username: 'TestUser3', description: 'Tertiary test user'}
     ];
 
     // Check if custom test users are configured via environment
@@ -435,16 +435,16 @@ router.get('/registrations', throttleAdminRequest, async (req, res) => {
     let paramCount = 0;
 
     if (search) {
-      sql += ` AND (eight_ball_pool_id ILIKE $${++paramCount} OR username ILIKE $${++paramCount})`;
+      sql += `AND (eight_ball_pool_id ILIKE $${++paramCount} OR username ILIKE $${++paramCount})`;
       const searchPattern = `%${search}%`;
       values.push(searchPattern, searchPattern);
     }
 
-    sql += ' ORDER BY created_at DESC';
+    sql += 'ORDER BY created_at DESC';
     
     // Apply pagination
     const offset = (page - 1) * limit;
-    sql += ` LIMIT $${++paramCount} OFFSET $${++paramCount}`;
+    sql += `LIMIT $${++paramCount} OFFSET $${++paramCount}`;
     values.push(limit, offset);
 
     const result = await dbService.executeQuery(sql, values);
@@ -455,7 +455,7 @@ router.get('/registrations', throttleAdminRequest, async (req, res) => {
     let countParamCount = 0;
     
     if (search) {
-      countSql += ` AND (eight_ball_pool_id ILIKE $${++countParamCount} OR username ILIKE $${++countParamCount})`;
+      countSql += `AND (eight_ball_pool_id ILIKE $${++countParamCount} OR username ILIKE $${++countParamCount})`;
       const searchPattern = `%${search}%`;
       countValues.push(searchPattern, searchPattern);
     }
@@ -619,7 +619,7 @@ router.post('/registrations', checkDeviceBlocking, logDeviceInfo, async (req, re
     // Run in background (don't await - let it run async)
     (async () => {
       try {
-        logger.info('🚀 ASYNC VALIDATION STARTED', { eightBallPoolId, username });
+        logger.info('ASYNC VALIDATION STARTED', { eightBallPoolId, username });
         
         // Use spawn with better error handling
         const { spawn } = require('child_process');
@@ -670,7 +670,7 @@ router.post('/registrations', checkDeviceBlocking, logDeviceInfo, async (req, re
         // Check if script is .ts (needs tsx) or .js (can use node)
         // validationScript is guaranteed non-null after the check above
         const isTypeScript = validationScript.endsWith('.ts');
-        const command = isTypeScript ? 'npx' : 'node';
+        const command = isTypeScript ? 'npx': 'node';
         const args = isTypeScript 
           ? ['tsx', validationScript, eightBallPoolId, username]
           : [validationScript, eightBallPoolId, username];
@@ -699,7 +699,7 @@ router.post('/registrations', checkDeviceBlocking, logDeviceInfo, async (req, re
           // Log progress in real-time
           const lines = data.toString().split('\n').filter(line => line.trim());
           lines.forEach(line => {
-            if (line.includes('[VALIDATION]') || line.includes('[STAGE_2]') || line.includes('✅') || line.includes('❌')) {
+            if (line.includes('[VALIDATION]') || line.includes('[STAGE_2]') || line.includes('') || line.includes('')) {
               logger.info('Validation progress', { 
                 eightBallPoolId, 
                 username, 
@@ -976,19 +976,19 @@ router.get('/logs', throttleAdminRequest, async (req, res) => {
       let paramCount = 0;
       
       if (level) {
-        query += ` AND level = $${++paramCount}`;
+        query += `AND level = $${++paramCount}`;
         queryParams.push(level);
       }
       if (service) {
-        query += ` AND service = $${++paramCount}`;
+        query += `AND service = $${++paramCount}`;
         queryParams.push(service);
       }
       if (action) {
-        query += ` AND metadata->>'action' = $${++paramCount}`;
+        query += `AND metadata->>'action'= $${++paramCount}`;
         queryParams.push(action);
       }
       
-      query += ` ORDER BY timestamp DESC LIMIT $${++paramCount} OFFSET $${++paramCount}`;
+      query += `ORDER BY timestamp DESC LIMIT $${++paramCount} OFFSET $${++paramCount}`;
       queryParams.push(limit, (page - 1) * limit);
       
       const result = await dbService.executeQuery(query, queryParams);
@@ -1007,15 +1007,15 @@ router.get('/logs', throttleAdminRequest, async (req, res) => {
       let countParamCount = 0;
       
       if (level) {
-        countQuery += ` AND level = $${++countParamCount}`;
+        countQuery += `AND level = $${++countParamCount}`;
         countParams.push(level);
       }
       if (service) {
-        countQuery += ` AND service = $${++countParamCount}`;
+        countQuery += `AND service = $${++countParamCount}`;
         countParams.push(service);
       }
       if (action) {
-        countQuery += ` AND metadata->>'action' = $${++countParamCount}`;
+        countQuery += `AND metadata->>'action'= $${++countParamCount}`;
         countParams.push(action);
       }
       
@@ -1074,7 +1074,7 @@ router.get('/logs', throttleAdminRequest, async (req, res) => {
         }).reverse(); // Most recent first
         }
       } catch (error) {
-        logger.error('Failed to read log files', { error: error instanceof Error ? error.message : 'Unknown error' });
+        logger.error('Failed to read log files', { error: error instanceof Error ? error.message : 'Unknown error'});
       }
     }
 
@@ -1128,7 +1128,7 @@ function emitClaimProgressUpdate(processId: string, progress: any): void {
     const progressEvent = {
       processId: processId,
       status: progress.status || 'running',
-      startTime: progress.startTime instanceof Date ? progress.startTime.toISOString() : (typeof progress.startTime === 'string' ? progress.startTime : new Date().toISOString()),
+      startTime: progress.startTime instanceof Date ? progress.startTime.toISOString() : (typeof progress.startTime === 'string'? progress.startTime : new Date().toISOString()),
       endTime: progress.endTime instanceof Date ? progress.endTime.toISOString() : (progress.endTime || undefined),
       currentUser: progress.currentUser || null,
       totalUsers: progress.totalUsers || 0,
@@ -1185,7 +1185,7 @@ router.post('/claim-users', async (req, res): Promise<any> => {
 
     const processId = claimProcess.pid?.toString() || Date.now().toString();
     
-    // Initialize progress tracking
+    // Initialise progress tracking
     const initialProgress = {
       status: 'starting',
       startTime: new Date(),
@@ -1220,7 +1220,7 @@ router.post('/claim-users', async (req, res): Promise<any> => {
         });
 
         // Parse specific progress indicators (same as claim-all)
-        if (output.includes('🚀 Starting claim process for User ID:')) {
+        if (output.includes('Starting claim process for User ID:')) {
           const userIdMatch = output.match(/User ID: (\d+)/);
           if (userIdMatch) {
             progress.currentUser = userIdMatch[1];
@@ -1231,7 +1231,7 @@ router.post('/claim-users', async (req, res): Promise<any> => {
               steps: []
             });
           }
-        } else if (output.includes('✅ Claim process completed for user:')) {
+        } else if (output.includes('Claim process completed for user:')) {
           const userIdMatch = output.match(/Claim process completed for user: (\d+)/);
           if (userIdMatch) {
             const completedUserId = userIdMatch[1];
@@ -1242,7 +1242,7 @@ router.post('/claim-users', async (req, res): Promise<any> => {
               userProgressEntry.steps.push({ step: 'completed', timestamp: new Date() });
               progress.completedUsers++;
               
-              const activeUsers = progress.userProgress.filter((up: any) => up.status === 'starting' || up.status === 'in_progress');
+              const activeUsers = progress.userProgress.filter((up: any) => up.status === 'starting'|| up.status === 'in_progress');
               if (activeUsers.length > 0) {
                 progress.currentUser = activeUsers[0].userId;
               } else {
@@ -1250,14 +1250,14 @@ router.post('/claim-users', async (req, res): Promise<any> => {
               }
             }
           }
-        } else if (output.includes('⚠️ Failed to send Discord confirmation') || output.includes('Error claiming')) {
+        } else if (output.includes('Failed to send Discord confirmation') || output.includes('Error claiming')) {
           const currentUserProgress = progress.userProgress[progress.userProgress.length - 1];
           if (currentUserProgress && currentUserProgress.status !== 'failed') {
             currentUserProgress.status = 'failed';
             currentUserProgress.steps.push({ step: 'failed', timestamp: new Date() });
             progress.failedUsers++;
             
-            const activeUsers = progress.userProgress.filter((up: any) => up.status === 'starting' || up.status === 'in_progress');
+            const activeUsers = progress.userProgress.filter((up: any) => up.status === 'starting'|| up.status === 'in_progress');
             if (activeUsers.length > 0) {
               progress.currentUser = activeUsers[0].userId;
             } else {
@@ -1362,7 +1362,7 @@ router.post('/claim-all', async (req, res) => {
 
     const processId = claimProcess.pid?.toString() || Date.now().toString();
     
-    // Initialize progress tracking
+    // Initialise progress tracking
     const initialProgress = {
       status: 'starting',
       startTime: new Date(),
@@ -1395,7 +1395,7 @@ router.post('/claim-all', async (req, res) => {
         });
 
         // Parse specific progress indicators
-        if (output.includes('🚀 Starting claim process for User ID:')) {
+        if (output.includes('Starting claim process for User ID:')) {
           const userIdMatch = output.match(/User ID: (\d+)/);
           if (userIdMatch) {
             progress.currentUser = userIdMatch[1];
@@ -1406,17 +1406,17 @@ router.post('/claim-all', async (req, res) => {
               steps: []
             });
           }
-        } else if (output.includes('🌐 Navigating to Daily Reward section')) {
+        } else if (output.includes('Navigating to Daily Reward section')) {
           const currentUserProgress = progress.userProgress[progress.userProgress.length - 1];
           if (currentUserProgress && !currentUserProgress.steps.some((step: any) => step.step === 'navigating')) {
             currentUserProgress.steps.push({ step: 'navigating', timestamp: new Date() });
           }
-        } else if (output.includes('✅ Login modal appeared')) {
+        } else if (output.includes('Login modal appeared')) {
           const currentUserProgress = progress.userProgress[progress.userProgress.length - 1];
           if (currentUserProgress && !currentUserProgress.steps.some((step: any) => step.step === 'login_modal')) {
             currentUserProgress.steps.push({ step: 'login_modal', timestamp: new Date() });
           }
-        } else if (output.includes('✅ Successfully loaded Daily Reward page')) {
+        } else if (output.includes('Successfully loaded Daily Reward page')) {
           const currentUserProgress = progress.userProgress[progress.userProgress.length - 1];
           if (currentUserProgress && !currentUserProgress.steps.some((step: any) => step.step === 'logged_in')) {
             currentUserProgress.steps.push({ step: 'logged_in', timestamp: new Date() });
@@ -1425,29 +1425,29 @@ router.post('/claim-all', async (req, res) => {
               currentUserProgress.status = 'in_progress';
             }
           }
-        } else if (output.includes('✅ Entered User ID:')) {
+        } else if (output.includes('Entered User ID:')) {
           const currentUserProgress = progress.userProgress[progress.userProgress.length - 1];
           if (currentUserProgress && !currentUserProgress.steps.some((step: any) => step.step === 'entering_id')) {
             currentUserProgress.steps.push({ step: 'entering_id', timestamp: new Date() });
           }
-        } else if (output.includes('✅ Clicked') && output.includes('Go button')) {
+        } else if (output.includes('Clicked') && output.includes('Go button')) {
           const currentUserProgress = progress.userProgress[progress.userProgress.length - 1];
           if (currentUserProgress && !currentUserProgress.steps.some((step: any) => step.step === 'go_clicked')) {
             currentUserProgress.steps.push({ step: 'go_clicked', timestamp: new Date() });
           }
-        } else if (output.includes('✅ Successfully clicked FREE button')) {
+        } else if (output.includes('Successfully clicked FREE button')) {
           const currentUserProgress = progress.userProgress[progress.userProgress.length - 1];
           if (currentUserProgress) {
             // Allow multiple FREE button clicks (multiple items can be claimed)
             currentUserProgress.steps.push({ step: 'item_claimed', timestamp: new Date() });
           }
-        } else if (output.includes('⚠️ Button text changed to') && output.includes('already claimed')) {
+        } else if (output.includes('Button text changed to') && output.includes('already claimed')) {
           const currentUserProgress = progress.userProgress[progress.userProgress.length - 1];
           if (currentUserProgress) {
             // Allow multiple already-claimed items
             currentUserProgress.steps.push({ step: 'item_already_claimed', timestamp: new Date() });
           }
-        } else if (output.includes('✅ Claim process completed for user:')) {
+        } else if (output.includes('Claim process completed for user:')) {
           const userIdMatch = output.match(/Claim process completed for user: (\d+)/);
           if (userIdMatch) {
             const completedUserId = userIdMatch[1];
@@ -1460,7 +1460,7 @@ router.post('/claim-all', async (req, res) => {
               progress.completedUsers++;
               
               // Update currentUser to show the next active user or processing status
-              const activeUsers = progress.userProgress.filter((up: any) => up.status === 'starting' || up.status === 'in_progress');
+              const activeUsers = progress.userProgress.filter((up: any) => up.status === 'starting'|| up.status === 'in_progress');
               if (activeUsers.length > 0) {
                 // Show the first active user
                 progress.currentUser = activeUsers[0].userId;
@@ -1475,7 +1475,7 @@ router.post('/claim-all', async (req, res) => {
               }
             }
           }
-        } else if (output.includes('⚠️ Failed to send Discord confirmation') || output.includes('Error claiming')) {
+        } else if (output.includes('Failed to send Discord confirmation') || output.includes('Error claiming')) {
           // Find the most recent user progress entry that's not completed
           const currentUserProgress = progress.userProgress[progress.userProgress.length - 1];
           if (currentUserProgress && currentUserProgress.status !== 'failed') {
@@ -1484,7 +1484,7 @@ router.post('/claim-all', async (req, res) => {
             progress.failedUsers++;
             
             // Update currentUser to show the next active user or processing status
-            const activeUsers = progress.userProgress.filter((up: any) => up.status === 'starting' || up.status === 'in_progress');
+            const activeUsers = progress.userProgress.filter((up: any) => up.status === 'starting'|| up.status === 'in_progress');
             if (activeUsers.length > 0) {
               // Show the first active user
               progress.currentUser = activeUsers[0].userId;
@@ -1498,7 +1498,7 @@ router.post('/claim-all', async (req, res) => {
               }
             }
           }
-        } else if (output.includes('📊 Found') && output.includes('users in database')) {
+        } else if (output.includes('Found') && output.includes('users in database')) {
           const userCountMatch = output.match(/Found (\d+) users/);
           if (userCountMatch) {
             progress.totalUsers = parseInt(userCountMatch[1]);
@@ -1658,7 +1658,7 @@ router.get('/claim-totals', async (req, res) => {
     const totals: any = {};
 
     for (const timeframe of timeframes) {
-      const days = timeframe === '7d' ? 7 : timeframe === '14d' ? 14 : 28;
+      const days = timeframe === '7d'? 7 : timeframe === '14d'? 14 : 28;
       const stats = await dbService.getClaimStats(days);
       totals[timeframe] = stats;
     }
@@ -1693,7 +1693,7 @@ router.get('/search', async (req, res): Promise<void> => {
 
     const results: any = {};
 
-    if (type === 'all' || type === 'registrations') {
+    if (type === 'all'|| type === 'registrations') {
       // Get all registrations and filter in memory for PostgreSQL compatibility
       const allRegistrations = await dbService.findRegistrations();
       const registrations = allRegistrations.filter(reg => 
@@ -1704,7 +1704,7 @@ router.get('/search', async (req, res): Promise<void> => {
       results.registrations = registrations;
     }
 
-    if (type === 'all' || type === 'claims') {
+    if (type === 'all'|| type === 'claims') {
       // Get all claims and filter in memory for PostgreSQL compatibility
       const allClaims = await dbService.findClaimRecords();
       const claims = allClaims.filter(claim => 
@@ -1717,7 +1717,7 @@ router.get('/search', async (req, res): Promise<void> => {
       results.claims = claims;
     }
 
-    if (type === 'all' || type === 'logs') {
+    if (type === 'all'|| type === 'logs') {
       // Logs functionality disabled for PostgreSQL migration
       results.logs = [];
     }
@@ -1780,7 +1780,7 @@ router.post('/users/:eightBallPoolId/block', async (req, res): Promise<void> => 
     const registration = await dbService.findRegistration({ eightBallPoolId });
     
     if (!registration) {
-      res.status(404).json({ error: 'Registration not found' });
+      res.status(404).json({ error: 'Registration not found'});
       return;
     }
 
@@ -1836,14 +1836,14 @@ router.post('/users/:eightBallPoolId/block', async (req, res): Promise<void> => 
       });
     }
 
-    logger.logAdminAction((req as AdminRequest).user?.id || 'unknown', isBlocked ? 'block_user' : 'unblock_user', {
+    logger.logAdminAction((req as AdminRequest).user?.id || 'unknown', isBlocked ? 'block_user': 'unblock_user', {
       eightBallPoolId,
       username: registration.username,
       reason
     });
 
     res.json({
-      message: isBlocked ? 'User blocked successfully with device tracking' : 'User unblocked successfully',
+      message: isBlocked ? 'User blocked successfully with device tracking': 'User unblocked successfully',
       user: {
         eightBallPoolId: registration.eightBallPoolId,
         username: registration.username,
@@ -2030,10 +2030,10 @@ router.post('/vps/request-access', async (req, res) => {
         const discordService = new DiscordNotificationService();
         const discordMessage = await discordService.sendDirectMessage(
           userId,
-          `🔐 **VPS Monitor Access Code (Discord)**\n\n` +
-          `Your Discord access code is: **${discordCode}**\n` +
-          `This code expires in 5 minutes.\n\n` +
-          `⚠️ **Security Notice**: This code is required for VPS Monitor access.`
+          `**VPS Monitor Access Code (Discord)**\n\n`+
+          `Your Discord access code is: **${discordCode}**\n`+
+          `This code expires in 5 minutes.\n\n`+
+          `**Security Notice**: This code is required for VPS Monitor access.`
         );
 
         discordSent = discordMessage !== null && discordMessage !== undefined;
@@ -2101,10 +2101,10 @@ router.post('/vps/request-access', async (req, res) => {
         if (telegramUserId) {
           const telegramMessage = await telegramService.sendDirectMessage(
             telegramUserId,
-            `🔐 *VPS Monitor Access Code (Telegram)*\n\n` +
-            `Your Telegram access code is: *${telegramCode}*\n` +
-            `This code expires in 5 minutes.\n\n` +
-            `⚠️ *Security Notice*: This code is required for VPS Monitor access.`
+            `*VPS Monitor Access Code (Telegram)*\n\n`+
+            `Your Telegram access code is: *${telegramCode}*\n`+
+            `This code expires in 5 minutes.\n\n`+
+            `*Security Notice*: This code is required for VPS Monitor access.`
           );
 
           telegramSent = telegramMessage !== null;
@@ -2153,7 +2153,7 @@ router.post('/vps/request-access', async (req, res) => {
         action: 'telegram_access_denied',
         userId,
         username,
-        reason: !isAllowedForTelegram(userId) ? 'user_not_allowed' : 'bot_not_configured'
+        reason: !isAllowedForTelegram(userId) ? 'user_not_allowed': 'bot_not_configured'
       });
     }
 
@@ -2210,7 +2210,7 @@ router.post('/vps/request-access', async (req, res) => {
       adminEmailsCount: allowedEmails.length
     });
     
-    if (channel === 'email' && !vpsUserEmail) {
+    if (channel === 'email'&& !vpsUserEmail) {
       logger.error('Email code requested but no email provided', {
         action: 'email_code_no_email',
         userId,
@@ -2348,7 +2348,7 @@ router.post('/vps/request-access', async (req, res) => {
     }
 
     // Check if the requested channel succeeded
-    if (channel === 'discord' && !discordSent) {
+    if (channel === 'discord'&& !discordSent) {
       logger.error('Discord code sending failed for user', {
         action: 'discord_code_send_failed',
         userId,
@@ -2362,13 +2362,13 @@ router.post('/vps/request-access', async (req, res) => {
       });
     }
     
-    if (channel === 'telegram' && !telegramSent) {
+    if (channel === 'telegram'&& !telegramSent) {
       return res.status(500).json({
         error: 'Failed to send Telegram access code. Please try again.'
       });
     }
     
-    if (channel === 'email' && !emailSent) {
+    if (channel === 'email'&& !emailSent) {
       logger.error('Email code sending failed - returning error', {
         action: 'email_code_final_check_failed',
         userId,
@@ -2390,7 +2390,7 @@ router.post('/vps/request-access', async (req, res) => {
       
       return res.status(500).json({
         error: errorMessage,
-        details: vpsUserEmail ? `Attempted to send to: ${vpsUserEmail}` : 'No email address available'
+        details: vpsUserEmail ? `Attempted to send to: ${vpsUserEmail}`: 'No email address available'
       });
     }
 
@@ -2403,9 +2403,9 @@ router.post('/vps/request-access', async (req, res) => {
     });
 
     return res.json({
-      message: channel === 'discord' ? 'Discord access code sent!' : 
-               channel === 'telegram' ? 'Telegram access code sent!' : 
-               channel === 'email' ? 'Email access code sent!' :
+      message: channel === 'discord'? 'Discord access code sent!': 
+               channel === 'telegram'? 'Telegram access code sent!': 
+               channel === 'email'? 'Email access code sent!':
                `Access codes sent to: ${[discordSent && 'Discord', telegramSent && 'Telegram', emailSent && 'Email'].filter(Boolean).join(', ')}`,
       discordSent,
       telegramSent,
@@ -2525,7 +2525,7 @@ router.post('/vps/verify-access', async (req, res) => {
         if (emailService.isConfigured() && vpsCodeData.userEmail) {
           await emailService.sendPinCode(
             vpsCodeData.userEmail,
-            '✅ ACCESS GRANTED',
+            'ACCESS GRANTED',
             'VPS Monitor Access Approved'
           );
         }
@@ -2566,24 +2566,24 @@ router.post('/vps/verify-access', async (req, res) => {
         }
 
         // Send approval messages
-        const authMethod = verificationMethod === 'discord+telegram' ? 
-          'Both Discord and Telegram codes verified successfully.' :
+        const authMethod = verificationMethod === 'discord+telegram'? 
+          'Both Discord and Telegram codes verified successfully.':
           'Discord code verified successfully.';
         
         const discordApproval = await discordService.sendDirectMessage(
           userId,
-          `✅ **VPS Monitor Access Approved**\n\n` +
-          `You now have access to the VPS Monitor for this session.\n` +
-          `${authMethod}\n` +
+          `**VPS Monitor Access Approved**\n\n`+
+          `You now have access to the VPS Monitor for this session.\n`+
+          `${authMethod}\n`+
           `This message will be automatically deleted in 24 hours.`
         );
 
         if (verificationMethod === 'discord+telegram') {
           const telegramApproval = await telegramService.sendDirectMessage(
             userId,
-            `✅ *VPS Monitor Access Approved*\n\n` +
-            `You now have access to the VPS Monitor for this session.\n` +
-            `${authMethod}\n` +
+            `*VPS Monitor Access Approved*\n\n`+
+            `You now have access to the VPS Monitor for this session.\n`+
+            `${authMethod}\n`+
             `This message will be automatically deleted in 24 hours.`
           );
 
@@ -2635,7 +2635,7 @@ router.post('/vps/verify-access', async (req, res) => {
       await dbService.deleteVPSCode(userId);
 
       return res.json({
-        message: `Access granted - ${verificationMethod === 'email' ? 'email code' : 'codes'} verified successfully`,
+        message: `Access granted - ${verificationMethod === 'email'? 'email code': 'codes'} verified successfully`,
         accessToken: crypto.randomBytes(32).toString('hex') // Simple session token
       });
 
@@ -2704,7 +2704,7 @@ router.post('/vps/test-discord', async (req, res) => {
 
     // Test Discord DM
     const discordService = new DiscordNotificationService();
-    const testMessage = `🧪 **Discord Bot Test**\n\nThis is a test message to verify the bot can send DMs.\n\nTime: ${new Date().toLocaleString()}`;
+    const testMessage = `**Discord Bot Test**\n\nThis is a test message to verify the bot can send DMs.\n\nTime: ${new Date().toLocaleString()}`;
     
     const message = await discordService.sendDirectMessage(userId, testMessage);
     
@@ -2740,7 +2740,7 @@ router.post('/vps/test-telegram', async (req, res) => {
 
     // Test Telegram DM
     const telegramService = new TelegramNotificationService();
-    const testMessage = `🧪 *Telegram Bot Test*\n\nThis is a test message to verify the bot can send DMs.\n\nTime: ${new Date().toLocaleString()}`;
+    const testMessage = `*Telegram Bot Test*\n\nThis is a test message to verify the bot can send DMs.\n\nTime: ${new Date().toLocaleString()}`;
     
     const message = await telegramService.sendDirectMessage(userId, testMessage);
     
@@ -2828,7 +2828,7 @@ router.post('/reset-leaderboard/request-access', async (req, res) => {
     // Check if user is allowed VPS access
     if (!isAllowedForVPS(userId)) {
       return res.status(403).json({
-        error: 'Access denied. You are not authorized to reset the leaderboard.'
+        error: 'Access denied. You are not authorised to reset the leaderboard.'
       });
     }
 
@@ -2879,10 +2879,10 @@ router.post('/reset-leaderboard/request-access', async (req, res) => {
         const discordService = new DiscordNotificationService();
         const discordMessage = await discordService.sendDirectMessage(
           userId,
-          `🔐 **Reset Leaderboard Access Code (Discord)**\n\n` +
-          `Your Discord access code is: **${discordCode}**\n` +
-          `This code expires in 5 minutes.\n\n` +
-          `⚠️ **Security Notice**: This code is required for leaderboard reset access.`
+          `**Reset Leaderboard Access Code (Discord)**\n\n`+
+          `Your Discord access code is: **${discordCode}**\n`+
+          `This code expires in 5 minutes.\n\n`+
+          `**Security Notice**: This code is required for leaderboard reset access.`
         );
 
         discordSent = discordMessage !== null;
@@ -2923,10 +2923,10 @@ router.post('/reset-leaderboard/request-access', async (req, res) => {
         
         const telegramMessage = await telegramService.sendDirectMessage(
           telegramUserId,
-          `🔐 *Reset Leaderboard Access Code (Telegram)*\n\n` +
-          `Your Telegram access code is: *${telegramCode}*\n` +
-          `This code expires in 5 minutes.\n\n` +
-          `⚠️ *Security Notice*: This code is required for leaderboard reset access.`
+          `*Reset Leaderboard Access Code (Telegram)*\n\n`+
+          `Your Telegram access code is: *${telegramCode}*\n`+
+          `This code expires in 5 minutes.\n\n`+
+          `*Security Notice*: This code is required for leaderboard reset access.`
         );
 
         telegramSent = telegramMessage !== null;
@@ -2967,7 +2967,7 @@ router.post('/reset-leaderboard/request-access', async (req, res) => {
         action: 'telegram_access_denied',
         userId,
         username,
-        reason: !isAllowedForTelegram(userId) ? 'user_not_allowed' : 'bot_not_configured'
+        reason: !isAllowedForTelegram(userId) ? 'user_not_allowed': 'bot_not_configured'
       });
     }
 
@@ -3032,19 +3032,19 @@ router.post('/reset-leaderboard/request-access', async (req, res) => {
     }
 
     // Check if the requested channel succeeded
-    if (channel === 'discord' && !discordSent) {
+    if (channel === 'discord'&& !discordSent) {
       return res.status(500).json({
         error: 'Failed to send Discord access code. Please try again.'
       });
     }
     
-    if (channel === 'telegram' && !telegramSent) {
+    if (channel === 'telegram'&& !telegramSent) {
       return res.status(500).json({
         error: 'Failed to send Telegram access code. Please try again.'
       });
     }
     
-    if (channel === 'email' && !emailSent) {
+    if (channel === 'email'&& !emailSent) {
       return res.status(500).json({
         error: 'Failed to send email access code. Please check your email configuration.'
       });
@@ -3059,9 +3059,9 @@ router.post('/reset-leaderboard/request-access', async (req, res) => {
     });
 
     return res.json({
-      message: channel === 'discord' ? 'Discord access code sent!' : 
-               channel === 'telegram' ? 'Telegram access code sent!' : 
-               channel === 'email' ? 'Email access code sent!' :
+      message: channel === 'discord'? 'Discord access code sent!': 
+               channel === 'telegram'? 'Telegram access code sent!': 
+               channel === 'email'? 'Email access code sent!':
                `Access codes sent to: ${[discordSent && 'Discord', telegramSent && 'Telegram', emailSent && 'Email'].filter(Boolean).join(', ')}`,
       discordSent,
       telegramSent,
@@ -3177,7 +3177,7 @@ router.post('/reset-leaderboard/verify-access', async (req, res) => {
     // Send confirmation messages
     try {
       const discordService = new DiscordNotificationService();
-      const confirmMessage = `✅ **Reset Leaderboard Access Granted**\n\n**Admin:** ${username}\n**Verified:** Discord${needsTelegramCode ? ' + Telegram' : ''}\n**Time:** ${new Date().toLocaleString()}\n\n🎉 You now have access to reset the leaderboard. This message will auto-delete in 24 hours.`;
+      const confirmMessage = `**Reset Leaderboard Access Granted**\n\n**Admin:** ${username}\n**Verified:** Discord${needsTelegramCode ? '+ Telegram': ''}\n**Time:** ${new Date().toLocaleString()}\n\n You now have access to reset the leaderboard. This message will auto-delete in 24 hours.`;
       
       const confirmSentMessage = await discordService.sendDirectMessage(userId, confirmMessage);
       
@@ -3199,7 +3199,7 @@ router.post('/reset-leaderboard/verify-access', async (req, res) => {
       if (needsTelegramCode) {
         const telegramService = new TelegramNotificationService();
         const telegramUserId = '7631397609';
-        const telegramConfirmMessage = `✅ *Reset Leaderboard Access Granted*\n\n*Admin:* ${username}\n*Verified:* Discord + Telegram\n*Time:* ${new Date().toLocaleString()}\n\n🎉 You now have access to reset the leaderboard.`;
+        const telegramConfirmMessage = `*Reset Leaderboard Access Granted*\n\n*Admin:* ${username}\n*Verified:* Discord + Telegram\n*Time:* ${new Date().toLocaleString()}\n\n You now have access to reset the leaderboard.`;
         await telegramService.sendDirectMessage(telegramUserId, telegramConfirmMessage);
       }
     } catch (confirmError) {
@@ -3247,7 +3247,7 @@ router.get('/reset-leaderboard/access-status', async (req, res) => {
 
     if (!isAllowed) {
       return res.status(403).json({
-        error: 'Access denied. You are not authorized to reset the leaderboard.'
+        error: 'Access denied. You are not authorised to reset the leaderboard.'
       });
     }
 
@@ -3368,7 +3368,7 @@ router.post('/reset-leaderboard', async (req, res) => {
     
     // Send Discord notification
     const discordService = new DiscordNotificationService();
-    const resetMessage = `🔄 **Leaderboard Reset**\n\n**Admin:** ${user.username}\n**Records Deleted:** ${deleteResult}\n**Users Preserved:** ${totalUsers.length}\n**Backup Created:** ${backupFile}\n\nTime: ${new Date().toLocaleString()}`;
+    const resetMessage = `**Leaderboard Reset**\n\n**Admin:** ${user.username}\n**Records Deleted:** ${deleteResult}\n**Users Preserved:** ${totalUsers.length}\n**Backup Created:** ${backupFile}\n\nTime: ${new Date().toLocaleString()}`;
     
     try {
       await discordService.sendToChannel(process.env.SCHEDULER_CHANNEL_ID!, resetMessage);
@@ -3408,8 +3408,8 @@ router.get('/bot-status', async (req, res) => {
     const discordPort = process.env.DISCORD_API_PORT || '2700';
     // In Docker, use service name; otherwise use localhost
     const botServiceUrl = process.env.DISCORD_BOT_SERVICE_URL || 
-      (process.env.NODE_ENV === 'production' && process.env.POSTGRES_HOST === 'postgres' 
-        ? `http://discord-api:${discordPort}` 
+      (process.env.NODE_ENV === 'production'&& process.env.POSTGRES_HOST === 'postgres'
+        ? `http://discord-api:${discordPort}`
         : `http://localhost:${discordPort}`);
     
     try {
@@ -3470,8 +3470,8 @@ router.post('/bot-status', async (req, res) => {
     const discordPort = process.env.DISCORD_API_PORT || '2700';
     // In Docker, use service name; otherwise use localhost
     const botServiceUrl = process.env.DISCORD_BOT_SERVICE_URL || 
-      (process.env.NODE_ENV === 'production' && process.env.POSTGRES_HOST === 'postgres' 
-        ? `http://discord-api:${discordPort}` 
+      (process.env.NODE_ENV === 'production'&& process.env.POSTGRES_HOST === 'postgres'
+        ? `http://discord-api:${discordPort}`
         : `http://localhost:${discordPort}`);
     
     try {
@@ -3529,8 +3529,8 @@ router.post('/bot-toggle', async (req, res) => {
     const discordPort = process.env.DISCORD_API_PORT || '2700';
     // In Docker, use service name; otherwise use localhost
     const botServiceUrl = process.env.DISCORD_BOT_SERVICE_URL || 
-      (process.env.NODE_ENV === 'production' && process.env.POSTGRES_HOST === 'postgres' 
-        ? `http://discord-api:${discordPort}` 
+      (process.env.NODE_ENV === 'production'&& process.env.POSTGRES_HOST === 'postgres'
+        ? `http://discord-api:${discordPort}`
         : `http://localhost:${discordPort}`);
     
     try {
@@ -3543,7 +3543,7 @@ router.post('/bot-toggle', async (req, res) => {
       return res.json({
         success: true,
         data: response.data,
-        message: `Bot ${enabled ? 'enabled' : 'disabled'} successfully`
+        message: `Bot ${enabled ? 'enabled': 'disabled'} successfully`
       });
       
     } catch (botError: any) {
@@ -3619,7 +3619,7 @@ router.get('/deregistration-requests', async (req, res) => {
           // Find confirmation screenshot
           // Use absolute path - screenshots are in /app/screenshots/confirmation in container
           const screenshotsDir = process.env.SCREENSHOTS_DIR || 
-            (process.env.NODE_ENV === 'production' 
+            (process.env.NODE_ENV === 'production'
               ? '/app/screenshots/confirmation'
               : path.join(__dirname, '../../../../screenshots/confirmation'));
           let screenshotUrl: string | null = null;
@@ -3825,7 +3825,7 @@ router.post('/deregistration-requests/:id/deny', async (req, res) => {
 router.get('/verification-images', async (req, res): Promise<void> => {
   try {
     const verificationsDir = process.env.VERIFICATIONS_DIR || 
-      (process.env.NODE_ENV === 'production' 
+      (process.env.NODE_ENV === 'production'
         ? '/app/services/verification-bot/verifications'
         : path.join(__dirname, '../../../../services/verification-bot/verifications'));
 
@@ -3865,7 +3865,7 @@ router.get('/verification-images', async (req, res): Promise<void> => {
       const match = filename.match(/^verification-(\d+)-([^-]+)-(\d+)-(.+)-(.+)\.(jpg|jpeg|png)$/i);
       if (match) {
         const [, discordId, uniqueId, level, rankNameWithUnderscores, timestamp] = match;
-        const rankName = rankNameWithUnderscores.replace(/_/g, ' '); // Convert underscores back to spaces
+        const rankName = rankNameWithUnderscores.replace(/_/g, ''); // Convert underscores back to spaces
         
         // Parse timestamp from filename
         let capturedAt: string | null = null;
@@ -3890,9 +3890,9 @@ router.get('/verification-images', async (req, res): Promise<void> => {
           filename,
           imageUrl: `/8bp-rewards/api/admin/verification-images/view/${filename}`,
           discordId,
-          uniqueId: uniqueId !== 'unknown' ? uniqueId : null,
+          uniqueId: uniqueId !== 'unknown'? uniqueId : null,
           level: parseInt(level, 10) || null,
-          rankName: rankName.replace(/_/g, ' ') || null,
+          rankName: rankName.replace(/_/g, '') || null,
           timestamp,
           capturedAt
         });
@@ -3965,7 +3965,7 @@ router.post('/assign-avatars', authenticateAdmin, async (req, res): Promise<void
     if (!avatarType) {
       res.status(400).json({
         success: false,
-        error: 'avatarType is required (either "random" or a specific avatar filename)'
+        error: 'avatarType is required (either "random"or a specific avatar filename)'
       });
       return;
     }
@@ -4142,7 +4142,7 @@ router.get('/verification-images/view/:filename', async (req, res): Promise<void
 
     // Determine content type from extension
     const ext = path.extname(filename).toLowerCase();
-    const contentType = ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' : 'image/png';
+    const contentType = ext === '.jpg'|| ext === '.jpeg'? 'image/jpeg': 'image/png';
 
     // Set appropriate headers
     res.setHeader('Content-Type', contentType);

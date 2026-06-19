@@ -12,17 +12,17 @@ const DiscordService = require('../services/discord-service');
 dotenv.config();
 
 async function clearRewardsChannel() {
-  console.log('🧹 Starting manual cleanup of rewards channel...');
+  console.log('Starting manual cleanup of rewards channel...');
   
   const discordService = new DiscordService();
   
   try {
     // Login to Discord
-    console.log('🤖 Logging into Discord...');
+    console.log('Logging into Discord...');
     const loggedIn = await discordService.login();
     
     if (!loggedIn) {
-      console.error('❌ Failed to login to Discord');
+      console.error('Failed to login to Discord');
       process.exit(1);
     }
     
@@ -30,18 +30,18 @@ async function clearRewardsChannel() {
     await new Promise(resolve => setTimeout(resolve, 2000));
     
     // Clear old messages
-    console.log('🧹 Clearing old bot messages...');
+    console.log('Clearing old bot messages...');
     const deletedCount = await discordService.clearOldRewardsChannelMessages();
     
-    console.log(`✅ Cleanup complete! Deleted ${deletedCount} messages.`);
+    console.log(`Cleanup complete! Deleted ${deletedCount} messages.`);
     
     // Logout
     await discordService.logout();
-    console.log('🔒 Logged out from Discord');
+    console.log('Logged out from Discord');
     
     process.exit(0);
   } catch (error) {
-    console.error('❌ Error during cleanup:', error);
+    console.error('Error during cleanup:', error);
     await discordService.logout().catch(() => {});
     process.exit(1);
   }

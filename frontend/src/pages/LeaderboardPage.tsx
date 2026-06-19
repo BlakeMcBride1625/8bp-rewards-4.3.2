@@ -49,7 +49,7 @@ const LeaderboardPage: React.FC = () => {
     const rankBg = entry.rank === 1 ? 'bg-yellow-500' :
       entry.rank === 2 ? 'bg-gray-400' :
       entry.rank === 3 ? 'bg-orange-500' :
-      'bg-primary-500';
+      'bg-surface-elevated';
 
     if (entry.avatarUrl && !avatarErrors.has(entry.eightBallPoolId)) {
       return (
@@ -57,7 +57,7 @@ const LeaderboardPage: React.FC = () => {
           key={`avatar-${entry.eightBallPoolId}`}
           src={`${entry.avatarUrl}?v=${avatarRefreshKey}`}
           alt={entry.username || entry.user_id}
-          className="w-8 h-8 rounded-full object-cover border-2 border-white dark:border-background-dark-secondary"
+          className="w-8 h-8 rounded-full object-cover border-2 border-border"
           onError={() => {
             setAvatarErrors(prev => new Set(prev).add(entry.eightBallPoolId));
           }}
@@ -67,7 +67,7 @@ const LeaderboardPage: React.FC = () => {
     return (
       <div
         key={`avatar-fallback-${entry.eightBallPoolId}`}
-        className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white border-2 border-white dark:border-background-dark-secondary ${rankBg}`}
+        className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-content-primary border-2 border-border ${rankBg}`}
       >
         {initial}
       </div>
@@ -93,7 +93,7 @@ const LeaderboardPage: React.FC = () => {
       setLeaderboardData(response.data);
       setTotalStats(response.data);
       
-      logger.debug('📊 Leaderboard: Data refreshed', {
+      logger.debug('[INFO] Leaderboard: Data refreshed', {
         entries: response.data?.leaderboard?.length || 0,
         totalUsers: response.data?.totalUsers || 0,
         timestamp
@@ -137,7 +137,7 @@ const LeaderboardPage: React.FC = () => {
         window.scrollTo(0, scrollPosition);
       });
       
-      logger.debug('📊 Leaderboard: Background refresh complete', {
+      logger.debug('[INFO] Leaderboard: Background refresh complete', {
         entries: response.data?.leaderboard?.length || 0,
       });
     } catch (err: any) {
@@ -150,21 +150,21 @@ const LeaderboardPage: React.FC = () => {
   useEffect(() => {
     // Handle avatar update - only update refresh key and fetch on actual change
     const handleAvatarUpdate = (data?: any) => {
-      logger.debug('🔄 Leaderboard: Avatar update received', data);
+      logger.debug('[DEBUG] Leaderboard: Avatar update received', data);
       setAvatarRefreshKey(Date.now());
       backgroundFetchLeaderboard();
     };
 
     // Handle data update (from verification bot, etc.)
     const handleDataUpdate = (data?: any) => {
-      logger.debug('🔄 Leaderboard: Data update received', data);
+      logger.debug('[DEBUG] Leaderboard: Data update received', data);
       backgroundFetchLeaderboard();
     };
 
     window.addEventListener('avatar-updated', handleAvatarUpdate);
     
     if (socket) {
-      logger.debug('🔌 Leaderboard: Setting up WebSocket listeners');
+      logger.debug('[DEBUG] Leaderboard: Setting up WebSocket listeners');
       socket.on('leaderboard-avatar-update', handleAvatarUpdate);
       socket.on('leaderboard-data-update', handleDataUpdate);
     }
@@ -195,7 +195,7 @@ const LeaderboardPage: React.FC = () => {
       case 3:
         return <Medal className="w-6 h-6 text-orange-600" />;
       default:
-        return <span className="w-6 h-6 flex items-center justify-center text-sm font-bold text-text-secondary">#{rank}</span>;
+        return <span className="w-6 h-6 flex items-center justify-center text-sm font-bold text-content-secondary">#{rank}</span>;
     }
   };
 
@@ -208,23 +208,23 @@ const LeaderboardPage: React.FC = () => {
       case 3:
         return 'bg-gradient-to-r from-orange-400 to-orange-600';
       default:
-        return 'bg-white dark:bg-background-dark-tertiary border-gray-200 dark:border-dark-accent-navy';
+        return 'bg-surface-primary border-border';
     }
   };
 
   const getRankBadgeColor = (rankName: string | null | undefined): string => {
-    if (!rankName) return 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400';
+    if (!rankName) return 'bg-surface-secondary text-content-tertiary';
     const rank = rankName.toLowerCase();
     if (rank.includes('grandmaster') || rank.includes('master')) {
-      return 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300';
+      return 'bg-purple-900/30 text-purple-300';
     } else if (rank.includes('expert') || rank.includes('professional')) {
-      return 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300';
+      return 'bg-blue-900/30 text-blue-300';
     } else if (rank.includes('advanced') || rank.includes('intermediate')) {
-      return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300';
+      return 'bg-green-900/30 text-green-300';
     } else if (rank.includes('rookie') || rank.includes('beginner')) {
-      return 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300';
+      return 'bg-yellow-900/30 text-yellow-300';
     }
-    return 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400';
+    return 'bg-surface-secondary text-content-tertiary';
   };
 
   if (isLoading) {
@@ -263,8 +263,8 @@ const LeaderboardPage: React.FC = () => {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <Trophy className="w-12 h-12 text-red-600 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-text-primary mb-2">Error</h2>
-          <p className="text-text-secondary mb-4">{error}</p>
+          <h2 className="text-xl font-semibold text-content-primary mb-2">Error</h2>
+          <p className="text-content-secondary mb-4">{error}</p>
           <button onClick={fetchLeaderboard} className="btn-primary">
             Retry
           </button>
@@ -284,14 +284,14 @@ const LeaderboardPage: React.FC = () => {
         >
           <div className="relative inline-block mb-4">
             <div className="absolute inset-0 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full blur-2xl opacity-30 animate-pulse" />
-            <div className="relative w-20 h-20 bg-gradient-to-br from-yellow-100 to-yellow-50 dark:from-yellow-500/20 dark:to-orange-600/20 rounded-2xl flex items-center justify-center shadow-xl rotate-3 hover:rotate-6 transition-transform duration-300">
-              <Trophy className="w-10 h-10 text-yellow-600 dark:text-yellow-400 drop-shadow-md" />
+            <div className="relative w-20 h-20 bg-surface-elevated rounded-2xl flex items-center justify-center shadow-glow-sm rotate-3 hover:rotate-6 transition-transform duration-300">
+              <Trophy className="w-10 h-10 text-yellow-400 drop-shadow-md" />
             </div>
           </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold text-text-primary dark:text-white mb-4 tracking-tight">
+          <h1 className="text-4xl md:text-5xl font-extrabold text-content-primary mb-4 tracking-tight">
             Leaderboard
           </h1>
-          <p className="text-lg text-text-secondary dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-lg text-content-secondary max-w-2xl mx-auto leading-relaxed">
             See who's claiming the most rewards! Rankings are based on total items claimed.
           </p>
         </motion.div>
@@ -301,16 +301,16 @@ const LeaderboardPage: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
-          className="glass-panel rounded-2xl p-6 mb-10 border border-white/20 dark:border-white/5"
+          className="glass-panel rounded-2xl p-6 mb-10 border border-border"
         >
           <div className="flex flex-col lg:flex-row gap-6 items-start lg:items-center justify-between">
             <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 bg-primary-50 dark:bg-dark-accent-blue/10 rounded-xl flex items-center justify-center">
-                <Filter className="w-6 h-6 text-primary-600 dark:text-dark-accent-blue" />
+              <div className="w-12 h-12 bg-surface-elevated rounded-xl flex items-center justify-center">
+                <Filter className="w-6 h-6 text-content-primary" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-text-primary dark:text-white">Filters</h3>
-                <p className="text-sm text-text-secondary dark:text-gray-400">Customise view</p>
+                <h3 className="text-lg font-bold text-content-primary">Filters</h3>
+                <p className="text-sm text-content-secondary">Customise view</p>
               </div>
             </div>
             
@@ -332,7 +332,7 @@ const LeaderboardPage: React.FC = () => {
                       </option>
                     ))}
                   </select>
-                  <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-tertiary" />
                 </div>
               </div>
               
@@ -352,7 +352,7 @@ const LeaderboardPage: React.FC = () => {
                     <option value={50}>50 Players</option>
                     <option value={100}>100 Players</option>
                   </select>
-                  <Trophy className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Trophy className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-tertiary" />
                 </div>
               </div>
             </div>
@@ -376,27 +376,27 @@ const LeaderboardPage: React.FC = () => {
                     <img 
                       src={`${leaderboardData.leaderboard[1].avatarUrl}?v=${avatarRefreshKey}`} 
                       alt="2nd Place" 
-                      className="relative w-16 h-16 rounded-full border-4 border-gray-300 shadow-lg z-10 object-cover"
+                      className="relative w-16 h-16 rounded-full border-4 border-gray-300 shadow-glow-sm z-10 object-cover"
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src = "/8bp-rewards/assets/logos/8logo.png";
+                        (e.target as HTMLImageElement).src = "/8bp-rewards/assets/logos/8ballpool-logo.png";
                       }}
                     />
                   ) : (
                     <img 
-                      src="/8bp-rewards/assets/logos/8logo.png" 
+                      src="/8bp-rewards/assets/logos/8ballpool-logo.png" 
                       alt="2nd Place" 
-                      className="relative w-16 h-16 rounded-full border-4 border-gray-300 shadow-lg z-10"
+                      className="relative w-16 h-16 rounded-full border-4 border-gray-300 shadow-glow-sm z-10"
                       onError={(e) => (e.target as HTMLImageElement).style.display = 'none'}
                     />
                   )}
-                  <div className="absolute -bottom-2 -right-2 bg-gray-500 text-white w-8 h-8 flex items-center justify-center rounded-full font-bold border-2 border-white shadow-md z-20">2</div>
+                  <div className="absolute -bottom-2 -right-2 bg-gray-500 text-white w-8 h-8 flex items-center justify-center rounded-full font-bold border-2 border-border shadow-md z-20">2</div>
                 </div>
                 <div className="mt-2 text-center">
-                  <p className="font-bold text-gray-800 dark:text-gray-200 truncate max-w-[150px]">{leaderboardData.leaderboard[1].username}</p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">{leaderboardData.leaderboard[1].totalItemsClaimed} items</p>
+                  <p className="font-bold text-content-primary truncate max-w-[150px]">{leaderboardData.leaderboard[1].username}</p>
+                  <p className="text-sm text-content-secondary">{leaderboardData.leaderboard[1].totalItemsClaimed} items</p>
                 </div>
               </div>
-              <div className="h-48 bg-gradient-to-t from-gray-300 to-gray-100 dark:from-gray-800 dark:to-gray-700 rounded-t-2xl shadow-lg border-t border-white/20 flex flex-col justify-end items-center pb-4 relative overflow-hidden">
+              <div className="h-48 bg-surface-elevated rounded-t-2xl shadow-glow-sm border-t border-border flex flex-col justify-end items-center pb-4 relative overflow-hidden">
                 <div className="absolute inset-0 bg-white/10 transform skew-y-12 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <Medal className="w-16 h-16 text-gray-400 opacity-20 mb-2" />
               </div>
@@ -411,30 +411,30 @@ const LeaderboardPage: React.FC = () => {
                     <img 
                       src={`${leaderboardData.leaderboard[0].avatarUrl}?v=${avatarRefreshKey}`} 
                       alt="1st Place" 
-                      className="relative w-20 h-20 rounded-full border-4 border-yellow-400 shadow-xl z-10 object-cover"
+                      className="relative w-20 h-20 rounded-full border-4 border-yellow-400 shadow-glow-sm z-10 object-cover"
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src = "/8bp-rewards/assets/logos/8logo.png";
+                        (e.target as HTMLImageElement).src = "/8bp-rewards/assets/logos/8ballpool-logo.png";
                       }}
                     />
                   ) : (
                     <img 
-                      src="/8bp-rewards/assets/logos/8logo.png" 
+                      src="/8bp-rewards/assets/logos/8ballpool-logo.png" 
                       alt="1st Place" 
-                      className="relative w-20 h-20 rounded-full border-4 border-yellow-400 shadow-xl z-10"
+                      className="relative w-20 h-20 rounded-full border-4 border-yellow-400 shadow-glow-sm z-10"
                       onError={(e) => (e.target as HTMLImageElement).style.display = 'none'}
                     />
                   )}
                   <div className="absolute -top-6 left-1/2 transform -translate-x-1/2">
                     <Trophy className="w-8 h-8 text-yellow-500 drop-shadow-md" />
                   </div>
-                  <div className="absolute -bottom-2 -right-2 bg-yellow-500 text-white w-9 h-9 flex items-center justify-center rounded-full font-bold border-2 border-white shadow-md z-20 text-lg">1</div>
+                  <div className="absolute -bottom-2 -right-2 bg-yellow-500 text-white w-9 h-9 flex items-center justify-center rounded-full font-bold border-2 border-border shadow-md z-20 text-lg">1</div>
                 </div>
                 <div className="mt-2 text-center">
-                  <p className="font-bold text-gray-900 dark:text-white text-lg truncate max-w-[180px]">{leaderboardData.leaderboard[0].username}</p>
-                  <p className="text-sm text-yellow-600 dark:text-yellow-400 font-medium">{leaderboardData.leaderboard[0].totalItemsClaimed} items</p>
+                  <p className="font-bold text-content-primary text-lg truncate max-w-[180px]">{leaderboardData.leaderboard[0].username}</p>
+                  <p className="text-sm text-yellow-400 font-medium">{leaderboardData.leaderboard[0].totalItemsClaimed} items</p>
                 </div>
               </div>
-              <div className="h-60 bg-gradient-to-t from-yellow-400 to-yellow-200 dark:from-yellow-700 dark:to-yellow-600 rounded-t-2xl shadow-xl border-t border-white/30 flex flex-col justify-end items-center pb-4 relative overflow-hidden">
+              <div className="h-60 bg-surface-elevated rounded-t-2xl shadow-glow-sm border-t border-border flex flex-col justify-end items-center pb-4 relative overflow-hidden">
                 <div className="absolute inset-0 bg-white/20 transform -skew-y-12 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <Medal className="w-20 h-20 text-yellow-900 opacity-20 mb-2" />
               </div>
@@ -449,27 +449,27 @@ const LeaderboardPage: React.FC = () => {
                     <img 
                       src={`${leaderboardData.leaderboard[2].avatarUrl}?v=${avatarRefreshKey}`} 
                       alt="3rd Place" 
-                      className="relative w-16 h-16 rounded-full border-4 border-orange-400 shadow-lg z-10 object-cover"
+                      className="relative w-16 h-16 rounded-full border-4 border-orange-400 shadow-glow-sm z-10 object-cover"
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src = "/8bp-rewards/assets/logos/8logo.png";
+                        (e.target as HTMLImageElement).src = "/8bp-rewards/assets/logos/8ballpool-logo.png";
                       }}
                     />
                   ) : (
                     <img 
-                      src="/8bp-rewards/assets/logos/8logo.png" 
+                      src="/8bp-rewards/assets/logos/8ballpool-logo.png" 
                       alt="3rd Place" 
-                      className="relative w-16 h-16 rounded-full border-4 border-orange-400 shadow-lg z-10"
+                      className="relative w-16 h-16 rounded-full border-4 border-orange-400 shadow-glow-sm z-10"
                       onError={(e) => (e.target as HTMLImageElement).style.display = 'none'}
                     />
                   )}
-                  <div className="absolute -bottom-2 -right-2 bg-orange-500 text-white w-8 h-8 flex items-center justify-center rounded-full font-bold border-2 border-white shadow-md z-20">3</div>
+                  <div className="absolute -bottom-2 -right-2 bg-orange-500 text-white w-8 h-8 flex items-center justify-center rounded-full font-bold border-2 border-border shadow-md z-20">3</div>
                 </div>
                 <div className="mt-2 text-center">
-                  <p className="font-bold text-gray-800 dark:text-gray-200 truncate max-w-[150px]">{leaderboardData.leaderboard[2].username}</p>
-                  <p className="text-sm text-orange-600 dark:text-orange-400">{leaderboardData.leaderboard[2].totalItemsClaimed} items</p>
+                  <p className="font-bold text-content-primary truncate max-w-[150px]">{leaderboardData.leaderboard[2].username}</p>
+                  <p className="text-sm text-orange-400">{leaderboardData.leaderboard[2].totalItemsClaimed} items</p>
                 </div>
               </div>
-              <div className="h-40 bg-gradient-to-t from-orange-300 to-orange-100 dark:from-orange-800 dark:to-orange-700 rounded-t-2xl shadow-lg border-t border-white/20 flex flex-col justify-end items-center pb-4 relative overflow-hidden">
+              <div className="h-40 bg-surface-elevated rounded-t-2xl shadow-glow-sm border-t border-border flex flex-col justify-end items-center pb-4 relative overflow-hidden">
                 <div className="absolute inset-0 bg-white/10 transform skew-y-6 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <Medal className="w-16 h-16 text-orange-900 opacity-20 mb-2" />
               </div>
@@ -485,47 +485,47 @@ const LeaderboardPage: React.FC = () => {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8"
           >
-            <div className="card p-6 flex items-center space-x-4 hover:scale-[1.02] transition-transform">
-              <div className="p-3 rounded-xl bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400">
+            <div className="card p-6 flex items-center space-x-4 hover:bg-surface-hover transition-transform">
+              <div className="p-3 rounded-xl bg-blue-500/20 text-blue-400">
                 <Trophy className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-sm font-medium text-text-secondary dark:text-gray-400">Total Players</p>
-                <p className="text-2xl font-bold text-text-primary dark:text-white">{totalStats.totalUsers}</p>
+                <p className="text-sm font-medium text-content-secondary">Total Players</p>
+                <p className="text-2xl font-bold text-content-primary">{totalStats.totalUsers}</p>
               </div>
             </div>
 
-            <div className="card p-6 flex items-center space-x-4 hover:scale-[1.02] transition-transform">
-              <div className="p-3 rounded-xl bg-green-100 dark:bg-green-500/20 text-green-600 dark:text-green-400">
+            <div className="card p-6 flex items-center space-x-4 hover:bg-surface-hover transition-transform">
+              <div className="p-3 rounded-xl bg-green-500/20 text-green-400">
                 <TrendingUp className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-sm font-medium text-text-secondary dark:text-gray-400">Total Claims</p>
-                <p className="text-2xl font-bold text-text-primary dark:text-white">
+                <p className="text-sm font-medium text-content-secondary">Total Claims</p>
+                <p className="text-2xl font-bold text-content-primary">
                   {totalStats.leaderboard.reduce((sum, entry) => sum + entry.totalClaims, 0).toLocaleString()}
                 </p>
               </div>
             </div>
 
-            <div className="card p-6 flex items-center space-x-4 hover:scale-[1.02] transition-transform">
-              <div className="p-3 rounded-xl bg-purple-100 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400">
+            <div className="card p-6 flex items-center space-x-4 hover:bg-surface-hover transition-transform">
+              <div className="p-3 rounded-xl bg-purple-500/20 text-purple-400">
                 <Medal className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-sm font-medium text-text-secondary dark:text-gray-400">Total Items</p>
-                <p className="text-2xl font-bold text-text-primary dark:text-white">
+                <p className="text-sm font-medium text-content-secondary">Total Items</p>
+                <p className="text-2xl font-bold text-content-primary">
                   {totalStats.leaderboard.reduce((sum, entry) => sum + entry.totalItemsClaimed, 0).toLocaleString()}
                 </p>
               </div>
             </div>
 
-            <div className="card p-6 flex items-center space-x-4 hover:scale-[1.02] transition-transform">
-              <div className="p-3 rounded-xl bg-red-100 dark:bg-red-500/20 text-red-600 dark:text-red-400">
+            <div className="card p-6 flex items-center space-x-4 hover:bg-surface-hover transition-transform">
+              <div className="p-3 rounded-xl bg-red-500/20 text-red-400">
                 <AlertTriangle className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-sm font-medium text-text-secondary dark:text-gray-400">Failed Claims</p>
-                <p className="text-2xl font-bold text-text-primary dark:text-white">
+                <p className="text-sm font-medium text-content-secondary">Failed Claims</p>
+                <p className="text-2xl font-bold text-content-primary">
                   {totalStats.leaderboard.reduce((sum, entry) => sum + (entry.failedClaims || 0), 0).toLocaleString()}
                 </p>
               </div>
@@ -538,16 +538,16 @@ const LeaderboardPage: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
-          className="glass-panel rounded-2xl overflow-hidden border border-white/20 dark:border-white/5"
+          className="glass-panel rounded-2xl overflow-hidden border border-border"
         >
           {leaderboardData && (
             <>
-              <div className="p-6 border-b border-gray-200 dark:border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="p-6 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-xl font-bold text-text-primary dark:text-white">
+                  <h2 className="text-xl font-bold text-content-primary">
                     Rankings
                   </h2>
-                  <p className="text-sm text-text-secondary dark:text-gray-400">
+                  <p className="text-sm text-content-secondary">
                     {leaderboardData.period} • {leaderboardData.timeframe}
                   </p>
                 </div>
@@ -561,25 +561,25 @@ const LeaderboardPage: React.FC = () => {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="input pl-10"
                   />
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-tertiary" />
                 </div>
               </div>
 
               {leaderboardData.leaderboard.length === 0 ? (
                 <div className="text-center py-16">
-                  <div className="w-20 h-20 bg-gray-50 dark:bg-white/5 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <Trophy className="w-10 h-10 text-gray-300 dark:text-gray-600" />
+                  <div className="w-20 h-20 bg-surface-secondary rounded-full flex items-center justify-center mx-auto mb-6">
+                    <Trophy className="w-10 h-10 text-content-tertiary" />
                   </div>
-                  <h3 className="text-lg font-medium text-text-primary dark:text-white mb-2">
+                  <h3 className="text-lg font-medium text-content-primary mb-2">
                     No Data Available
                   </h3>
-                  <p className="text-text-secondary dark:text-gray-400">
+                  <p className="text-content-secondary">
                     No claims have been recorded for the selected time period.
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-gray-100 dark:divide-white/5">
-                  <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 bg-gray-50/50 dark:bg-white/5 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <div className="divide-y divide-border">
+                  <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 bg-surface-secondary text-xs font-medium text-content-secondary uppercase tracking-wider">
                     <div className="col-span-1 text-center">Rank</div>
                     <div className="col-span-3">Player</div>
                     <div className="col-span-1 text-center">Level</div>
@@ -598,26 +598,26 @@ const LeaderboardPage: React.FC = () => {
                     .map((entry) => (
                     <div
                       key={entry.user_id || entry.eightBallPoolId}
-                      className={`p-4 md:px-6 md:py-4 hover:bg-gray-50/80 dark:hover:bg-white/5 transition-colors ${
+                      className={`p-4 md:px-6 md:py-4 hover:bg-surface-hover transition-colors ${
                         entry.rank <= 3 ? 'bg-gradient-to-r from-transparent via-transparent to-transparent' : ''
                       } ${
-                        entry.rank === 1 ? 'dark:bg-yellow-500/5' : 
-                        entry.rank === 2 ? 'dark:bg-gray-500/5' : 
-                        entry.rank === 3 ? 'dark:bg-orange-500/5' : ''
+                        entry.rank === 1 ? 'bg-yellow-500/5' : 
+                        entry.rank === 2 ? 'bg-gray-500/5' : 
+                        entry.rank === 3 ? 'bg-orange-500/5' : ''
                       }`}
                     >
                       {/* Mobile Card View */}
                       <div className="md:hidden flex items-center justify-between">
                         <div className="flex items-center space-x-4">
                           <div className="flex-shrink-0 w-8 text-center font-bold text-lg">
-                            {entry.rank <= 3 ? getRankIcon(entry.rank) : <span className="text-gray-500">#{entry.rank}</span>}
+                            {entry.rank <= 3 ? getRankIcon(entry.rank) : <span className="text-content-secondary">#{entry.rank}</span>}
                           </div>
                           <div>
-                            <h3 className="font-bold text-text-primary dark:text-white">{entry.username || entry.user_id}</h3>
-                            <p className="text-xs text-text-secondary dark:text-gray-400 font-mono">ID: {entry.eightBallPoolId}</p>
+                            <h3 className="font-bold text-content-primary">{entry.username || entry.user_id}</h3>
+                            <p className="text-xs text-content-secondary font-mono">ID: {entry.eightBallPoolId}</p>
                             <div className="flex items-center gap-2 mt-1">
                               {entry.account_level && (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-blue-900/30 text-blue-300">
                                   Lv {entry.account_level}
                                 </span>
                               )}
@@ -630,11 +630,11 @@ const LeaderboardPage: React.FC = () => {
                           </div>
                         </div>
                         <div className="text-right">
-                          <p className="font-bold text-primary-600 dark:text-primary-400">{entry.totalItemsClaimed} Items</p>
+                          <p className="font-bold text-content-primary">{entry.totalItemsClaimed} Items</p>
                           <p className={`text-xs font-medium ${
-                            entry.successRate >= 90 ? 'text-green-600 dark:text-green-400' : 
-                            entry.successRate >= 70 ? 'text-yellow-600 dark:text-yellow-400' : 
-                            'text-red-600 dark:text-red-400'
+                            entry.successRate >= 90 ? 'text-green-400' : 
+                            entry.successRate >= 70 ? 'text-yellow-400' : 
+                            'text-red-400'
                           }`}>
                             {entry.successRate}% Success
                           </p>
@@ -647,25 +647,25 @@ const LeaderboardPage: React.FC = () => {
                           {entry.rank <= 3 ? (
                             <div className="transform scale-110">{getRankIcon(entry.rank)}</div>
                           ) : (
-                            <span className="font-bold text-gray-500 dark:text-gray-400">#{entry.rank}</span>
+                            <span className="font-bold text-content-tertiary">#{entry.rank}</span>
                           )}
                         </div>
                         <div className="col-span-3">
                           <div className="flex items-center space-x-3">
                             {getAvatarDisplay(entry)}
                             <div>
-                              <p className="font-bold text-text-primary dark:text-white text-sm">{entry.username || entry.user_id}</p>
-                              <p className="text-xs text-text-secondary dark:text-gray-400 font-mono">ID: {entry.eightBallPoolId}</p>
+                              <p className="font-bold text-content-primary text-sm">{entry.username || entry.user_id}</p>
+                              <p className="text-xs text-content-secondary font-mono">ID: {entry.eightBallPoolId}</p>
                             </div>
                           </div>
                         </div>
                         <div className="col-span-1 text-center">
                           {entry.account_level ? (
-                            <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-bold bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+                            <span className="inline-flex items-center px-2 py-1 rounded-md text-xs font-bold bg-blue-900/30 text-blue-300">
                               Lv {entry.account_level}
                             </span>
                           ) : (
-                            <span className="text-xs text-gray-400 dark:text-gray-600">-</span>
+                            <span className="text-xs text-content-tertiary">-</span>
                           )}
                         </div>
                         <div className="col-span-1 text-center">
@@ -674,17 +674,17 @@ const LeaderboardPage: React.FC = () => {
                               {entry.account_rank}
                             </span>
                           ) : (
-                            <span className="text-xs text-gray-400 dark:text-gray-600">-</span>
+                            <span className="text-xs text-content-tertiary">-</span>
                           )}
                         </div>
                         <div className="col-span-2 text-center">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 dark:bg-primary-900/30 text-primary-800 dark:text-primary-300">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-elevated text-content-primary">
                             {entry.totalItemsClaimed}
                           </span>
                         </div>
                         <div className="col-span-2">
                           <div className="flex items-center justify-center space-x-2">
-                            <div className="w-16 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                            <div className="w-16 h-1.5 bg-surface-secondary rounded-full overflow-hidden">
                               <div 
                                 className={`h-full rounded-full ${
                                   entry.successRate >= 90 ? 'bg-green-500' : 
@@ -695,15 +695,15 @@ const LeaderboardPage: React.FC = () => {
                               />
                             </div>
                             <span className={`text-xs font-bold ${
-                              entry.successRate >= 90 ? 'text-green-600 dark:text-green-400' : 
-                              entry.successRate >= 70 ? 'text-yellow-600 dark:text-yellow-400' : 
-                              'text-red-600 dark:text-red-400'
+                              entry.successRate >= 90 ? 'text-green-400' : 
+                              entry.successRate >= 70 ? 'text-yellow-400' : 
+                              'text-red-400'
                             }`}>
                               {entry.successRate}%
                             </span>
                           </div>
                         </div>
-                        <div className="col-span-2 text-right text-sm text-text-secondary dark:text-gray-400">
+                        <div className="col-span-2 text-right text-sm text-content-secondary">
                           {entry.lastClaimed ? new Date(entry.lastClaimed).toLocaleDateString('en-GB', { 
                             day: '2-digit', 
                             month: 'short', 
@@ -726,15 +726,3 @@ const LeaderboardPage: React.FC = () => {
 };
 
 export default LeaderboardPage;
-
-
-
-
-
-
-
-
-
-
-
-

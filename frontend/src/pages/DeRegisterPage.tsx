@@ -67,28 +67,28 @@ const DeRegisterPage: React.FC = () => {
           className="max-w-md w-full"
         >
           <div className="card text-center">
-            <div className="w-16 h-16 bg-green-100 dark:bg-gradient-to-br dark:from-green-500 dark:to-green-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg dark:shadow-green-500/40">
-              <CheckCircle className="w-8 h-8 text-green-600 dark:text-white" />
+            <div className="w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center mx-auto mb-4 shadow-glow-sm">
+              <CheckCircle className="w-8 h-8 text-green-400" />
             </div>
-            <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-2">
+            <h2 className="text-2xl font-bold text-content-primary mb-2">
               Request Submitted!
             </h2>
-            <p className="text-text-secondary dark:text-text-dark-secondary mb-4">
+            <p className="text-content-secondary mb-4">
               Your deregistration request has been received and is pending review.
             </p>
             <div className="flex items-center justify-center gap-2 mb-6">
-              <span className="text-lg font-mono font-bold text-primary-600 dark:text-primary-400">
+              <span className="text-lg font-mono font-bold text-content-primary">
                 {requestNumber}
               </span>
               <button
                 onClick={copyRequestNumber}
-                className="p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-background-dark-tertiary transition-colors"
+                className="p-1.5 rounded-md hover:bg-surface-hover transition-colors"
                 title="Copy request number"
               >
-                <Copy className="w-4 h-4 text-text-secondary dark:text-text-dark-secondary" />
+                <Copy className="w-4 h-4 text-content-secondary" />
               </button>
             </div>
-            <p className="text-sm text-text-secondary dark:text-text-dark-secondary mb-6">
+            <p className="text-sm text-content-secondary mb-6">
               A confirmation email has been sent. You will be notified once your request is reviewed.
             </p>
             <button
@@ -113,13 +113,13 @@ const DeRegisterPage: React.FC = () => {
       >
         <div className="card">
           <div className="text-center mb-10">
-            <div className="w-16 h-16 bg-amber-100 dark:bg-gradient-to-br dark:from-amber-500 dark:to-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg dark:shadow-amber-500/40">
-              <UserMinus className="w-8 h-8 text-amber-600 dark:text-white" />
+            <div className="w-16 h-16 bg-surface-elevated rounded-full flex items-center justify-center mx-auto mb-4 shadow-glow-sm border border-border">
+              <UserMinus className="w-8 h-8 text-content-secondary" />
             </div>
-            <h1 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-2">
+            <h1 className="text-2xl font-bold text-content-primary mb-2">
               Deregister Your Account
             </h1>
-            <p className="text-text-secondary dark:text-text-dark-secondary">
+            <p className="text-content-secondary">
               Submit a request to remove your account from the reward system.
             </p>
           </div>
@@ -141,7 +141,7 @@ const DeRegisterPage: React.FC = () => {
                 placeholder="Your full name"
               />
               {errors.full_name && (
-                <div className="flex items-center space-x-1 mt-1 text-red-600 text-sm">
+                <div className="flex items-center space-x-1 mt-1 text-red-400 text-sm">
                   <AlertCircle className="w-4 h-4" />
                   <span>{errors.full_name.message}</span>
                 </div>
@@ -170,7 +170,7 @@ const DeRegisterPage: React.FC = () => {
                 }}
               />
               {errors.eight_ball_pool_id && (
-                <div className="flex items-center space-x-1 mt-1 text-red-600 text-sm">
+                <div className="flex items-center space-x-1 mt-1 text-red-400 text-sm">
                   <AlertCircle className="w-4 h-4" />
                   <span>{errors.eight_ball_pool_id.message}</span>
                 </div>
@@ -195,7 +195,7 @@ const DeRegisterPage: React.FC = () => {
                 placeholder="your@email.com"
               />
               {errors.email && (
-                <div className="flex items-center space-x-1 mt-1 text-red-600 text-sm">
+                <div className="flex items-center space-x-1 mt-1 text-red-400 text-sm">
                   <AlertCircle className="w-4 h-4" />
                   <span>{errors.email.message}</span>
                 </div>
@@ -211,11 +211,11 @@ const DeRegisterPage: React.FC = () => {
             </button>
           </form>
 
-          <div className="mt-8 p-4 bg-amber-50 dark:bg-gradient-to-br dark:from-background-dark-tertiary dark:to-background-dark-quaternary rounded-lg border border-transparent dark:border-dark-accent-navy shadow-lg dark:shadow-dark-accent-navy/20">
-            <h3 className="text-sm font-medium text-amber-800 dark:text-text-dark-primary mb-2">
+          <div className="mt-8 p-4 bg-surface-elevated rounded-lg border border-border shadow-glow-sm">
+            <h3 className="text-sm font-medium text-content-primary mb-2">
               What happens next:
             </h3>
-            <ol className="text-sm text-amber-700 dark:text-text-dark-secondary space-y-1">
+            <ol className="text-sm text-content-secondary space-y-1">
               <li>1. You will receive a confirmation email with your request number</li>
               <li>2. An admin will review your request</li>
               <li>3. You will be notified once the request is approved or denied</li>

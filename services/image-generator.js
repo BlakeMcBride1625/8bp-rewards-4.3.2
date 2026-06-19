@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { createCanvas, loadImage, registerFont } = require('canvas');
+const { createCanvas, loadImage } = require('canvas');
 
 class ImageGenerator {
   constructor() {
@@ -13,47 +13,15 @@ class ImageGenerator {
       // Create a proper image with canvas overlay
       return await this.createCanvasImage(bpAccountId, username, claimedItems, screenshotPath);
     } catch (error) {
-      console.error('❌ Error creating confirmation image:', error.message);
+      console.error('Error creating confirmation image:', error.message);
       // Fallback to simple copy if canvas fails
       if (screenshotPath && fs.existsSync(screenshotPath)) {
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
         const newImagePath = `screenshots/confirmation/confirmation-${bpAccountId}-${timestamp}.png`;
         fs.copyFileSync(screenshotPath, newImagePath);
-        console.log(`📸 Created fallback confirmation image: ${newImagePath}`);
+        console.log(`Created fallback confirmation image: ${newImagePath}`);
         return newImagePath;
       }
-      return null;
-    }
-  }
-
-  createTextImage(bpAccountId, username, claimedItems = []) {
-    try {
-      // Create a simple text file as fallback (in production, you'd use canvas/sharp)
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const textPath = `confirmation-${bpAccountId}-${timestamp}.txt`;
-      
-      let content = `8 BALL POOL REWARD CLAIM CONFIRMATION\n`;
-      content += `==========================================\n\n`;
-      content += `Account ID: ${bpAccountId}\n`;
-      content += `Username: ${username}\n`;
-      content += `Claimed At: ${new Date().toLocaleString('en-GB', { timeZone: 'Europe/London' })}\n\n`;
-      
-      if (claimedItems.length > 0) {
-        content += `Claimed Items:\n`;
-        claimedItems.forEach(item => {
-          content += `• ${item}\n`;
-        });
-      } else {
-        content += `Status: No new items available to claim\n`;
-        content += `(May have already been claimed today)\n`;
-      }
-      
-      fs.writeFileSync(textPath, content);
-      console.log(`📄 Created text confirmation: ${textPath}`);
-      return textPath;
-      
-    } catch (error) {
-      console.error('❌ Error creating text confirmation:', error.message);
       return null;
     }
   }
@@ -75,7 +43,7 @@ class ImageGenerator {
           canvasWidth = backgroundImage.width;
           canvasHeight = backgroundImage.height;
         } catch (imageError) {
-          console.log('⚠️ Could not load screenshot, creating image without background');
+          console.log('Could not load screenshot, creating image without background');
         }
       }
       
@@ -115,7 +83,7 @@ class ImageGenerator {
       
       // Title
       ctx.font = 'bold 24px Arial';
-      ctx.fillText('🎱 8 BALL POOL REWARD CLAIMED', canvasWidth / 2, overlayY + 25);
+      ctx.fillText('8 BALL POOL REWARD CLAIMED', canvasWidth / 2, overlayY + 25);
       
       // Account ID (large and prominent)
       ctx.fillStyle = '#FFD700';
@@ -138,11 +106,11 @@ class ImageGenerator {
       const buffer = canvas.toBuffer('image/png');
       fs.writeFileSync(outputPath, buffer);
       
-      console.log(`📸 Created confirmation image with ID overlay: ${outputPath}`);
+      console.log(`Created confirmation image with ID overlay: ${outputPath}`);
       return outputPath;
       
     } catch (error) {
-      console.error('❌ Canvas image creation failed:', error.message);
+      console.error('Canvas image creation failed:', error.message);
       throw error;
     }
   }
@@ -159,12 +127,12 @@ class ImageGenerator {
           const stats = fs.statSync(file);
           if (now - stats.mtime.getTime() > oneDayMs) {
             fs.unlinkSync(file);
-            console.log(`🗑️ Cleaned up old confirmation file: ${file}`);
+            console.log(`Cleaned up old confirmation file: ${file}`);
           }
         }
       });
     } catch (error) {
-      console.error('⚠️ Error cleaning up old files:', error.message);
+      console.error('Error cleaning up old files:', error.message);
     }
   }
 }

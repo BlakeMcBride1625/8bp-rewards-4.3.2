@@ -351,17 +351,17 @@ const AdminDashboardPage: React.FC = () => {
     
     // Debounce the API call by 1 second
     const timeout = setTimeout(async () => {
-      logger.debug('🔄 Starting to fetch bot status...');
+      logger.debug('[DEBUG] Starting to fetch bot status...');
       setIsLoadingBotStatus(true);
       
       try {
-        console.log('📡 Making API call to /api/admin/bot-status-public');
+        console.log('[INFO] Making API call to /api/admin/bot-status-public');
         const response = await axios.get('/api/admin/bot-status-public');
-        console.log('✅ Bot status API response received:', response.data);
+        console.log('[OK] Bot status API response received:', response.data);
         setBotStatus(response.data.data);
       } catch (error: any) {
-        console.error('❌ Bot status API error:', error);
-        console.error('❌ Error details:', {
+        console.error('[ERROR] Bot status API error:', error);
+        console.error('[ERROR] Error details:', {
           message: error.message,
           status: error.response?.status,
           statusText: error.response?.statusText,
@@ -370,7 +370,7 @@ const AdminDashboardPage: React.FC = () => {
         });
         toast.error(`Failed to fetch bot status: ${error.response?.status || error.message}`);
       } finally {
-        console.log('🏁 Setting isLoadingBotStatus to false');
+        console.log('[DEBUG] Setting isLoadingBotStatus to false');
         setIsLoadingBotStatus(false);
       }
     }, 1000);
@@ -641,24 +641,24 @@ const AdminDashboardPage: React.FC = () => {
   };
 
   const getStatusIcon = (status: string) => {
-    if (!status) return <Circle className="w-4 h-4 text-gray-400" />;
+    if (!status) return <Circle className="w-4 h-4 text-content-tertiary" />;
     switch (status) {
       case 'online': return <CircleDot className="w-4 h-4 text-green-500" />;
       case 'idle': return <Circle className="w-4 h-4 text-yellow-500" />;
       case 'dnd': return <Circle className="w-4 h-4 text-red-500" />;
-      case 'invisible': return <Circle className="w-4 h-4 text-gray-500" />;
-      default: return <Circle className="w-4 h-4 text-gray-400" />;
+      case 'invisible': return <Circle className="w-4 h-4 text-content-secondary" />;
+      default: return <Circle className="w-4 h-4 text-content-tertiary" />;
     }
   };
 
   const getStatusColor = (status: string) => {
-    if (!status) return 'text-gray-400';
+    if (!status) return 'text-content-tertiary';
     switch (status) {
       case 'online': return 'text-green-500';
       case 'idle': return 'text-yellow-500';
       case 'dnd': return 'text-red-500';
-      case 'invisible': return 'text-gray-500';
-      default: return 'text-gray-400';
+      case 'invisible': return 'text-content-secondary';
+      default: return 'text-content-tertiary';
     }
   };
 
@@ -695,7 +695,7 @@ const AdminDashboardPage: React.FC = () => {
       if (response.data.length > 0) {
         toast.success(`Found ${response.data.length} active claim process(es)`);
       } else {
-        toast('No active claim processes found', { icon: 'ℹ️' });
+        toast('No active claim processes found');
       }
     } catch (error: any) {
       toast.error('Failed to fetch active processes');
@@ -717,7 +717,7 @@ const AdminDashboardPage: React.FC = () => {
   const fetchActiveServices = useCallback(async () => {
     setIsLoadingActiveServices(true);
     try {
-      logger.debug('🔄 Fetching active services...');
+      logger.debug('[DEBUG] Fetching active services...');
       // Add timestamp to prevent caching
       const timestamp = Date.now();
       const response = await axios.get(`${API_ENDPOINTS.ADMIN_ACTIVE_SERVICES}?t=${timestamp}`, {
@@ -728,18 +728,18 @@ const AdminDashboardPage: React.FC = () => {
           'Expires': '0'
         }
       });
-      console.log('✅ Active services response:', response.data);
+      console.log('[OK] Active services response:', response.data);
 
       if (response.data.success && response.data.data) {
         setActiveServicesData(response.data.data);
-        console.log('✅ Active services data set:', response.data.data);
+        console.log('[OK] Active services data set:', response.data.data);
       } else {
-        console.error('❌ Invalid response structure:', response.data);
+        console.error('[ERROR] Invalid response structure:', response.data);
         toast.error('Invalid response from server');
       }
     } catch (error: any) {
-      console.error('❌ Error fetching active services:', error);
-      console.error('❌ Error response:', error.response?.data);
+      console.error('[ERROR] Error fetching active services:', error);
+      console.error('[ERROR] Error response:', error.response?.data);
       toast.error('Failed to fetch active services');
     } finally {
       setIsLoadingActiveServices(false);
@@ -802,10 +802,10 @@ const AdminDashboardPage: React.FC = () => {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'running': return { text: 'Running', color: 'bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100' };
-      case 'idle': return { text: 'Idle', color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100' };
-      case 'failed': return { text: 'Failed', color: 'bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100' };
-      default: return { text: 'Unknown', color: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100' };
+      case 'running': return { text: 'Running', color: 'bg-green-500/10 text-green-400' };
+      case 'idle': return { text: 'Idle', color: 'bg-yellow-500/10 text-yellow-400' };
+      case 'failed': return { text: 'Failed', color: 'bg-red-500/10 text-red-400' };
+      default: return { text: 'Unknown', color: 'bg-surface-secondary text-content-secondary' };
     }
   };
 
@@ -871,23 +871,23 @@ const AdminDashboardPage: React.FC = () => {
     
     // Debounce the API call by 1 second
     const timeout = setTimeout(async () => {
-      logger.debug('🔄 Starting to fetch screenshot folders...');
-      logger.debug('🔄 Current activeTab:', activeTab);
-      logger.debug('🔄 isAuthenticated:', isAuthenticated);
-      logger.debug('🔄 isAdmin:', isAdmin);
+      logger.debug('[DEBUG] Starting to fetch screenshot folders...');
+      logger.debug('[DEBUG] Current activeTab:', activeTab);
+      logger.debug('[DEBUG] isAuthenticated:', isAuthenticated);
+      logger.debug('[DEBUG] isAdmin:', isAdmin);
       setIsLoadingScreenshots(true);
       
       try {
-        console.log('📡 Making API call to /8bp-rewards/api/admin/screenshots/folders');
+        console.log('[INFO] Making API call to /8bp-rewards/api/admin/screenshots/folders');
         const response = await axios.get('/8bp-rewards/api/admin/screenshots/folders', { withCredentials: true });
-        console.log('✅ API response received:', response.data);
+        console.log('[OK] API response received:', response.data);
         setAllScreenshotFolders(response.data.folders);
         // Apply current search filter if any
         filterScreenshotsByUser(response.data.folders, screenshotSearchQuery);
-        console.log('📁 Screenshot folders set:', response.data.folders.length);
+        console.log('[INFO] Screenshot folders set:', response.data.folders.length);
       } catch (error: any) {
-        console.error('❌ Screenshots API error:', error);
-        console.error('❌ Error details:', {
+        console.error('[ERROR] Screenshots API error:', error);
+        console.error('[ERROR] Error details:', {
           message: error.message,
           status: error.response?.status,
           statusText: error.response?.statusText,
@@ -896,7 +896,7 @@ const AdminDashboardPage: React.FC = () => {
         });
         toast.error(`Failed to fetch screenshot folders: ${error.response?.status || error.message}`);
       } finally {
-        console.log('🏁 Setting isLoadingScreenshots to false');
+        console.log('[DEBUG] Setting isLoadingScreenshots to false');
         setIsLoadingScreenshots(false);
       }
     }, 1000);
@@ -1165,7 +1165,7 @@ const AdminDashboardPage: React.FC = () => {
   useEffect(() => {
     if (!isAuthenticated || !isAdmin) return;
     
-    logger.debug('🔄 useEffect triggered:', { isAuthenticated, isAdmin, activeTab });
+    logger.debug('[DEBUG] useEffect triggered:', { isAuthenticated, isAdmin, activeTab });
     
     // Debounce rapid tab switches to prevent excessive API calls
     const timeoutId = setTimeout(() => {
@@ -1182,7 +1182,7 @@ const AdminDashboardPage: React.FC = () => {
           fetchVpsStats();
           break;
         case 'screenshots':
-          logger.debug('🔄 Calling fetchScreenshotFolders because activeTab is screenshots');
+          logger.debug('[DEBUG] Calling fetchScreenshotFolders because activeTab is screenshots');
           fetchScreenshotFolders();
           break;
         case 'verification-images':
@@ -1397,8 +1397,8 @@ const AdminDashboardPage: React.FC = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-          <p className="text-text-secondary">Loading...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-border mx-auto mb-4"></div>
+          <p className="text-content-secondary">Loading...</p>
         </div>
       </div>
     );
@@ -1442,16 +1442,16 @@ const AdminDashboardPage: React.FC = () => {
           className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-10"
         >
           <div>
-            <h1 className="text-3xl font-bold text-text-primary mb-2">
+            <h1 className="text-3xl font-bold text-content-primary mb-2">
               Admin Dashboard
             </h1>
-            <p className="text-text-secondary">
+            <p className="text-content-secondary">
               Welcome back, {user?.username}! Manage the 8BP Rewards system.
             </p>
           </div>
           
           <div className="flex items-center space-x-4 mt-4 sm:mt-0">
-            <div className="flex items-center space-x-2 text-sm text-text-secondary">
+            <div className="flex items-center space-x-2 text-sm text-content-secondary">
               <User className="w-4 h-4" />
               <span>
                 {user?.username}
@@ -1542,87 +1542,87 @@ const AdminDashboardPage: React.FC = () => {
           >
             {isLoadingData ? (
               <div className="text-center py-12">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-                <p className="text-text-secondary">Loading admin data...</p>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-border mx-auto mb-4"></div>
+                <p className="text-content-secondary">Loading admin data...</p>
               </div>
             ) : overview ? (
               <>
                 {/* Stats Cards */}
                 <div className="grid md:grid-cols-2 lg:grid-cols-6 gap-6 lg:gap-8">
                   <div className="card text-center">
-                    <Users className="w-8 h-8 text-primary-600 mx-auto mb-2" />
-                    <h3 className="text-lg font-semibold text-text-primary mb-1">
+                    <Users className="w-8 h-8 text-content-primary mx-auto mb-2" />
+                    <h3 className="text-lg font-semibold text-content-primary mb-1">
                       Total Registrations
                     </h3>
-                    <p className="text-2xl font-bold text-primary-600">
+                    <p className="text-2xl font-bold text-content-primary">
                       {overview.registrations.total}
                     </p>
-                    <p className="text-sm text-text-secondary">
+                    <p className="text-sm text-content-secondary">
                       {overview.registrations.recent} this week
                     </p>
                   </div>
                   
                   <div className="card text-center">
-                    <TrendingUp className="w-8 h-8 text-primary-600 mx-auto mb-2" />
-                    <h3 className="text-lg font-semibold text-text-primary mb-1">
+                    <TrendingUp className="w-8 h-8 text-content-primary mx-auto mb-2" />
+                    <h3 className="text-lg font-semibold text-content-primary mb-1">
                       Successful Claims
                     </h3>
-                    <p className="text-2xl font-bold text-green-600">
+                    <p className="text-2xl font-bold text-green-400">
                       {overview.claims.find(c => c._id === 'success')?.count || 0}
                     </p>
-                    <p className="text-sm text-text-secondary">
+                    <p className="text-sm text-content-secondary">
                       {overview.claims.find(c => c._id === 'success')?.totalitems || 0} items
                     </p>
                   </div>
                   
                   <div className="card text-center">
-                    <Database className="w-8 h-8 text-primary-600 mx-auto mb-2" />
-                    <h3 className="text-lg font-semibold text-text-primary mb-1">
+                    <Database className="w-8 h-8 text-content-primary mx-auto mb-2" />
+                    <h3 className="text-lg font-semibold text-content-primary mb-1">
                       Log Entries
                     </h3>
-                    <p className="text-2xl font-bold text-primary-600">
+                    <p className="text-2xl font-bold text-content-primary">
                       {overview.logs.reduce((sum, log) => sum + log.count, 0)}
                     </p>
-                    <p className="text-sm text-text-secondary">
+                    <p className="text-sm text-content-secondary">
                       This week
                     </p>
                   </div>
                   
                   <div className="card text-center">
-                    <Server className="w-8 h-8 text-primary-600 mx-auto mb-2" />
-                    <h3 className="text-lg font-semibold text-text-primary mb-1">
+                    <Server className="w-8 h-8 text-content-primary mx-auto mb-2" />
+                    <h3 className="text-lg font-semibold text-content-primary mb-1">
                       Active Services
                     </h3>
-                    <p className="text-2xl font-bold text-blue-600">
+                    <p className="text-2xl font-bold text-blue-400">
                       {activeServicesData?.activeCount || 0}
                     </p>
-                    <p className="text-sm text-text-secondary">
+                    <p className="text-sm text-content-secondary">
                       {activeServicesData?.totalCount || 0} total
                     </p>
                   </div>
                   
                   <div className="card text-center">
-                    <FileText className="w-8 h-8 text-primary-600 mx-auto mb-2" />
-                    <h3 className="text-lg font-semibold text-text-primary mb-1">
+                    <FileText className="w-8 h-8 text-content-primary mx-auto mb-2" />
+                    <h3 className="text-lg font-semibold text-content-primary mb-1">
                       Active Files
                     </h3>
-                    <p className="text-2xl font-bold text-green-600">
+                    <p className="text-2xl font-bold text-green-400">
                       {heartbeatData?.totalActiveFiles || 0}
                     </p>
-                    <p className="text-sm text-text-secondary">
+                    <p className="text-sm text-content-secondary">
                       Heartbeat tracking
                     </p>
                   </div>
                   
                   <div className="card text-center">
-                    <XCircle className="w-8 h-8 text-primary-600 mx-auto mb-2" />
-                    <h3 className="text-lg font-semibold text-text-primary mb-1">
+                    <XCircle className="w-8 h-8 text-content-primary mx-auto mb-2" />
+                    <h3 className="text-lg font-semibold text-content-primary mb-1">
                       Failed Claims
                     </h3>
-                    <p className="text-2xl font-bold text-red-600">
+                    <p className="text-2xl font-bold text-red-400">
                       {overview.claims.find(c => c._id === 'failed')?.count || 0}
                     </p>
-                    <p className="text-sm text-text-secondary">
+                    <p className="text-sm text-content-secondary">
                       This week
                     </p>
                   </div>
@@ -1630,26 +1630,26 @@ const AdminDashboardPage: React.FC = () => {
 
                 {/* Recent Claims */}
                 <div className="card">
-                  <h2 className="text-xl font-semibold text-text-primary mb-6">
+                  <h2 className="text-xl font-semibold text-content-primary mb-6">
                     Recent Claims
                   </h2>
                   {overview.recentClaims.length === 0 ? (
-                    <p className="text-text-secondary text-center py-8">
+                    <p className="text-content-secondary text-center py-8">
                       No recent claims found.
                     </p>
                   ) : (
                     <div className="space-y-4">
                       {overview.recentClaims.map((claim, index) => (
-                        <div key={index} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-background-dark-tertiary rounded-lg border border-transparent dark:border-dark-accent-navy">
+                        <div key={index} className="flex items-center justify-between p-4 bg-surface-secondary rounded-lg border border-border">
                           <div className="flex items-start gap-4 flex-1">
                             <div className="flex-1">
-                              <p className="font-medium text-text-primary dark:text-text-dark-primary">
+                              <p className="font-medium text-content-primary">
                                 {claim.username || claim.eightBallPoolId}
                               </p>
-                              <p className="text-xs text-text-secondary dark:text-text-dark-secondary">
+                              <p className="text-xs text-content-secondary">
                                 ID: {claim.eightBallPoolId}
                               </p>
-                              <p className="text-sm text-text-secondary dark:text-text-dark-secondary mt-1">
+                              <p className="text-sm text-content-secondary mt-1">
                                 {claim.itemsClaimed && claim.itemsClaimed.length > 0 
                                   ? `${claim.itemsClaimed.length} item(s): ${claim.itemsClaimed.slice(0, 3).join(', ')}${claim.itemsClaimed.length > 3 ? '...' : ''}`
                                   : 'No items claimed'
@@ -1660,12 +1660,12 @@ const AdminDashboardPage: React.FC = () => {
                           <div className="text-right flex-shrink-0 ml-4">
                             <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                               claim.status === 'success' 
-                                ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400'
-                                : 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400'
+                                ? 'bg-green-500/10 text-green-400'
+                                : 'bg-red-500/10 text-red-400'
                             }`}>
                               {claim.status}
                             </span>
-                            <p className="text-sm text-text-secondary dark:text-text-dark-secondary mt-1">
+                            <p className="text-sm text-content-secondary mt-1">
                               {new Date(claim.claimedAt).toLocaleString()}
                             </p>
                           </div>
@@ -1677,7 +1677,7 @@ const AdminDashboardPage: React.FC = () => {
               </>
             ) : (
               <div className="text-center py-12">
-                <p className="text-text-secondary">Failed to load admin data.</p>
+                <p className="text-content-secondary">Failed to load admin data.</p>
               </div>
             )}
           </motion.div>
@@ -1695,7 +1695,7 @@ const AdminDashboardPage: React.FC = () => {
             <div className="card">
               <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
                 <div className="flex items-center space-x-2 flex-1">
-                  <Search className="w-5 h-5 text-text-secondary" />
+                  <Search className="w-5 h-5 text-content-secondary" />
                   <input
                     type="text"
                     placeholder="Search registrations..."
@@ -1722,7 +1722,7 @@ const AdminDashboardPage: React.FC = () => {
                 exit={{ opacity: 0, height: 0 }}
                 className="card"
               >
-                <h3 className="text-lg font-semibold text-text-primary mb-4">
+                <h3 className="text-lg font-semibold text-content-primary mb-4">
                   Add New Registration
                 </h3>
                 <form onSubmit={handleAddRegistration} className="space-y-4">
@@ -1778,31 +1778,31 @@ const AdminDashboardPage: React.FC = () => {
 
             {/* Registrations List */}
             <div className="card">
-              <h2 className="text-xl font-semibold text-text-primary mb-6">
+              <h2 className="text-xl font-semibold text-content-primary mb-6">
                 All Registrations ({filteredRegistrations.length})
               </h2>
               {filteredRegistrations.length === 0 ? (
-                <p className="text-text-secondary text-center py-8">
+                <p className="text-content-secondary text-center py-8">
                   No registrations found.
                 </p>
               ) : (
                 <div className="space-y-4">
                   {filteredRegistrations.map((reg) => (
-                    <div key={reg._id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-background-dark-tertiary rounded-lg border border-transparent dark:border-dark-accent-navy">
+                    <div key={reg._id} className="flex items-center justify-between p-4 bg-surface-secondary rounded-lg border border-border">
                       <div>
-                        <p className="font-medium text-text-primary dark:text-text-dark-primary">
+                        <p className="font-medium text-content-primary">
                           {reg.username}
                         </p>
-                        <p className="text-sm text-text-secondary dark:text-text-dark-secondary">
+                        <p className="text-sm text-content-secondary">
                           ID: {reg.eightBallPoolId}
                         </p>
-                        <p className="text-sm text-text-secondary dark:text-text-dark-secondary">
+                        <p className="text-sm text-content-secondary">
                           Registered: {new Date(reg.createdAt).toLocaleDateString()}
                         </p>
                       </div>
                       <button
                         onClick={() => handleRemoveRegistration(reg.eightBallPoolId)}
-                        className="btn-outline text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 inline-flex items-center space-x-2"
+                        className="btn-outline text-red-400 hover:bg-red-500/10 inline-flex items-center space-x-2"
                       >
                         <Trash2 className="w-4 h-4" />
                         <span>Remove</span>
@@ -1824,17 +1824,17 @@ const AdminDashboardPage: React.FC = () => {
             className="space-y-6"
           >
             <div className="card">
-              <h2 className="text-xl font-semibold text-text-primary dark:text-text-dark-primary mb-6">
+              <h2 className="text-xl font-semibold text-content-primary mb-6">
                 User Management
               </h2>
-              <p className="text-text-secondary dark:text-text-dark-secondary mb-4">
+              <p className="text-content-secondary mb-4">
                 View and manage all users. See user status, linked Discord IDs, registration dates, and claim information.
               </p>
 
               {/* Search Bar */}
               <div className="mb-6">
                 <div className="flex items-center space-x-2">
-                  <Search className="w-5 h-5 text-text-secondary dark:text-text-dark-secondary" />
+                  <Search className="w-5 h-5 text-content-secondary" />
                   <input
                     type="text"
                     placeholder="Search by username, 8BP ID, Discord ID, IP address, or device type..."
@@ -1844,7 +1844,7 @@ const AdminDashboardPage: React.FC = () => {
                   />
                 </div>
                 {userSearchQuery && (
-                  <p className="text-sm text-text-secondary dark:text-text-dark-secondary mt-2">
+                  <p className="text-sm text-content-secondary mt-2">
                     Found {filteredUsers.length} user{filteredUsers.length !== 1 ? 's' : ''}
                   </p>
                 )}
@@ -1876,22 +1876,22 @@ const AdminDashboardPage: React.FC = () => {
 
               {isLoadingData ? (
                 <div className="text-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto mb-4"></div>
-                  <p className="text-text-secondary dark:text-text-dark-secondary">Loading users...</p>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-border mx-auto mb-4"></div>
+                  <p className="text-content-secondary">Loading users...</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead>
-                      <tr className="border-b border-gray-200 dark:border-gray-700">
-                        <th className="text-left py-3 px-4 font-semibold text-text-primary dark:text-text-dark-primary">Username</th>
-                        <th className="text-left py-3 px-4 font-semibold text-text-primary dark:text-text-dark-primary">8BP ID</th>
-                        <th className="text-left py-3 px-4 font-semibold text-text-primary dark:text-text-dark-primary">Status</th>
-                        <th className="text-left py-3 px-4 font-semibold text-text-primary dark:text-text-dark-primary">Discord ID</th>
-                        <th className="text-left py-3 px-4 font-semibold text-text-primary dark:text-text-dark-primary">Registration Date</th>
-                        <th className="text-left py-3 px-4 font-semibold text-text-primary dark:text-text-dark-primary">Successful Claims</th>
-                        <th className="text-left py-3 px-4 font-semibold text-text-primary dark:text-text-dark-primary">Failed Claims</th>
-                        <th className="text-left py-3 px-4 font-semibold text-text-primary dark:text-text-dark-primary">Actions</th>
+                      <tr className="border-b border-border">
+                        <th className="text-left py-3 px-4 font-semibold text-content-primary">Username</th>
+                        <th className="text-left py-3 px-4 font-semibold text-content-primary">8BP ID</th>
+                        <th className="text-left py-3 px-4 font-semibold text-content-primary">Status</th>
+                        <th className="text-left py-3 px-4 font-semibold text-content-primary">Discord ID</th>
+                        <th className="text-left py-3 px-4 font-semibold text-content-primary">Registration Date</th>
+                        <th className="text-left py-3 px-4 font-semibold text-content-primary">Successful Claims</th>
+                        <th className="text-left py-3 px-4 font-semibold text-content-primary">Failed Claims</th>
+                        <th className="text-left py-3 px-4 font-semibold text-content-primary">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1899,27 +1899,27 @@ const AdminDashboardPage: React.FC = () => {
                         // Determine user status
                         const userStatus = reg.isBlocked ? 'Blocked' : (reg.isActive === false ? 'Inactive' : 'Active');
                         const statusColor = userStatus === 'Active' 
-                          ? 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200'
+                          ? 'bg-green-500/10 text-green-400'
                           : userStatus === 'Blocked'
-                          ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200'
-                          : 'bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200';
+                          ? 'bg-red-500/10 text-red-400'
+                          : 'bg-surface-secondary text-content-primary';
 
                         return (
-                          <tr key={reg._id} className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800">
+                          <tr key={reg._id} className="border-b border-border hover:bg-surface-hover">
                             <td className="py-3 px-4">
                               <div>
-                                <p className="font-medium text-text-primary dark:text-text-dark-primary">
+                                <p className="font-medium text-content-primary">
                                   {reg.username || 'Unknown'}
                                 </p>
                                 {reg.registrationIp && (
-                                  <p className="text-xs text-text-secondary dark:text-text-dark-secondary font-mono">
+                                  <p className="text-xs text-content-secondary font-mono">
                                     IP: {reg.registrationIp}
                                   </p>
                                 )}
                               </div>
                             </td>
                             <td className="py-3 px-4">
-                              <span className="font-mono text-text-primary dark:text-text-dark-primary">
+                              <span className="font-mono text-content-primary">
                                 {reg.eightBallPoolId}
                               </span>
                             </td>
@@ -1928,34 +1928,34 @@ const AdminDashboardPage: React.FC = () => {
                                 {userStatus}
                               </span>
                               {reg.isBlocked && reg.blockedReason && (
-                                <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                                <p className="text-xs text-red-400 mt-1">
                                   {reg.blockedReason}
                                 </p>
                               )}
                             </td>
                             <td className="py-3 px-4">
                               {reg.discordId ? (
-                                <span className="font-mono text-text-primary dark:text-text-dark-primary">
+                                <span className="font-mono text-content-primary">
                                   {reg.discordId}
                                 </span>
                               ) : (
-                                <span className="text-text-secondary dark:text-text-dark-secondary text-sm">
+                                <span className="text-content-secondary text-sm">
                                   Not linked
                                 </span>
                               )}
                             </td>
                             <td className="py-3 px-4">
-                              <span className="text-text-secondary dark:text-text-dark-secondary text-sm">
+                              <span className="text-content-secondary text-sm">
                                 {reg.createdAt ? new Date(reg.createdAt).toLocaleDateString() : 'Unknown'}
                               </span>
                             </td>
                             <td className="py-3 px-4">
-                              <span className="font-semibold text-green-600 dark:text-green-400">
+                              <span className="font-semibold text-green-400">
                                 {reg.successfulClaims !== undefined ? reg.successfulClaims : '-'}
                               </span>
                             </td>
                             <td className="py-3 px-4">
-                              <span className="font-semibold text-red-600 dark:text-red-400">
+                              <span className="font-semibold text-red-400">
                                 {reg.failedClaims !== undefined ? reg.failedClaims : '-'}
                               </span>
                             </td>
@@ -1988,8 +1988,8 @@ const AdminDashboardPage: React.FC = () => {
                     </tbody>
                   </table>
                   {filteredUsers.length === 0 && (
-                    <div className="text-center py-8 text-text-secondary dark:text-text-dark-secondary">
-                      <Users className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+                    <div className="text-center py-8 text-content-secondary">
+                      <Users className="w-12 h-12 mx-auto mb-4 text-content-tertiary" />
                       <p>No users found</p>
                     </div>
                   )}
@@ -2009,7 +2009,7 @@ const AdminDashboardPage: React.FC = () => {
           >
             <div className="card">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary flex items-center">
+                <h2 className="text-2xl font-bold text-content-primary flex items-center">
                   <Send className="w-8 h-8 text-orange-500 mr-3" />
                   Requested Deregistrations
                 </h2>
@@ -2025,91 +2025,91 @@ const AdminDashboardPage: React.FC = () => {
 
               {isLoadingDeregistrationRequests ? (
                 <div className="text-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto"></div>
-                  <p className="text-text-secondary dark:text-text-dark-secondary mt-2">Loading deregistration requests...</p>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-border mx-auto"></div>
+                  <p className="text-content-secondary mt-2">Loading deregistration requests...</p>
                 </div>
               ) : deregistrationRequests.length === 0 ? (
                 <div className="text-center py-12">
-                  <Send className="w-16 h-16 mx-auto mb-4 text-gray-400" />
-                  <p className="text-text-secondary dark:text-text-dark-secondary text-lg">No pending deregistration requests</p>
-                  <p className="text-text-secondary dark:text-text-dark-secondary text-sm mt-2">All requests have been processed</p>
+                  <Send className="w-16 h-16 mx-auto mb-4 text-content-tertiary" />
+                  <p className="text-content-secondary text-lg">No pending deregistration requests</p>
+                  <p className="text-content-secondary text-sm mt-2">All requests have been processed</p>
                 </div>
               ) : (
                 <div className="space-y-4">
                   {deregistrationRequests.map((request: any) => (
-                    <div key={request.id} className="p-6 bg-gray-50 dark:bg-background-dark-tertiary rounded-lg border border-gray-200 dark:border-dark-accent-navy">
+                    <div key={request.id} className="p-6 bg-surface-secondary rounded-lg border border-border">
                       <div className="grid md:grid-cols-2 gap-6">
                         {/* Left Column - Request Info */}
                         <div className="space-y-4">
                           <div>
-                            <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-3">
+                            <h3 className="text-lg font-semibold text-content-primary mb-3">
                               Request Details
                             </h3>
                             <div className="space-y-2 text-sm">
                               <div className="flex justify-between">
-                                <span className="text-text-secondary dark:text-text-dark-secondary">8 Ball Pool ID:</span>
-                                <span className="font-mono text-text-primary dark:text-text-dark-primary">{request.eight_ball_pool_id}</span>
+                                <span className="text-content-secondary">8 Ball Pool ID:</span>
+                                <span className="font-mono text-content-primary">{request.eight_ball_pool_id}</span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-text-secondary dark:text-text-dark-secondary">Username:</span>
-                                <span className="text-text-primary dark:text-text-dark-primary">{request.username || 'Unknown'}</span>
+                                <span className="text-content-secondary">Username:</span>
+                                <span className="text-content-primary">{request.username || 'Unknown'}</span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-text-secondary dark:text-text-dark-secondary">Discord ID:</span>
-                                <span className="font-mono text-text-primary dark:text-text-dark-primary">{request.discord_id || 'Not linked'}</span>
+                                <span className="text-content-secondary">Discord ID:</span>
+                                <span className="font-mono text-content-primary">{request.discord_id || 'Not linked'}</span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-text-secondary dark:text-text-dark-secondary">Date Requested:</span>
-                                <span className="text-text-primary dark:text-text-dark-primary">
+                                <span className="text-content-secondary">Date Requested:</span>
+                                <span className="text-content-primary">
                                   {new Date(request.requested_at).toLocaleString()}
                                 </span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-text-secondary dark:text-text-dark-secondary">Status:</span>
+                                <span className="text-content-secondary">Status:</span>
                                 <span className={`px-2 py-1 rounded text-xs font-medium ${
-                                  request.status === 'pending' ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200' :
-                                  request.status === 'approved' ? 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200' :
-                                  'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200'
+                                  request.status === 'pending' ? 'bg-yellow-500/10 text-yellow-400' :
+                                  request.status === 'approved' ? 'bg-green-500/10 text-green-400' :
+                                  'bg-red-500/10 text-red-400'
                                 }`}>
                                   {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
                                 </span>
                               </div>
                               {request.ip_address && (
                                 <div className="flex justify-between">
-                                  <span className="text-text-secondary dark:text-text-dark-secondary">IP Address:</span>
-                                  <span className="font-mono text-text-primary dark:text-text-dark-primary">{request.ip_address}</span>
+                                  <span className="text-content-secondary">IP Address:</span>
+                                  <span className="font-mono text-content-primary">{request.ip_address}</span>
                                 </div>
                               )}
                             </div>
                           </div>
 
                           {/* Claim Statistics */}
-                          <div className="pt-4 border-t border-gray-200 dark:border-dark-accent-navy">
-                            <h4 className="text-md font-semibold text-text-primary dark:text-text-dark-primary mb-2">
+                          <div className="pt-4 border-t border-border">
+                            <h4 className="text-md font-semibold text-content-primary mb-2">
                               Claim Statistics
                             </h4>
                             <div className="grid grid-cols-2 gap-2 text-sm">
                               <div>
-                                <span className="text-text-secondary dark:text-text-dark-secondary">Successful:</span>
-                                <span className="ml-2 font-semibold text-green-600 dark:text-green-400">{request.successfulClaims || 0}</span>
+                                <span className="text-content-secondary">Successful:</span>
+                                <span className="ml-2 font-semibold text-green-400">{request.successfulClaims || 0}</span>
                               </div>
                               <div>
-                                <span className="text-text-secondary dark:text-text-dark-secondary">Failed:</span>
-                                <span className="ml-2 font-semibold text-red-600 dark:text-red-400">{request.failedClaims || 0}</span>
+                                <span className="text-content-secondary">Failed:</span>
+                                <span className="ml-2 font-semibold text-red-400">{request.failedClaims || 0}</span>
                               </div>
                             </div>
                           </div>
 
                           {/* Screenshot */}
                           {request.screenshotUrl && (
-                            <div className="pt-4 border-t border-gray-200 dark:border-dark-accent-navy">
-                              <h4 className="text-md font-semibold text-text-primary dark:text-text-dark-primary mb-2">
+                            <div className="pt-4 border-t border-border">
+                              <h4 className="text-md font-semibold text-content-primary mb-2">
                                 Confirmation Screenshot
                               </h4>
                               <img
                                 src={request.screenshotUrl}
                                 alt={`Confirmation for ${request.eight_ball_pool_id}`}
-                                className="w-full max-w-md rounded-lg border border-gray-200 dark:border-dark-accent-navy cursor-pointer hover:opacity-80 transition-opacity"
+                                className="w-full max-w-md rounded-lg border border-border cursor-pointer hover:opacity-80 transition-opacity"
                                 onClick={() => window.open(request.screenshotUrl, '_blank')}
                               />
                             </div>
@@ -2119,7 +2119,7 @@ const AdminDashboardPage: React.FC = () => {
                         {/* Right Column - Actions */}
                         <div className="space-y-4">
                           <div>
-                            <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-3">
+                            <h3 className="text-lg font-semibold text-content-primary mb-3">
                               Review Notes
                             </h3>
                             <textarea
@@ -2149,7 +2149,7 @@ const AdminDashboardPage: React.FC = () => {
                                   handleDenyDeregistration(request.id);
                                 }
                               }}
-                              className="btn-outline border-red-500 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 flex-1 inline-flex items-center justify-center space-x-2"
+                              className="btn-outline border-red-500 text-red-500 hover:bg-red-500/10 flex-1 inline-flex items-center justify-center space-x-2"
                             >
                               <XCircle className="w-4 h-4" />
                               <span>Deny</span>
@@ -2175,7 +2175,7 @@ const AdminDashboardPage: React.FC = () => {
           >
             <div className="card">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary flex items-center">
+                <h2 className="text-2xl font-bold text-content-primary flex items-center">
                   <XCircle className="w-8 h-8 text-red-500 mr-3" />
                   Deregistered Users
                 </h2>
@@ -2237,20 +2237,20 @@ const AdminDashboardPage: React.FC = () => {
               {/* Users Table */}
               {isLoadingDeregisteredUsers ? (
                 <div className="text-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto"></div>
-                  <p className="text-text-secondary dark:text-text-dark-secondary mt-2">Loading deregistered users...</p>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-border mx-auto"></div>
+                  <p className="text-content-secondary mt-2">Loading deregistered users...</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead>
-                      <tr className="border-b border-gray-200 dark:border-gray-700">
-                        <th className="text-left py-3 px-4 font-semibold text-text-primary dark:text-text-dark-primary">User ID</th>
-                        <th className="text-left py-3 px-4 font-semibold text-text-primary dark:text-text-dark-primary">Source Module</th>
-                        <th className="text-left py-3 px-4 font-semibold text-text-primary dark:text-text-dark-primary">Reason</th>
-                        <th className="text-left py-3 px-4 font-semibold text-text-primary dark:text-text-dark-primary">Error Message</th>
-                        <th className="text-left py-3 px-4 font-semibold text-text-primary dark:text-text-dark-primary">Deregistered At</th>
-                        <th className="text-left py-3 px-4 font-semibold text-text-primary dark:text-text-dark-primary">Actions</th>
+                      <tr className="border-b border-border">
+                        <th className="text-left py-3 px-4 font-semibold text-content-primary">User ID</th>
+                        <th className="text-left py-3 px-4 font-semibold text-content-primary">Source Module</th>
+                        <th className="text-left py-3 px-4 font-semibold text-content-primary">Reason</th>
+                        <th className="text-left py-3 px-4 font-semibold text-content-primary">Error Message</th>
+                        <th className="text-left py-3 px-4 font-semibold text-content-primary">Deregistered At</th>
+                        <th className="text-left py-3 px-4 font-semibold text-content-primary">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -2262,41 +2262,41 @@ const AdminDashboardPage: React.FC = () => {
                           return true;
                         })
                         .map((user, index) => (
-                        <tr key={index} className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800">
-                          <td className="py-3 px-4 text-text-primary dark:text-text-dark-primary font-mono">{user.eight_ball_pool_id}</td>
-                          <td className="py-3 px-4 text-text-primary dark:text-text-dark-primary">
-                            <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded text-sm">
+                        <tr key={index} className="border-b border-border hover:bg-surface-hover">
+                          <td className="py-3 px-4 text-content-primary font-mono">{user.eight_ball_pool_id}</td>
+                          <td className="py-3 px-4 text-content-primary">
+                            <span className="px-2 py-1 bg-blue-500/10 text-blue-400 rounded text-sm">
                               {user.source_module}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-text-primary dark:text-text-dark-primary">
+                          <td className="py-3 px-4 text-content-primary">
                             <span className={`px-2 py-1 rounded text-sm ${
-                              user.deregistration_reason === 'invalid_format' ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200' :
-                              user.deregistration_reason === 'database_invalid' ? 'bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200' :
-                              user.deregistration_reason === 'api_failed' ? 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200' :
-                              'bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200'
+                              user.deregistration_reason === 'invalid_format' ? 'bg-red-500/10 text-red-400' :
+                              user.deregistration_reason === 'database_invalid' ? 'bg-orange-500/10 text-orange-400' :
+                              user.deregistration_reason === 'api_failed' ? 'bg-yellow-500/10 text-yellow-400' :
+                              'bg-surface-secondary text-content-primary'
                             }`}>
                               {user.deregistration_reason}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-text-secondary dark:text-text-dark-secondary text-sm max-w-xs truncate" title={user.error_message}>
+                          <td className="py-3 px-4 text-content-secondary text-sm max-w-xs truncate" title={user.error_message}>
                             {user.error_message}
                           </td>
-                          <td className="py-3 px-4 text-text-secondary dark:text-text-dark-secondary text-sm">
+                          <td className="py-3 px-4 text-content-secondary text-sm">
                             {new Date(user.deregistered_at).toLocaleString()}
                           </td>
                           <td className="py-3 px-4">
                             <div className="flex gap-2">
                               <button
                                 onClick={() => handleReregisterUser(user.eight_ball_pool_id, user.eight_ball_pool_id)}
-                                className="btn-secondary text-sm hover:bg-green-100 dark:hover:bg-green-900 px-3 py-1"
+                                className="btn-secondary text-sm hover:bg-green-500/10 px-3 py-1"
                                 title={`Reregister user ${user.eight_ball_pool_id}`}
                               >
                                 Reregister
                               </button>
                               <button
                                 onClick={() => handleRemoveUser(user.eight_ball_pool_id)}
-                                className="btn-secondary text-sm hover:bg-red-100 dark:hover:bg-red-900 px-3 py-1 text-red-600 dark:text-red-400"
+                                className="btn-secondary text-sm hover:bg-red-500/10 px-3 py-1 text-red-400"
                                 title={`Completely remove user ${user.eight_ball_pool_id} from all tables`}
                               >
                                 Remove
@@ -2309,8 +2309,8 @@ const AdminDashboardPage: React.FC = () => {
                   </table>
                   
                   {deregisteredUsers.length === 0 && (
-                    <div className="text-center py-8 text-text-secondary dark:text-text-dark-secondary">
-                      <XCircle className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+                    <div className="text-center py-8 text-content-secondary">
+                      <XCircle className="w-12 h-12 mx-auto mb-4 text-content-tertiary" />
                       <p>No deregistered users found</p>
                     </div>
                   )}
@@ -2330,7 +2330,7 @@ const AdminDashboardPage: React.FC = () => {
           >
             <div className="card">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary flex items-center">
+                <h2 className="text-2xl font-bold text-content-primary flex items-center">
                   <Network className="w-8 h-8 text-blue-500 mr-3" />
                   System Integration Map
                 </h2>
@@ -2346,26 +2346,26 @@ const AdminDashboardPage: React.FC = () => {
 
               {isLoadingSystemIntegration ? (
                 <div className="text-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto"></div>
-                  <p className="text-text-secondary dark:text-text-dark-secondary mt-2">Loading system integration data...</p>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-border mx-auto"></div>
+                  <p className="text-content-secondary mt-2">Loading system integration data...</p>
                 </div>
               ) : (
                 <div className="space-y-6">
                   {/* Module Status Overview */}
                   <div>
-                    <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4">Module Integration Status</h3>
+                    <h3 className="text-lg font-semibold text-content-primary mb-4">Module Integration Status</h3>
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                       {moduleHealthData?.moduleStats && Object.entries(moduleHealthData.moduleStats).map(([module, stats]: [string, any]) => (
-                        <div key={module} className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                        <div key={module} className="bg-surface-secondary p-4 rounded-lg">
                           <div className="flex items-center justify-between mb-2">
-                            <h4 className="font-semibold text-text-primary dark:text-text-dark-primary">{module}</h4>
+                            <h4 className="font-semibold text-content-primary">{module}</h4>
                             <div className={`w-3 h-3 rounded-full ${
                               stats.validation_error > 0 ? 'bg-red-500' :
                               stats.validation_failure > 0 ? 'bg-yellow-500' :
                               'bg-green-500'
                             }`}></div>
                           </div>
-                          <div className="space-y-1 text-sm text-text-secondary dark:text-text-dark-secondary">
+                          <div className="space-y-1 text-sm text-content-secondary">
                             <div>Attempts: {stats.validation_attempt || 0}</div>
                             <div>Success: {stats.validation_success || 0}</div>
                             <div>Failures: {stats.validation_failure || 0}</div>
@@ -2378,46 +2378,46 @@ const AdminDashboardPage: React.FC = () => {
 
                   {/* System Health Metrics */}
                   <div>
-                    <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4">System Health Metrics</h3>
+                    <h3 className="text-lg font-semibold text-content-primary mb-4">System Health Metrics</h3>
                     <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg text-center">
-                        <div className="text-2xl font-bold text-text-primary dark:text-text-dark-primary">
+                      <div className="bg-surface-secondary p-4 rounded-lg text-center">
+                        <div className="text-2xl font-bold text-content-primary">
                           {moduleHealthData?.data?.cacheSize || moduleHealthData?.data?.heartbeat?.totalActiveFiles || 0}
                         </div>
-                        <div className="text-sm text-text-secondary dark:text-text-dark-secondary">Cache Entries</div>
+                        <div className="text-sm text-content-secondary">Cache Entries</div>
                       </div>
-                      <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg text-center">
-                        <div className="text-2xl font-bold text-text-primary dark:text-text-dark-primary">
+                      <div className="bg-surface-secondary p-4 rounded-lg text-center">
+                        <div className="text-2xl font-bold text-content-primary">
                           {moduleHealthData?.data?.errorCounts || 0}
                         </div>
-                        <div className="text-sm text-text-secondary dark:text-text-dark-secondary">Error Counts</div>
+                        <div className="text-sm text-content-secondary">Error Counts</div>
                       </div>
-                      <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg text-center">
-                        <div className="text-2xl font-bold text-text-primary dark:text-text-dark-primary">
+                      <div className="bg-surface-secondary p-4 rounded-lg text-center">
+                        <div className="text-2xl font-bold text-content-primary">
                           {Object.keys(moduleHealthData?.data?.moduleStats || {}).length}
                         </div>
-                        <div className="text-sm text-text-secondary dark:text-text-dark-secondary">Active Modules</div>
+                        <div className="text-sm text-content-secondary">Active Modules</div>
                       </div>
-                      <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg text-center">
+                      <div className="bg-surface-secondary p-4 rounded-lg text-center">
                         <div className={`text-2xl font-bold ${
                           moduleHealthData?.data?.status === 'online' ? 'text-green-500' : 'text-red-500'
                         }`}>
                           {moduleHealthData?.data?.status === 'online' || moduleHealthData?.data?.timestamp ? 'Online' : 'Offline'}
                         </div>
-                        <div className="text-sm text-text-secondary dark:text-text-dark-secondary">Status</div>
+                        <div className="text-sm text-content-secondary">Status</div>
                       </div>
                     </div>
                   </div>
 
                   {/* Integration Map */}
                   <div>
-                    <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4">Integration Map</h3>
-                    <div className="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
+                    <h3 className="text-lg font-semibold text-content-primary mb-4">Integration Map</h3>
+                    <div className="bg-surface-secondary p-6 rounded-lg">
                       {systemIntegrationData?.data?.modulesByCategory ? (
                         <div className="grid md:grid-cols-2 gap-6">
                           {Object.entries(systemIntegrationData.data.modulesByCategory).map(([category, modules]: [string, any]) => (
                             <div key={category}>
-                              <h4 className="font-semibold text-text-primary dark:text-text-dark-primary mb-3">{category}</h4>
+                              <h4 className="font-semibold text-content-primary mb-3">{category}</h4>
                               <div className="space-y-2">
                                 {modules.map((module: any) => {
                                   const isOnline = module.status === 'integrated' || module.isLive;
@@ -2430,8 +2430,8 @@ const AdminDashboardPage: React.FC = () => {
                                   const isActive = isOnline && hasStats;
                                   
                                   return (
-                                    <div key={module.name} className="flex items-center justify-between p-2 bg-white dark:bg-gray-700 rounded">
-                                      <span className="text-sm text-text-primary dark:text-text-dark-primary">{module.name}</span>
+                                    <div key={module.name} className="flex items-center justify-between p-2 bg-surface-secondary rounded">
+                                      <span className="text-sm text-content-primary">{module.name}</span>
                                       {isActive ? (
                                         <div title="Online">
                                           <CheckCircle className="w-4 h-4 text-green-500" />
@@ -2440,7 +2440,7 @@ const AdminDashboardPage: React.FC = () => {
                                         <div className="w-4 h-4 rounded-full bg-yellow-500" title="Detected but no activity" />
                                       ) : (
                                         <div title="Offline">
-                                          <XCircle className="w-4 h-4 text-gray-400" />
+                                          <XCircle className="w-4 h-4 text-content-tertiary" />
                                         </div>
                                       )}
                                     </div>
@@ -2451,29 +2451,29 @@ const AdminDashboardPage: React.FC = () => {
                           ))}
                         </div>
                       ) : (
-                        <div className="text-center py-8 text-text-secondary dark:text-text-dark-secondary">
+                        <div className="text-center py-8 text-content-secondary">
                           <p>No integration data available. Please refresh to load service status.</p>
                         </div>
                       )}
                       {systemIntegrationData?.data?.heartbeat && (
-                        <div className="mt-6 pt-6 border-t border-gray-300 dark:border-gray-600">
-                          <h4 className="font-semibold text-text-primary dark:text-text-dark-primary mb-3">Heartbeat Status</h4>
+                        <div className="mt-6 pt-6 border-t border-border">
+                          <h4 className="font-semibold text-content-primary mb-3">Heartbeat Status</h4>
                           <div className="grid grid-cols-3 gap-4 text-sm">
                             <div>
-                              <div className="text-text-secondary dark:text-text-dark-secondary">Active Files</div>
-                              <div className="text-lg font-bold text-text-primary dark:text-text-dark-primary">
+                              <div className="text-content-secondary">Active Files</div>
+                              <div className="text-lg font-bold text-content-primary">
                                 {systemIntegrationData.data.heartbeat.totalActiveFiles || 0}
                               </div>
                             </div>
                             <div>
-                              <div className="text-text-secondary dark:text-text-dark-secondary">Active Processes</div>
-                              <div className="text-lg font-bold text-text-primary dark:text-text-dark-primary">
+                              <div className="text-content-secondary">Active Processes</div>
+                              <div className="text-lg font-bold text-content-primary">
                                 {systemIntegrationData.data.heartbeat.activeProcesses || 0}
                               </div>
                             </div>
                             <div>
-                              <div className="text-text-secondary dark:text-text-dark-secondary">Active Services</div>
-                              <div className="text-lg font-bold text-text-primary dark:text-text-dark-primary">
+                              <div className="text-content-secondary">Active Services</div>
+                              <div className="text-lg font-bold text-content-primary">
                                 {systemIntegrationData.data.heartbeat.activeServices?.length || 0}
                               </div>
                             </div>
@@ -2498,7 +2498,7 @@ const AdminDashboardPage: React.FC = () => {
           >
             {/* Filters */}
             <div className="card">
-              <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4">
+              <h3 className="text-lg font-semibold text-content-primary mb-4">
                 Filter Logs
               </h3>
               <div className="grid md:grid-cols-3 gap-4">
@@ -2542,43 +2542,43 @@ const AdminDashboardPage: React.FC = () => {
 
             {/* Logs List */}
             <div className="card">
-              <h2 className="text-xl font-semibold text-text-primary dark:text-text-dark-primary mb-6">
+              <h2 className="text-xl font-semibold text-content-primary mb-6">
                 System Logs ({logs.length})
               </h2>
               {logs.length === 0 ? (
-                <p className="text-text-secondary dark:text-text-dark-secondary text-center py-8">
+                <p className="text-content-secondary text-center py-8">
                   No logs found.
                 </p>
               ) : (
                 <div className="space-y-2 max-h-[600px] overflow-y-auto">
                   {logs.map((log, index) => (
-                    <div key={index} className="p-3 bg-gray-50 dark:bg-background-dark-tertiary rounded-lg border border-transparent dark:border-dark-accent-navy">
+                    <div key={index} className="p-3 bg-surface-secondary rounded-lg border border-border">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <div className="flex items-center space-x-2 mb-1">
                             <span className={`px-2 py-0.5 rounded text-xs font-medium ${
-                              log.level === 'error' ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400' :
-                              log.level === 'warn' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400' :
-                              'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-400'
+                              log.level === 'error' ? 'bg-red-500/10 text-red-400' :
+                              log.level === 'warn' ? 'bg-yellow-500/10 text-yellow-400' :
+                              'bg-blue-500/10 text-blue-400'
                             }`}>
                               {log.level || 'info'}
                             </span>
                             {log.action && (
-                              <span className="text-xs text-text-secondary dark:text-text-dark-secondary font-mono">
+                              <span className="text-xs text-content-secondary font-mono">
                                 {log.action}
                               </span>
                             )}
                           </div>
-                          <p className="text-sm text-text-primary dark:text-text-dark-primary font-mono">
+                          <p className="text-sm text-content-primary font-mono">
                             {log.message}
                           </p>
                           {log.userId && (
-                            <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">
+                            <p className="text-xs text-content-secondary mt-1">
                               User: {log.userId}
                             </p>
                           )}
                         </div>
-                        <span className="text-xs text-text-secondary dark:text-text-dark-secondary whitespace-nowrap ml-4">
+                        <span className="text-xs text-content-secondary whitespace-nowrap ml-4">
                           {new Date(log.timestamp).toLocaleString()}
                         </span>
                       </div>
@@ -2600,7 +2600,7 @@ const AdminDashboardPage: React.FC = () => {
           >
             <div className="grid md:grid-cols-2 gap-6">
               <div className="card">
-                <h3 className="text-lg font-semibold text-text-primary mb-4">
+                <h3 className="text-lg font-semibold text-content-primary mb-4">
                   Manual Actions
                 </h3>
                 <div className="space-y-4">
@@ -2615,7 +2615,7 @@ const AdminDashboardPage: React.FC = () => {
                   
                   {/* Single User Claim */}
                   <div className="space-y-2">
-                    <label className="block text-sm font-medium text-text-primary">
+                    <label className="block text-sm font-medium text-content-primary">
                       Claim Single User
                     </label>
                     <div className="flex space-x-2">
@@ -2628,7 +2628,7 @@ const AdminDashboardPage: React.FC = () => {
                           const value = e.target.value.replace(/[^0-9]/g, '');
                           setSingleUserId(value);
                         }}
-                        className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-text-primary dark:text-text-dark-primary focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="flex-1 px-3 py-2 border border-border rounded-md bg-surface-secondary text-content-primary focus:outline-none focus:ring-2 focus:ring-blue-500"
                       />
                       <button
                         onClick={handleSingleUserClaim}
@@ -2643,7 +2643,7 @@ const AdminDashboardPage: React.FC = () => {
 
                   {/* Test Users Quick Claim */}
                   <div className="space-y-2">
-                    <label className="block text-sm font-medium text-text-primary">
+                    <label className="block text-sm font-medium text-content-primary">
                       Quick Test Claims
                     </label>
                     <div className="grid grid-cols-1 gap-2">
@@ -2681,16 +2681,16 @@ const AdminDashboardPage: React.FC = () => {
 
               {/* Bot Status Control */}
               <div className="card">
-                <h3 className="text-lg font-semibold text-text-primary mb-4">
+                <h3 className="text-lg font-semibold text-content-primary mb-4">
                   Bot Status Control
                 </h3>
                 <div className="space-y-4">
                   {/* Current Status Display */}
-                  <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                  <div className="flex items-center justify-between p-3 bg-surface-secondary rounded-lg">
                     <div className="flex items-center space-x-3">
-                      <Bot className="w-5 h-5 text-text-secondary" />
+                      <Bot className="w-5 h-5 text-content-secondary" />
                       <div>
-                        <p className="text-sm text-text-secondary">Current Status</p>
+                        <p className="text-sm text-content-secondary">Current Status</p>
                         <div className="flex items-center space-x-2">
                           {botStatus && botStatus.currentStatus ? (
                             <>
@@ -2700,23 +2700,23 @@ const AdminDashboardPage: React.FC = () => {
                               </span>
                             </>
                           ) : (
-                            <span className="text-gray-400">Loading...</span>
+                            <span className="text-content-tertiary">Loading...</span>
                           )}
                         </div>
                       </div>
                     </div>
                     {isLoadingBotStatus && (
-                      <RefreshCw className="w-4 h-4 animate-spin text-text-secondary" />
+                      <RefreshCw className="w-4 h-4 animate-spin text-content-secondary" />
                     )}
                   </div>
 
                   {/* Bot On/Off Toggle */}
-                  <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                  <div className="flex items-center justify-between p-3 bg-surface-secondary rounded-lg">
                     <div className="flex items-center space-x-3">
-                      <Bot className="w-5 h-5 text-text-secondary" />
+                      <Bot className="w-5 h-5 text-content-secondary" />
                       <div>
-                        <p className="text-sm text-text-secondary">Bot Control</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                        <p className="text-sm text-content-secondary">Bot Control</p>
+                        <p className="text-xs text-content-tertiary">
                           {isBotEnabled ? 'Bot is enabled and running' : 'Bot is disabled'}
                         </p>
                       </div>
@@ -2725,11 +2725,11 @@ const AdminDashboardPage: React.FC = () => {
                       onClick={toggleBot}
                       disabled={isTogglingBot}
                       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 ${
-                        isBotEnabled ? 'bg-green-600' : 'bg-gray-200 dark:bg-gray-600'
+                        isBotEnabled ? 'bg-green-600' : 'bg-surface-hover'
                       }`}
                     >
                       <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                        className={`inline-block h-4 w-4 transform rounded-full bg-surface-primary transition-transform ${
                           isBotEnabled ? 'translate-x-6' : 'translate-x-1'
                         }`}
                       />
@@ -2767,7 +2767,7 @@ const AdminDashboardPage: React.FC = () => {
                       disabled={isChangingBotStatus}
                       className="btn-primary text-sm py-2 px-3 inline-flex items-center justify-center space-x-1"
                     >
-                      <Circle className="w-3 h-3 text-gray-500" />
+                      <Circle className="w-3 h-3 text-content-secondary" />
                       <span>Offline</span>
                     </button>
                   </div>
@@ -2785,38 +2785,38 @@ const AdminDashboardPage: React.FC = () => {
               </div>
 
               <div className="card">
-                <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4">
+                <h3 className="text-lg font-semibold text-content-primary mb-4">
                   System Information
                 </h3>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-text-secondary dark:text-text-dark-secondary">Admin User:</span>
-                    <span className="text-text-primary dark:text-text-dark-primary">{user?.username}</span>
+                    <span className="text-content-secondary">Admin User:</span>
+                    <span className="text-content-primary">{user?.username}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-text-secondary dark:text-text-dark-secondary">Discord ID:</span>
-                    <span className="text-text-primary dark:text-text-dark-primary">{user?.id}</span>
+                    <span className="text-content-secondary">Discord ID:</span>
+                    <span className="text-content-primary">{user?.id}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-text-secondary dark:text-text-dark-secondary">Your IP Address:</span>
-                    <span className="text-text-primary dark:text-text-dark-primary font-mono">{userIp}</span>
+                    <span className="text-content-secondary">Your IP Address:</span>
+                    <span className="text-content-primary font-mono">{userIp}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-text-secondary dark:text-text-dark-secondary">Last Login:</span>
-                    <span className="text-text-primary dark:text-text-dark-primary">Now</span>
+                    <span className="text-content-secondary">Last Login:</span>
+                    <span className="text-content-primary">Now</span>
                   </div>
                 </div>
               </div>
 
               {/* Avatar Assignment */}
               <div className="card md:col-span-2">
-                <h3 className="text-lg font-semibold text-text-primary mb-4">
+                <h3 className="text-lg font-semibold text-content-primary mb-4">
                   Avatar Assignment
                 </h3>
                 <div className="space-y-4">
                   {/* User Search and Selection */}
                   <div className="space-y-2">
-                    <label className="block text-sm font-medium text-text-primary">
+                    <label className="block text-sm font-medium text-content-primary">
                       Select Users
                     </label>
                     <input
@@ -2824,9 +2824,9 @@ const AdminDashboardPage: React.FC = () => {
                       placeholder="Search by username or ID..."
                       value={avatarAssignmentSearchQuery}
                       onChange={(e) => setAvatarAssignmentSearchQuery(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-text-primary dark:text-text-dark-primary focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-border rounded-md bg-surface-secondary text-content-primary focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
-                    <div className="max-h-48 overflow-y-auto border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700">
+                    <div className="max-h-48 overflow-y-auto border border-border rounded-md bg-surface-secondary">
                       {registrations
                         .filter((reg) => {
                           const query = avatarAssignmentSearchQuery.toLowerCase();
@@ -2840,7 +2840,7 @@ const AdminDashboardPage: React.FC = () => {
                           return (
                             <div
                               key={reg.eightBallPoolId}
-                              className="flex items-center space-x-2 p-2 hover:bg-gray-50 dark:hover:bg-gray-600 cursor-pointer"
+                              className="flex items-center space-x-2 p-2 hover:bg-surface-hover cursor-pointer"
                               onClick={() => {
                                 if (isSelected) {
                                   setAvatarAssignmentSelectedUsers(
@@ -2858,9 +2858,9 @@ const AdminDashboardPage: React.FC = () => {
                                 type="checkbox"
                                 checked={isSelected}
                                 onChange={() => {}}
-                                className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                                className="w-4 h-4 text-blue-400 rounded focus:ring-blue-500"
                               />
-                              <span className="text-sm text-text-primary">
+                              <span className="text-sm text-content-primary">
                                 {reg.username} ({reg.eightBallPoolId})
                               </span>
                             </div>
@@ -2868,7 +2868,7 @@ const AdminDashboardPage: React.FC = () => {
                         })}
                     </div>
                     {avatarAssignmentSelectedUsers.length > 0 && (
-                      <p className="text-xs text-text-secondary">
+                      <p className="text-xs text-content-secondary">
                         {avatarAssignmentSelectedUsers.length} user(s) selected
                       </p>
                     )}
@@ -2876,13 +2876,13 @@ const AdminDashboardPage: React.FC = () => {
 
                   {/* Avatar Selection */}
                   <div className="space-y-2">
-                    <label className="block text-sm font-medium text-text-primary">
+                    <label className="block text-sm font-medium text-content-primary">
                       Select Avatar
                     </label>
                     <select
                       value={avatarAssignmentSelectedAvatar}
                       onChange={(e) => setAvatarAssignmentSelectedAvatar(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-text-primary dark:text-text-dark-primary focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-border rounded-md bg-surface-secondary text-content-primary focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                       <option value="">-- Select Avatar --</option>
                       <option value="random">Random</option>
@@ -2935,12 +2935,12 @@ const AdminDashboardPage: React.FC = () => {
             className="space-y-6"
           >
             <div className="card">
-              <h2 className="text-xl font-semibold text-text-primary dark:text-text-dark-primary mb-6">
+              <h2 className="text-xl font-semibold text-content-primary mb-6">
                 Claim Progress Tracker
               </h2>
               
               <div className="space-y-4">
-                <p className="text-text-secondary dark:text-text-dark-secondary">
+                <p className="text-content-secondary">
                   Monitor real-time progress of manual claim processes. Click the button below to start tracking a claim process.
                 </p>
                 
@@ -2978,14 +2978,14 @@ const AdminDashboardPage: React.FC = () => {
                 </div>
                 
                 {currentProcessId && (
-                  <div className="mt-4 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+                  <div className="mt-4 p-4 bg-green-500/10 border border-border rounded-lg">
                     <div className="flex items-center space-x-2">
-                      <Activity className="w-5 h-5 text-green-600" />
-                      <span className="text-sm font-medium text-green-800 dark:text-green-200">
+                      <Activity className="w-5 h-5 text-green-400" />
+                      <span className="text-sm font-medium text-green-400">
                         Active Process ID: {currentProcessId}
                       </span>
                     </div>
-                    <p className="text-xs text-green-700 dark:text-green-300 mt-1">
+                    <p className="text-xs text-green-400 mt-1">
                       Click "View Progress Tracker" to monitor the claim process in real-time
                     </p>
                   </div>
@@ -2993,7 +2993,7 @@ const AdminDashboardPage: React.FC = () => {
 
                 {activeProcesses.length > 0 && (
                   <div className="mt-6">
-                    <h4 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4">
+                    <h4 className="text-lg font-semibold text-content-primary mb-4">
                       Active Claim Processes ({activeProcesses.length})
                     </h4>
                     <div className="space-y-3">
@@ -3009,20 +3009,20 @@ const AdminDashboardPage: React.FC = () => {
                                 ) : (
                                   <XCircle className="w-5 h-5 text-red-500" />
                                 )}
-                                <span className="font-medium text-text-primary dark:text-text-dark-primary">
+                                <span className="font-medium text-content-primary">
                                   Process ID: {process.processId}
                                 </span>
                               </div>
                               <span className={`text-xs px-2 py-1 rounded-full ${
-                                process.status === 'running' ? 'bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100' :
-                                process.status === 'completed' ? 'bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100' :
-                                'bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100'
+                                process.status === 'running' ? 'bg-blue-500/10 text-blue-400' :
+                                process.status === 'completed' ? 'bg-green-500/10 text-green-400' :
+                                'bg-red-500/10 text-red-400'
                               }`}>
                                 {process.status}
                               </span>
                             </div>
                             <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-2">
-                              <div className="text-sm text-text-secondary dark:text-text-dark-secondary">
+                              <div className="text-sm text-content-secondary">
                                 <div className="flex justify-between sm:block sm:text-right">
                                   <span>Total: {process.totalUsers || 0}</span>
                                   <span className="sm:block">Completed: {process.completedUsers || 0}</span>
@@ -3056,28 +3056,28 @@ const AdminDashboardPage: React.FC = () => {
             className="space-y-6"
           >
             <div className="card">
-              <h2 className="text-xl font-semibold text-text-primary dark:text-text-dark-primary mb-6">
+              <h2 className="text-xl font-semibold text-content-primary mb-6">
                 Verification Images Management
               </h2>
-              <p className="text-text-secondary dark:text-text-dark-secondary mb-6">
+              <p className="text-content-secondary mb-6">
                 View all verification images submitted by users. Search by Discord ID, Unique ID, level, or rank name.
               </p>
 
               {/* Search Bar */}
               <div className="mb-6">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 w-5 h-5" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-content-tertiary w-5 h-5" />
                   <input
                     type="text"
                     placeholder="Search by Discord ID, Unique ID, Level, or Rank..."
                     value={verificationImageSearchQuery}
                     onChange={(e) => setVerificationImageSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white dark:bg-background-dark-tertiary border border-gray-200 dark:border-white/10 text-text-primary dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-dark-accent-blue"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-surface-secondary border border-border text-content-primary focus:outline-none focus:ring-2 focus:ring-white/20"
                   />
                   {verificationImageSearchQuery && (
                     <button
                       onClick={() => setVerificationImageSearchQuery('')}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-content-tertiary hover:text-content-primary hover:text-content-primary"
                     >
                       <X className="w-5 h-5" />
                     </button>
@@ -3088,18 +3088,18 @@ const AdminDashboardPage: React.FC = () => {
               {/* Loading State */}
               {isLoadingVerificationImages ? (
                 <div className="card p-12 text-center">
-                  <RefreshCw className="w-10 h-10 text-gray-400 dark:text-gray-500 mx-auto mb-4 animate-spin" />
-                  <p className="text-text-secondary dark:text-text-dark-secondary">Loading verification images...</p>
+                  <RefreshCw className="w-10 h-10 text-content-tertiary mx-auto mb-4 animate-spin" />
+                  <p className="text-content-secondary">Loading verification images...</p>
                 </div>
               ) : filteredVerificationImages.length === 0 ? (
                 <div className="card p-12 text-center">
-                  <div className="w-20 h-20 bg-gray-100 dark:bg-background-dark-tertiary rounded-full flex items-center justify-center mx-auto mb-6">
-                    <Shield className="w-10 h-10 text-gray-400 dark:text-gray-500" />
+                  <div className="w-20 h-20 bg-surface-secondary rounded-full flex items-center justify-center mx-auto mb-6">
+                    <Shield className="w-10 h-10 text-content-tertiary" />
                   </div>
-                  <h3 className="text-xl font-bold text-text-primary dark:text-white mb-2">
+                  <h3 className="text-xl font-bold text-content-primary mb-2">
                     {verificationImageSearchQuery ? 'No Matching Verification Images' : 'No Verification Images Yet'}
                   </h3>
-                  <p className="text-text-secondary dark:text-text-dark-secondary max-w-md mx-auto">
+                  <p className="text-content-secondary max-w-md mx-auto">
                     {verificationImageSearchQuery 
                       ? 'Try adjusting your search criteria.'
                       : 'Verification images will appear here after users submit verification screenshots via Discord.'}
@@ -3116,7 +3116,7 @@ const AdminDashboardPage: React.FC = () => {
               ) : (
                 <div className="space-y-6">
                   <div className="flex items-center justify-between">
-                    <p className="text-text-secondary dark:text-text-dark-secondary">
+                    <p className="text-content-secondary">
                       Showing {filteredVerificationImages.length} of {verificationImages.length} verification images
                     </p>
                     <button
@@ -3135,7 +3135,7 @@ const AdminDashboardPage: React.FC = () => {
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         key={image.filename}
-                        className="group relative aspect-[9/16] rounded-2xl overflow-hidden bg-gray-100 dark:bg-background-dark-tertiary shadow-lg border border-white/20 dark:border-white/5"
+                        className="group relative aspect-[9/16] rounded-2xl overflow-hidden bg-surface-secondary shadow-glow-sm border border-border"
                       >
                         <img
                           src={`${image.imageUrl}?t=${Date.now()}`}
@@ -3150,8 +3150,8 @@ const AdminDashboardPage: React.FC = () => {
                             if (fallback) fallback.style.display = 'flex';
                           }}
                         />
-                        <div className="absolute inset-0 w-full h-full flex items-center justify-center bg-gray-100 dark:bg-background-dark-tertiary" style={{ display: 'none' }}>
-                          <div className="text-center text-gray-500 dark:text-gray-400">
+                        <div className="absolute inset-0 w-full h-full flex items-center justify-center bg-surface-secondary" style={{ display: 'none' }}>
+                          <div className="text-center text-content-tertiary">
                             <Shield className="w-8 h-8 mx-auto mb-2" />
                             <p className="text-sm">Image not found</p>
                           </div>
@@ -3184,7 +3184,7 @@ const AdminDashboardPage: React.FC = () => {
                           )}
                           <button 
                             onClick={() => window.open(image.imageUrl, '_blank')}
-                            className="w-full btn bg-white/20 backdrop-blur-md text-white hover:bg-white/30 border-none text-xs py-2 mt-2"
+                            className="w-full btn bg-surface-primary/20 backdrop-blur-md text-white hover:bg-surface-primary/30 border-none text-xs py-2 mt-2"
                           >
                             View Full Size
                           </button>
@@ -3207,19 +3207,19 @@ const AdminDashboardPage: React.FC = () => {
             className="space-y-6"
           >
             <div className="card">
-              <h2 className="text-xl font-semibold text-text-primary dark:text-text-dark-primary mb-6">
+              <h2 className="text-xl font-semibold text-content-primary mb-6">
                 Screenshot Management
               </h2>
-              <p className="text-text-secondary dark:text-text-dark-secondary mb-6">
+              <p className="text-content-secondary mb-6">
                 Manage screenshots taken during the claiming process. Clear specific user screenshots or all screenshots at once.
               </p>
 
               {/* Clear Specific User Screenshots */}
               <div className="mb-8">
-                <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4">
+                <h3 className="text-lg font-semibold text-content-primary mb-4">
                   Clear Specific User Screenshots
                 </h3>
-                <p className="text-text-secondary dark:text-text-dark-secondary mb-4">
+                <p className="text-content-secondary mb-4">
                   Enter a user ID or username to clear all screenshots for that specific user.
                 </p>
                 
@@ -3247,18 +3247,18 @@ const AdminDashboardPage: React.FC = () => {
               </div>
 
               {/* Clear All Screenshots */}
-              <div className="border-t border-gray-200 dark:border-dark-accent-navy pt-6">
-                <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4">
+              <div className="border-t border-border pt-6">
+                <h3 className="text-lg font-semibold text-content-primary mb-4">
                   Clear All Screenshots
                 </h3>
-                <p className="text-text-secondary dark:text-text-dark-secondary mb-4">
+                <p className="text-content-secondary mb-4">
                   <span className="text-red-500 font-medium">Warning:</span> This will delete ALL screenshots from all users. This action cannot be undone.
                 </p>
                 
                 <button
                   onClick={clearAllScreenshots}
                   disabled={isClearingScreenshots}
-                  className="btn btn-outline border-red-500 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 inline-flex items-center space-x-2"
+                  className="btn btn-outline border-red-500 text-red-500 hover:bg-red-500/10 inline-flex items-center space-x-2"
                 >
                   <Trash2 className="w-4 h-4" />
                   <span>{isClearingScreenshots ? 'Clearing All...' : 'Clear All Screenshots'}</span>
@@ -3269,7 +3269,7 @@ const AdminDashboardPage: React.FC = () => {
             {/* Screenshot Folders Display */}
             <div className="card">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-text-primary dark:text-text-dark-primary">
+                <h2 className="text-xl font-semibold text-content-primary">
                   Screenshot Folders
                 </h2>
                 <div className="flex items-center space-x-3">
@@ -3286,7 +3286,7 @@ const AdminDashboardPage: React.FC = () => {
                     {screenshotSearchQuery && (
                       <button
                         onClick={() => handleScreenshotSearch('')}
-                        className="absolute right-2 top-1/2 transform -translate-y-1/2 text-text-secondary hover:text-text-primary"
+                        className="absolute right-2 top-1/2 transform -translate-y-1/2 text-content-secondary hover:text-content-primary"
                         title="Clear search"
                       >
                         <XCircle className="w-4 h-4" />
@@ -3306,13 +3306,13 @@ const AdminDashboardPage: React.FC = () => {
 
               {/* Search Results Info */}
               {screenshotSearchQuery && (
-                <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                  <p className="text-sm text-blue-700 dark:text-blue-300">
+                <div className="mb-4 p-3 bg-surface-secondary border border-border rounded-lg">
+                  <p className="text-sm text-blue-400">
                     <Search className="w-4 h-4 inline mr-1" />
                     Showing screenshots for user ID: <span className="font-medium">{screenshotSearchQuery}</span>
                     <button
                       onClick={() => handleScreenshotSearch('')}
-                      className="ml-2 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 underline"
+                      className="ml-2 text-blue-400 hover:text-blue-400 hover:text-blue-400 underline"
                     >
                       Clear filter
                     </button>
@@ -3322,19 +3322,19 @@ const AdminDashboardPage: React.FC = () => {
 
               {isLoadingScreenshots ? (
                 <div className="text-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500 mx-auto"></div>
-                  <p className="text-text-secondary dark:text-text-dark-secondary mt-2">Loading screenshots...</p>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-border mx-auto"></div>
+                  <p className="text-content-secondary mt-2">Loading screenshots...</p>
                 </div>
               ) : screenshotFolders.length === 0 ? (
                 <div className="text-center py-8">
-                  <Camera className="w-12 h-12 text-text-secondary dark:text-text-dark-secondary mx-auto mb-4" />
-                  <p className="text-text-secondary dark:text-text-dark-secondary">
+                  <Camera className="w-12 h-12 text-content-secondary mx-auto mb-4" />
+                  <p className="text-content-secondary">
                     {screenshotSearchQuery ? `No screenshots found for user ID: ${screenshotSearchQuery}` : 'No screenshots found'}
                   </p>
                   {screenshotSearchQuery && (
                     <button
                       onClick={() => handleScreenshotSearch('')}
-                      className="mt-2 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-200 underline text-sm"
+                      className="mt-2 text-blue-400 hover:text-blue-400 hover:text-blue-400 underline text-sm"
                     >
                       View all screenshots
                     </button>
@@ -3343,23 +3343,23 @@ const AdminDashboardPage: React.FC = () => {
               ) : (
                 <div className="space-y-6">
                   {screenshotFolders.map((folder) => (
-                    <div key={folder.name} className="border border-gray-200 dark:border-dark-accent-navy rounded-lg p-4">
+                    <div key={folder.name} className="border border-border rounded-lg p-4">
                       <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary">
+                        <h3 className="text-lg font-semibold text-content-primary">
                           {folder.displayName}
                         </h3>
-                        <span className="text-sm text-text-secondary dark:text-text-dark-secondary">
+                        <span className="text-sm text-content-secondary">
                           {folder.files.length} files
                         </span>
                       </div>
                       
                       {folder.files.length === 0 ? (
-                        <p className="text-text-secondary dark:text-text-dark-secondary text-sm">No screenshots in this folder</p>
+                        <p className="text-content-secondary text-sm">No screenshots in this folder</p>
                       ) : (
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                           {folder.files.map((file: any) => (
                             <div key={file.name} className="group relative">
-                              <div className="aspect-video bg-gray-100 dark:bg-background-dark-tertiary rounded-lg overflow-hidden border border-gray-200 dark:border-dark-accent-navy">
+                              <div className="aspect-video bg-surface-secondary rounded-lg overflow-hidden border border-border">
                                 <img
                                   src={`/8bp-rewards/api/admin/screenshots/view/${folder.name}/${file.name}`}
                                   alt={file.name}
@@ -3371,18 +3371,18 @@ const AdminDashboardPage: React.FC = () => {
                                     if (fallback) fallback.style.display = 'flex';
                                   }}
                                 />
-                                <div className="w-full h-full flex items-center justify-center bg-gray-100 dark:bg-background-dark-tertiary" style={{ display: 'none' }}>
-                                  <div className="text-center text-gray-500 dark:text-gray-400">
+                                <div className="w-full h-full flex items-center justify-center bg-surface-secondary" style={{ display: 'none' }}>
+                                  <div className="text-center text-content-tertiary">
                                     <Camera className="w-8 h-8 mx-auto mb-2" />
                                     <p className="text-sm">Image not found</p>
                                   </div>
                                 </div>
                               </div>
                               <div className="mt-2">
-                                <p className="text-xs text-text-secondary dark:text-text-dark-secondary truncate">
+                                <p className="text-xs text-content-secondary truncate">
                                   {file.name}
                                 </p>
-                                <p className="text-xs text-text-secondary dark:text-text-dark-secondary">
+                                <p className="text-xs text-content-secondary">
                                   {file.size}
                                 </p>
                               </div>
@@ -3408,41 +3408,41 @@ const AdminDashboardPage: React.FC = () => {
           >
             {terminalAccess === null ? (
               <div className="card text-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500 mx-auto mb-4"></div>
-                <p className="text-text-secondary dark:text-text-dark-secondary">Checking terminal access...</p>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-border mx-auto mb-4"></div>
+                <p className="text-content-secondary">Checking terminal access...</p>
               </div>
             ) : !terminalAccess ? (
               <div className="card text-center py-8">
                 <Shield className="w-16 h-16 text-red-500 mx-auto mb-4" />
-                <h2 className="text-2xl font-bold text-red-600 dark:text-red-400 mb-4">Access Denied</h2>
-                <p className="text-text-secondary dark:text-text-dark-secondary mb-4">
+                <h2 className="text-2xl font-bold text-red-400 mb-4">Access Denied</h2>
+                <p className="text-content-secondary mb-4">
                   You do not have permission to access the Terminal.
                 </p>
-                <p className="text-sm text-text-secondary dark:text-text-dark-secondary">
+                <p className="text-sm text-content-secondary">
                   Only users listed in VPS_OWNERS environment variable can access this feature.
                 </p>
               </div>
             ) : !mfaVerified ? (
               <div className="max-w-md mx-auto">
                 <div className="card text-center">
-                  <h2 className="text-xl font-semibold text-text-primary dark:text-text-dark-primary mb-6">
+                  <h2 className="text-xl font-semibold text-content-primary mb-6">
                     Multi-Factor Authentication Required
                   </h2>
-                  <p className="text-text-secondary dark:text-text-dark-secondary mb-6">
+                  <p className="text-content-secondary mb-6">
                     Please verify your codes to access the Terminal. You can use either Discord/Telegram codes OR email code.
                   </p>
                   
                   {/* Request Access Codes Section */}
                   <div className="mb-6">
                     <div className="flex items-center justify-center mb-4">
-                      <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
-                        <Send className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                      <div className="w-12 h-12 bg-surface-secondary rounded-full flex items-center justify-center">
+                        <Send className="w-6 h-6 text-blue-400" />
                       </div>
                     </div>
-                    <h3 className="text-lg font-medium text-text-primary dark:text-text-dark-primary mb-2">
+                    <h3 className="text-lg font-medium text-content-primary mb-2">
                       Request Access Codes
                     </h3>
-                    <p className="text-text-secondary dark:text-text-dark-secondary mb-6">
+                    <p className="text-content-secondary mb-6">
                       Request access codes via Discord, Telegram, or Email. You'll need the provided code to access the Terminal.
                     </p>
                   </div>
@@ -3472,10 +3472,10 @@ const AdminDashboardPage: React.FC = () => {
                     {/* Divider */}
                     <div className="relative">
                       <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-gray-300 dark:border-gray-600"></div>
+                        <div className="w-full border-t border-border"></div>
                       </div>
                       <div className="relative flex justify-center text-sm">
-                        <span className="px-2 bg-white dark:bg-background-dark-secondary text-text-secondary dark:text-text-dark-secondary">
+                        <span className="px-2 bg-surface-secondary text-content-secondary">
                           or
                         </span>
                       </div>
@@ -3485,7 +3485,7 @@ const AdminDashboardPage: React.FC = () => {
                     <button
                       onClick={requestEmailCode}
                       disabled={isRequestingCodes || codesSent.email}
-                      className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 disabled:from-gray-400 disabled:to-gray-400 disabled:cursor-not-allowed text-white font-medium py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
+                      className="w-full bg-surface-elevated disabled:cursor-not-allowed text-white font-medium py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
                     >
                       <Send className="w-4 h-4" />
                       <span>{codesSent.email ? 'Email Code Sent ✓' : 'Send Email Code (6-Digit PIN)'}</span>
@@ -3528,8 +3528,8 @@ const AdminDashboardPage: React.FC = () => {
                       {/* Email Code Input */}
                       {codesSent.email && (
                         <div>
-                          <div className="text-xs text-text-secondary dark:text-text-dark-secondary text-center mb-2">
-                            📧 Code sent to admin email(s)
+                          <div className="text-xs text-content-secondary text-center mb-2">
+                            Code sent to admin email(s)
                           </div>
                           <label className="label">Email Access Code (6 digits)</label>
                           <input
@@ -3559,17 +3559,17 @@ const AdminDashboardPage: React.FC = () => {
                       
                       {/* Error Messages */}
                       {(discordCode.length > 0 && discordCode.length !== 16) || (telegramCode.length > 0 && telegramCode.length !== 16) || (emailCode.length > 0 && emailCode.length !== 6) ? (
-                        <div className="text-sm text-red-600 dark:text-red-400">
-                          ⚠️ {codesSent.email ? 'Email code must be exactly 6 digits' : 'Discord and Telegram codes must be exactly 16 digits'}
+                        <div className="text-sm text-red-400">
+                          {codesSent.email ? 'Email code must be exactly 6 digits' : 'Discord and Telegram codes must be exactly 16 digits'}
                         </div>
                       ) : null}
                     </div>
                   )}
                   
                   {/* Footer */}
-                  <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
-                    <p className="text-xs text-text-secondary dark:text-text-dark-secondary text-center">
-                      🔒 Secure authentication via Discord, Telegram, or Email • Codes expire in 5 minutes
+                  <div className="mt-6 pt-4 border-t border-border">
+                    <p className="text-xs text-content-secondary text-center">
+                      Secure authentication via Discord, Telegram, or Email. Codes expire in 5 minutes.
                     </p>
                   </div>
                 </div>
@@ -3579,11 +3579,11 @@ const AdminDashboardPage: React.FC = () => {
                 {/* Terminal Header */}
                 <div className="card">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xl font-semibold text-text-primary dark:text-text-dark-primary">
+                    <h2 className="text-xl font-semibold text-content-primary">
                       Terminal
                     </h2>
                     <div className="flex items-center space-x-2">
-                      <div className="flex items-center space-x-1 text-green-600 dark:text-green-400">
+                      <div className="flex items-center space-x-1 text-green-400">
                         <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                         <span className="text-sm">MFA Verified</span>
                       </div>
@@ -3596,9 +3596,9 @@ const AdminDashboardPage: React.FC = () => {
                     </div>
                   </div>
                   
-                  <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-4">
-                    <h3 className="font-semibold text-blue-800 dark:text-blue-200 mb-2">What This Terminal Can Do:</h3>
-                    <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1">
+                  <div className="bg-surface-secondary border border-border rounded-lg p-4 mb-4">
+                    <h3 className="font-semibold text-blue-400 mb-2">What This Terminal Can Do:</h3>
+                    <ul className="text-sm text-blue-400 space-y-1">
                       <li>• Monitor system status (CPU, memory, disk usage)</li>
                       <li>• Check running processes and services</li>
                       <li>• Manage Docker containers and images</li>
@@ -3609,9 +3609,9 @@ const AdminDashboardPage: React.FC = () => {
                     </ul>
                   </div>
                   
-                  <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-4">
-                    <h3 className="font-semibold text-red-800 dark:text-red-200 mb-2">⚠️ Important Risks & Limitations:</h3>
-                    <ul className="text-sm text-red-700 dark:text-red-300 space-y-1">
+                  <div className="bg-red-500/10 border border-border rounded-lg p-4 mb-4">
+                    <h3 className="font-semibold text-red-400 mb-2">Important Risks & Limitations:</h3>
+                    <ul className="text-sm text-red-400 space-y-1">
                       <li>• <strong>Commands execute on the live VPS server</strong> - any mistakes can affect the entire system</li>
                       <li>• <strong>Only safe commands are allowed</strong> - dangerous commands like rm, sudo, shutdown are blocked</li>
                       <li>• <strong>30-second timeout</strong> - long-running commands will be terminated</li>
@@ -3621,8 +3621,8 @@ const AdminDashboardPage: React.FC = () => {
                     </ul>
                   </div>
                   
-                  <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3">
-                    <p className="text-sm text-yellow-700 dark:text-yellow-300">
+                  <div className="bg-yellow-500/10 border border-border rounded-lg p-3">
+                    <p className="text-sm text-yellow-400">
                       <strong>Security Note:</strong> This terminal is restricted to Discord user IDs listed in VPS_OWNERS environment variable and requires multi-factor authentication.
                     </p>
                   </div>
@@ -3631,7 +3631,7 @@ const AdminDashboardPage: React.FC = () => {
                 {/* Real Terminal Interface */}
                 <div className="card p-0 overflow-hidden">
                   {/* Terminal Header */}
-                  <div className="bg-gray-900 text-green-400 font-mono p-4 rounded-t-lg">
+                  <div className="bg-surface-elevated text-green-400 font-mono p-4 rounded-t-lg">
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center">
                         <div className="flex space-x-2">
@@ -3639,15 +3639,15 @@ const AdminDashboardPage: React.FC = () => {
                           <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
                           <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                         </div>
-                        <span className="ml-4 text-sm text-gray-300">Terminal - 8BP VPS</span>
+                        <span className="ml-4 text-sm text-content-tertiary">Terminal - 8BP VPS</span>
                       </div>
                       <div className="flex items-center space-x-4">
-                        <div className="text-xs text-gray-400">
+                        <div className="text-xs text-content-tertiary">
                           {new Date().toLocaleTimeString()}
                         </div>
                         <button
                           onClick={() => setShowCommandHelp(true)}
-                          className="text-xs text-blue-400 hover:text-blue-300"
+                          className="text-xs text-blue-400 hover:text-blue-400"
                         >
                           help
                         </button>
@@ -3660,7 +3660,7 @@ const AdminDashboardPage: React.FC = () => {
                       <div className="text-blue-400 mb-2">
                         Welcome to 8BP VPS Terminal
                       </div>
-                      <div className="text-gray-400 text-sm mb-4">
+                      <div className="text-content-tertiary text-sm mb-4">
                         Type 'help' for available commands. Use 'clear' to clear the terminal.
                       </div>
                       
@@ -3684,7 +3684,7 @@ const AdminDashboardPage: React.FC = () => {
                   </div>
                   
                   {/* Command input */}
-                  <div className="bg-gray-800 p-4 rounded-b-lg">
+                  <div className="bg-surface-elevated p-4 rounded-b-lg">
                     <div className="flex items-center space-x-2">
                       <span className="text-green-400 font-mono">$</span>
                       <input
@@ -3706,7 +3706,7 @@ const AdminDashboardPage: React.FC = () => {
                       )}
                     </div>
                     
-                    <div className="mt-3 text-xs text-gray-400">
+                    <div className="mt-3 text-xs text-content-tertiary">
 										<p><strong>Allowed commands:</strong> ls, pwd, whoami, date, uptime, df, free, ps, top, htop, systemctl, docker, git, npm, node, nginx, apache2, tail, head, grep, find, cat, less, more</p>
                     </div>
                   </div>
@@ -3718,15 +3718,15 @@ const AdminDashboardPage: React.FC = () => {
 
         {/* Command Help Modal */}
         {showCommandHelp && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white dark:bg-background-dark-primary rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden">
-              <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-dark-accent-navy">
-                <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary">
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-surface-primary rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden">
+              <div className="flex items-center justify-between p-6 border-b border-border">
+                <h2 className="text-2xl font-bold text-content-primary">
                   Command Help Reference
                 </h2>
                 <button
                   onClick={() => setShowCommandHelp(false)}
-                  className="text-text-secondary dark:text-text-dark-secondary hover:text-text-primary dark:hover:text-text-dark-primary"
+                  className="text-content-secondary hover:text-content-primary"
                 >
                   <XCircle className="w-6 h-6" />
                 </button>
@@ -3736,209 +3736,209 @@ const AdminDashboardPage: React.FC = () => {
                 <div className="space-y-6">
                   {/* System Information */}
                   <div>
-                    <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-3 flex items-center">
+                    <h3 className="text-lg font-semibold text-content-primary mb-3 flex items-center">
                       <Server className="w-5 h-5 mr-2" />
                       System Information
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">whoami</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Show current user</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">whoami</code>
+                        <p className="text-xs text-content-secondary mt-1">Show current user</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">pwd</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Show current directory</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">pwd</code>
+                        <p className="text-xs text-content-secondary mt-1">Show current directory</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">date</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Show current date/time</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">date</code>
+                        <p className="text-xs text-content-secondary mt-1">Show current date/time</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">uptime</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Show system uptime</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">uptime</code>
+                        <p className="text-xs text-content-secondary mt-1">Show system uptime</p>
                       </div>
                     </div>
                   </div>
 
                   {/* File System */}
                   <div>
-                    <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-3 flex items-center">
+                    <h3 className="text-lg font-semibold text-content-primary mb-3 flex items-center">
                       <HardDrive className="w-5 h-5 mr-2" />
                       File System & Navigation
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">ls</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">List directory contents</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">ls</code>
+                        <p className="text-xs text-content-secondary mt-1">List directory contents</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">ls -la</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">List with details</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">ls -la</code>
+                        <p className="text-xs text-content-secondary mt-1">List with details</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">df -h</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Show disk usage</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">df -h</code>
+                        <p className="text-xs text-content-secondary mt-1">Show disk usage</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">find . -name "*.log"</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Find log files</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">find . -name "*.log"</code>
+                        <p className="text-xs text-content-secondary mt-1">Find log files</p>
                       </div>
                     </div>
                   </div>
 
                   {/* System Resources */}
                   <div>
-                    <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-3 flex items-center">
+                    <h3 className="text-lg font-semibold text-content-primary mb-3 flex items-center">
                       <Cpu className="w-5 h-5 mr-2" />
                       System Resources
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">free -h</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Show memory usage</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">free -h</code>
+                        <p className="text-xs text-content-secondary mt-1">Show memory usage</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">ps aux</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Show running processes</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">ps aux</code>
+                        <p className="text-xs text-content-secondary mt-1">Show running processes</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">top</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Interactive process monitor</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">top</code>
+                        <p className="text-xs text-content-secondary mt-1">Interactive process monitor</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">htop</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Enhanced process monitor</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">htop</code>
+                        <p className="text-xs text-content-secondary mt-1">Enhanced process monitor</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Docker Commands */}
                   <div>
-                    <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-3 flex items-center">
+                    <h3 className="text-lg font-semibold text-content-primary mb-3 flex items-center">
                       <Terminal className="w-5 h-5 mr-2" />
                       Docker Management
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">docker ps</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Show running containers</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">docker ps</code>
+                        <p className="text-xs text-content-secondary mt-1">Show running containers</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">docker ps -a</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Show all containers</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">docker ps -a</code>
+                        <p className="text-xs text-content-secondary mt-1">Show all containers</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">docker images</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Show Docker images</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">docker images</code>
+                        <p className="text-xs text-content-secondary mt-1">Show Docker images</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">docker logs [container]</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Show container logs</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">docker logs [container]</code>
+                        <p className="text-xs text-content-secondary mt-1">Show container logs</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Service Management */}
                   <div>
-                    <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-3 flex items-center">
+                    <h3 className="text-lg font-semibold text-content-primary mb-3 flex items-center">
                       <Settings className="w-5 h-5 mr-2" />
                       Service Management
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">systemctl status nginx</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Check nginx status</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">systemctl status nginx</code>
+                        <p className="text-xs text-content-secondary mt-1">Check nginx status</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">systemctl status docker</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Check Docker status</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">systemctl status docker</code>
+                        <p className="text-xs text-content-secondary mt-1">Check Docker status</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-											<code className="text-sm font-mono text-blue-600 dark:text-blue-400">docker compose ps</code>
-											<p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Check container status</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+											<code className="text-sm font-mono text-blue-400">docker compose ps</code>
+											<p className="text-xs text-content-secondary mt-1">Check container status</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-											<code className="text-sm font-mono text-blue-600 dark:text-blue-400">docker compose logs backend</code>
-											<p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Tail backend logs</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+											<code className="text-sm font-mono text-blue-400">docker compose logs backend</code>
+											<p className="text-xs text-content-secondary mt-1">Tail backend logs</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Database Management */}
                   <div>
-                    <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-3 flex items-center">
+                    <h3 className="text-lg font-semibold text-content-primary mb-3 flex items-center">
                       <Database className="w-5 h-5 mr-2" />
                       Database Management
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">clear-failed-claims</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Remove all failed claim records from database</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">clear-failed-claims</code>
+                        <p className="text-xs text-content-secondary mt-1">Remove all failed claim records from database</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Log Viewing */}
                   <div>
-                    <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-3 flex items-center">
+                    <h3 className="text-lg font-semibold text-content-primary mb-3 flex items-center">
                       <FileText className="w-5 h-5 mr-2" />
                       Log Viewing
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">tail -f backend.log</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Follow backend logs</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">tail -f backend.log</code>
+                        <p className="text-xs text-content-secondary mt-1">Follow backend logs</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">tail -n 50 backend.log</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Last 50 lines</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">tail -n 50 backend.log</code>
+                        <p className="text-xs text-content-secondary mt-1">Last 50 lines</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">grep "ERROR" backend.log</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Find error messages</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">grep "ERROR" backend.log</code>
+                        <p className="text-xs text-content-secondary mt-1">Find error messages</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">cat package.json</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">View file contents</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">cat package.json</code>
+                        <p className="text-xs text-content-secondary mt-1">View file contents</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Network & Ports */}
                   <div>
-                    <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-3 flex items-center">
+                    <h3 className="text-lg font-semibold text-content-primary mb-3 flex items-center">
                       <Wifi className="w-5 h-5 mr-2" />
                       Network & Ports
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">netstat -tulpn</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Show listening ports</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">netstat -tulpn</code>
+                        <p className="text-xs text-content-secondary mt-1">Show listening ports</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">ss -tulpn</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Modern port listing</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">ss -tulpn</code>
+                        <p className="text-xs text-content-secondary mt-1">Modern port listing</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">curl localhost:2600</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Test backend API</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">curl localhost:2600</code>
+                        <p className="text-xs text-content-secondary mt-1">Test backend API</p>
                       </div>
-                      <div className="bg-gray-50 dark:bg-background-dark-secondary p-3 rounded-lg">
-                        <code className="text-sm font-mono text-blue-600 dark:text-blue-400">ping google.com</code>
-                        <p className="text-xs text-text-secondary dark:text-text-dark-secondary mt-1">Test connectivity</p>
+                      <div className="bg-surface-secondary p-3 rounded-lg">
+                        <code className="text-sm font-mono text-blue-400">ping google.com</code>
+                        <p className="text-xs text-content-secondary mt-1">Test connectivity</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Quick Tips */}
-                  <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-                    <h3 className="font-semibold text-blue-800 dark:text-blue-200 mb-2">💡 Quick Tips:</h3>
-                    <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1">
-                      <li>• Use <code className="bg-blue-100 dark:bg-blue-800 px-1 rounded">Tab</code> for command completion</li>
-                      <li>• Press <code className="bg-blue-100 dark:bg-blue-800 px-1 rounded">Ctrl+C</code> to cancel long-running commands</li>
-                      <li>• Use <code className="bg-blue-100 dark:bg-blue-800 px-1 rounded">|</code> to pipe output between commands</li>
-                      <li>• Add <code className="bg-blue-100 dark:bg-blue-800 px-1 rounded">-h</code> flag for human-readable output</li>
-                      <li>• Use <code className="bg-blue-100 dark:bg-blue-800 px-1 rounded">grep</code> to filter command output</li>
+                  <div className="bg-surface-secondary border border-border rounded-lg p-4">
+                    <h3 className="font-semibold text-blue-400 mb-2">Quick Tips:</h3>
+                    <ul className="text-sm text-blue-400 space-y-1">
+                      <li>• Use <code className="bg-blue-500/10 px-1 rounded">Tab</code> for command completion</li>
+                      <li>• Press <code className="bg-blue-500/10 px-1 rounded">Ctrl+C</code> to cancel long-running commands</li>
+                      <li>• Use <code className="bg-blue-500/10 px-1 rounded">|</code> to pipe output between commands</li>
+                      <li>• Add <code className="bg-blue-500/10 px-1 rounded">-h</code> flag for human-readable output</li>
+                      <li>• Use <code className="bg-blue-500/10 px-1 rounded">grep</code> to filter command output</li>
                     </ul>
                   </div>
                 </div>
@@ -3958,27 +3958,27 @@ const AdminDashboardPage: React.FC = () => {
             <div className="card">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center space-x-3">
-                  <h2 className="text-xl font-semibold text-text-primary dark:text-text-dark-primary">
+                  <h2 className="text-xl font-semibold text-content-primary">
                     VPS Monitor
                   </h2>
                   {wsConnected && wsStatus === 'connected' ? (
                     <div className="flex items-center space-x-2">
                       <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                      <span className="text-xs text-green-600 dark:text-green-400 font-medium">
+                      <span className="text-xs text-green-400 font-medium">
                         Live Updates
                       </span>
                     </div>
                   ) : wsStatus === 'connecting' ? (
                     <div className="flex items-center space-x-2">
-                      <RefreshCw className="w-4 h-4 animate-spin text-yellow-600 dark:text-yellow-400" />
-                      <span className="text-xs text-yellow-600 dark:text-yellow-400 font-medium">
+                      <RefreshCw className="w-4 h-4 animate-spin text-yellow-400" />
+                      <span className="text-xs text-yellow-400 font-medium">
                         Connecting...
                       </span>
                     </div>
                   ) : (
                     <div className="flex items-center space-x-2">
-                      <XCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
-                      <span className="text-xs text-red-600 dark:text-red-400 font-medium">
+                      <XCircle className="w-4 h-4 text-red-400" />
+                      <span className="text-xs text-red-400 font-medium">
                         Disconnected
                       </span>
                     </div>
@@ -4002,8 +4002,8 @@ const AdminDashboardPage: React.FC = () => {
 
               {isLoadingVpsStats && !vpsStats ? (
                 <div className="text-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto mb-4"></div>
-                  <p className="text-text-secondary">Loading VPS statistics...</p>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-border mx-auto mb-4"></div>
+                  <p className="text-content-secondary">Loading VPS statistics...</p>
                 </div>
               ) : vpsStats ? (
                 <div className="space-y-6">
@@ -4013,9 +4013,9 @@ const AdminDashboardPage: React.FC = () => {
                       <div className="flex items-center space-x-3">
                         <Server className="w-8 h-8 text-blue-500" />
                         <div>
-                          <h3 className="font-semibold text-text-primary dark:text-text-dark-primary">System</h3>
-                          <p className="text-sm text-text-secondary dark:text-text-dark-secondary">{vpsStats.system.hostname}</p>
-                          <p className="text-xs text-text-secondary dark:text-text-dark-secondary">{vpsStats.system.platform} {vpsStats.system.arch}</p>
+                          <h3 className="font-semibold text-content-primary">System</h3>
+                          <p className="text-sm text-content-secondary">{vpsStats.system.hostname}</p>
+                          <p className="text-xs text-content-secondary">{vpsStats.system.platform} {vpsStats.system.arch}</p>
                         </div>
                       </div>
                     </div>
@@ -4024,8 +4024,8 @@ const AdminDashboardPage: React.FC = () => {
                       <div className="flex items-center space-x-3">
                         <Clock className="w-8 h-8 text-green-500" />
                         <div>
-                          <h3 className="font-semibold text-text-primary dark:text-text-dark-primary">Uptime</h3>
-                          <p className="text-sm text-text-secondary dark:text-text-dark-secondary">{vpsStats.uptime}</p>
+                          <h3 className="font-semibold text-content-primary">Uptime</h3>
+                          <p className="text-sm text-content-secondary">{vpsStats.uptime}</p>
                         </div>
                       </div>
                     </div>
@@ -4034,9 +4034,9 @@ const AdminDashboardPage: React.FC = () => {
                       <div className="flex items-center space-x-3">
                         <Cpu className="w-8 h-8 text-purple-500" />
                         <div>
-                          <h3 className="font-semibold text-text-primary dark:text-text-dark-primary">CPU</h3>
-                          <p className="text-sm text-text-secondary dark:text-text-dark-secondary">{vpsStats.cpu.usage.toFixed(1)}%</p>
-                          <p className="text-xs text-text-secondary dark:text-text-dark-secondary">{vpsStats.cpu.cores} cores</p>
+                          <h3 className="font-semibold text-content-primary">CPU</h3>
+                          <p className="text-sm text-content-secondary">{vpsStats.cpu.usage.toFixed(1)}%</p>
+                          <p className="text-xs text-content-secondary">{vpsStats.cpu.cores} cores</p>
                         </div>
                       </div>
                     </div>
@@ -4045,9 +4045,9 @@ const AdminDashboardPage: React.FC = () => {
                       <div className="flex items-center space-x-3">
                         <HardDrive className="w-8 h-8 text-orange-500" />
                         <div>
-                          <h3 className="font-semibold text-text-primary dark:text-text-dark-primary">Memory</h3>
-                          <p className="text-sm text-text-secondary dark:text-text-dark-secondary">{vpsStats.memory.usagePercent.toFixed(1)}%</p>
-                          <p className="text-xs text-text-secondary dark:text-text-dark-secondary">
+                          <h3 className="font-semibold text-content-primary">Memory</h3>
+                          <p className="text-sm text-content-secondary">{vpsStats.memory.usagePercent.toFixed(1)}%</p>
+                          <p className="text-xs text-content-secondary">
                             {(vpsStats.memory.used / 1024 / 1024 / 1024).toFixed(1)}GB / {(vpsStats.memory.total / 1024 / 1024 / 1024).toFixed(1)}GB
                           </p>
                         </div>
@@ -4059,35 +4059,35 @@ const AdminDashboardPage: React.FC = () => {
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                     {/* CPU Usage Chart */}
                     <div className="card p-6">
-                      <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4 flex items-center space-x-2">
+                      <h3 className="text-lg font-semibold text-content-primary mb-4 flex items-center space-x-2">
                         <Cpu className="w-5 h-5" />
                         <span>CPU Usage (Real-time)</span>
                       </h3>
                       <div className="h-64">
                         <ResponsiveContainer width="100%" height="100%">
                           <AreaChart data={chartData}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                            <CartesianGrid strokeDasharray="3 3" stroke="#303030" />
                             <XAxis 
                               dataKey="time" 
-                              stroke="#9CA3AF"
+                              stroke="#9A9A9A"
                               fontSize={12}
                               interval={0}
                               tick={{ fontSize: 10 }}
                             />
                             <YAxis 
                               domain={[0, 100]}
-                              stroke="#9CA3AF"
+                              stroke="#9A9A9A"
                               fontSize={12}
                               label={{ value: '%', angle: -90, position: 'insideLeft' }}
                             />
                             <Tooltip 
                               contentStyle={{
-                                backgroundColor: '#1F2937',
-                                border: '1px solid #374151',
+                                backgroundColor: '#222222',
+                                border: '1px solid #303030',
                                 borderRadius: '8px',
-                                color: '#F9FAFB'
+                                color: '#CFCFCF'
                               }}
-                              labelStyle={{ color: '#F9FAFB' }}
+                              labelStyle={{ color: '#CFCFCF' }}
                               formatter={(value: number, name: string) => [
                                 `${value.toFixed(1)}%`, 
                                 name === 'cpu' ? 'CPU' : 'Memory'
@@ -4108,35 +4108,35 @@ const AdminDashboardPage: React.FC = () => {
 
                     {/* Memory Usage Chart */}
                     <div className="card p-6">
-                      <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4 flex items-center space-x-2">
+                      <h3 className="text-lg font-semibold text-content-primary mb-4 flex items-center space-x-2">
                         <HardDrive className="w-5 h-5" />
                         <span>Memory Usage (Real-time)</span>
                       </h3>
                       <div className="h-64">
                         <ResponsiveContainer width="100%" height="100%">
                           <AreaChart data={chartData}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                            <CartesianGrid strokeDasharray="3 3" stroke="#303030" />
                             <XAxis 
                               dataKey="time" 
-                              stroke="#9CA3AF"
+                              stroke="#9A9A9A"
                               fontSize={12}
                               interval={0}
                               tick={{ fontSize: 10 }}
                             />
                             <YAxis 
                               domain={[0, 100]}
-                              stroke="#9CA3AF"
+                              stroke="#9A9A9A"
                               fontSize={12}
                               label={{ value: '%', angle: -90, position: 'insideLeft' }}
                             />
                             <Tooltip 
                               contentStyle={{
-                                backgroundColor: '#1F2937',
-                                border: '1px solid #374151',
+                                backgroundColor: '#222222',
+                                border: '1px solid #303030',
                                 borderRadius: '8px',
-                                color: '#F9FAFB'
+                                color: '#CFCFCF'
                               }}
-                              labelStyle={{ color: '#F9FAFB' }}
+                              labelStyle={{ color: '#CFCFCF' }}
                               formatter={(value: number, name: string) => [
                                 `${value.toFixed(1)}%`, 
                                 name === 'memory' ? 'Memory' : 'CPU'
@@ -4158,10 +4158,10 @@ const AdminDashboardPage: React.FC = () => {
 
                   {/* Combined CPU & Memory Chart */}
                   <div className="card p-6 mb-6">
-                    <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4 flex items-center space-x-2">
+                    <h3 className="text-lg font-semibold text-content-primary mb-4 flex items-center space-x-2">
                       <Activity className="w-5 h-5" />
                       <span>CPU & Memory Usage Comparison</span>
-                      <span className="text-xs text-gray-500 ml-2">({chartData.length} points)</span>
+                      <span className="text-xs text-content-secondary ml-2">({chartData.length} points)</span>
                     </h3>
                     <div className="h-80 w-full">
                       <ResponsiveContainer width="100%" height="100%">
@@ -4189,26 +4189,26 @@ const AdminDashboardPage: React.FC = () => {
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {/* Memory Details */}
                     <div className="card p-6">
-                      <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4 flex items-center space-x-2">
+                      <h3 className="text-lg font-semibold text-content-primary mb-4 flex items-center space-x-2">
                         <HardDrive className="w-5 h-5" />
                         <span>Memory Usage</span>
                       </h3>
                       <div className="space-y-3">
                         <div className="flex justify-between items-center">
-                          <span className="text-text-secondary dark:text-text-dark-secondary">Used</span>
+                          <span className="text-content-secondary">Used</span>
                           <span className="font-medium">{(vpsStats.memory.used / 1024 / 1024 / 1024).toFixed(2)} GB</span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-text-secondary dark:text-text-dark-secondary">Available</span>
+                          <span className="text-content-secondary">Available</span>
                           <span className="font-medium">{(vpsStats.memory.available / 1024 / 1024 / 1024).toFixed(2)} GB</span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-text-secondary dark:text-text-dark-secondary">Swap Used</span>
+                          <span className="text-content-secondary">Swap Used</span>
                           <span className="font-medium">{(vpsStats.memory.swap.used / 1024 / 1024 / 1024).toFixed(2)} GB</span>
                         </div>
-                        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div className="w-full bg-surface-hover rounded-full h-2">
                           <div 
-                            className="bg-primary-600 h-2 rounded-full transition-all duration-300"
+                            className="bg-surface-elevated h-2 rounded-full transition-all duration-300"
                             style={{ width: `${vpsStats.memory.usagePercent}%` }}
                           ></div>
                         </div>
@@ -4217,24 +4217,24 @@ const AdminDashboardPage: React.FC = () => {
 
                     {/* Disk Details */}
                     <div className="card p-6">
-                      <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4 flex items-center space-x-2">
+                      <h3 className="text-lg font-semibold text-content-primary mb-4 flex items-center space-x-2">
                         <HardDrive className="w-5 h-5" />
                         <span>Disk Usage</span>
                       </h3>
                       <div className="space-y-3">
                         <div className="flex justify-between items-center">
-                          <span className="text-text-secondary dark:text-text-dark-secondary">Used</span>
+                          <span className="text-content-secondary">Used</span>
                           <span className="font-medium">{(vpsStats.disk.used / 1024 / 1024 / 1024).toFixed(2)} GB</span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-text-secondary dark:text-text-dark-secondary">Free</span>
+                          <span className="text-content-secondary">Free</span>
                           <span className="font-medium">{(vpsStats.disk.free / 1024 / 1024 / 1024).toFixed(2)} GB</span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-text-secondary dark:text-text-dark-secondary">Total</span>
+                          <span className="text-content-secondary">Total</span>
                           <span className="font-medium">{(vpsStats.disk.total / 1024 / 1024 / 1024).toFixed(2)} GB</span>
                         </div>
-                        <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div className="w-full bg-surface-hover rounded-full h-2">
                           <div 
                             className="bg-orange-500 h-2 rounded-full transition-all duration-300"
                             style={{ width: `${vpsStats.disk.usagePercent}%` }}
@@ -4245,31 +4245,31 @@ const AdminDashboardPage: React.FC = () => {
 
                     {/* Network & Ping */}
                     <div className="card p-6">
-                      <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4 flex items-center space-x-2">
+                      <h3 className="text-lg font-semibold text-content-primary mb-4 flex items-center space-x-2">
                         <Wifi className="w-5 h-5" />
                         <span>Network & Ping</span>
                       </h3>
                       <div className="space-y-3">
                         <div className="flex justify-between items-center">
-                          <span className="text-text-secondary dark:text-text-dark-secondary">Google</span>
+                          <span className="text-content-secondary">Google</span>
                           <span className={`font-medium ${vpsStats.ping.google > 0 ? 'text-green-500' : 'text-red-500'}`}>
                             {vpsStats.ping.google > 0 ? `${vpsStats.ping.google.toFixed(2)}ms` : 'Failed'}
                           </span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-text-secondary dark:text-text-dark-secondary">Cloudflare</span>
+                          <span className="text-content-secondary">Cloudflare</span>
                           <span className={`font-medium ${vpsStats.ping.cloudflare > 0 ? 'text-green-500' : 'text-red-500'}`}>
                             {vpsStats.ping.cloudflare > 0 ? `${vpsStats.ping.cloudflare.toFixed(2)}ms` : 'Failed'}
                           </span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-text-secondary dark:text-text-dark-secondary">Localhost</span>
+                          <span className="text-content-secondary">Localhost</span>
                           <span className={`font-medium ${vpsStats.ping.localhost > 0 ? 'text-green-500' : 'text-red-500'}`}>
                             {vpsStats.ping.localhost > 0 ? `${vpsStats.ping.localhost.toFixed(2)}ms` : 'Failed'}
                           </span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-text-secondary dark:text-text-dark-secondary">Active Connections</span>
+                          <span className="text-content-secondary">Active Connections</span>
                           <span className="font-medium">{vpsStats.network.connections}</span>
                         </div>
                       </div>
@@ -4277,25 +4277,25 @@ const AdminDashboardPage: React.FC = () => {
 
                     {/* Processes & Services */}
                     <div className="card p-6">
-                      <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4 flex items-center space-x-2">
+                      <h3 className="text-lg font-semibold text-content-primary mb-4 flex items-center space-x-2">
                         <Activity className="w-5 h-5" />
                         <span>Processes & Services</span>
                       </h3>
                       <div className="space-y-3">
                         <div className="flex justify-between items-center">
-                          <span className="text-text-secondary dark:text-text-dark-secondary">Total Processes</span>
+                          <span className="text-content-secondary">Total Processes</span>
                           <span className="font-medium">{vpsStats.processes.total}</span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-text-secondary dark:text-text-dark-secondary">Running</span>
+                          <span className="text-content-secondary">Running</span>
                           <span className="font-medium text-green-500">{vpsStats.processes.running}</span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-text-secondary dark:text-text-dark-secondary">Sleeping</span>
+                          <span className="text-content-secondary">Sleeping</span>
                           <span className="font-medium text-blue-500">{vpsStats.processes.sleeping}</span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-text-secondary dark:text-text-dark-secondary">Services</span>
+                          <span className="text-content-secondary">Services</span>
                           <span className="font-medium">{vpsStats.services.length}</span>
                         </div>
                       </div>
@@ -4305,35 +4305,35 @@ const AdminDashboardPage: React.FC = () => {
                   {/* Services Table */}
                   {vpsStats.services.length > 0 && (
                     <div className="card p-6">
-                      <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4 flex items-center space-x-2">
+                      <h3 className="text-lg font-semibold text-content-primary mb-4 flex items-center space-x-2">
                         <Server className="w-5 h-5" />
                         <span>Running Services</span>
                       </h3>
                       <div className="overflow-x-auto">
                         <table className="w-full">
                           <thead>
-                            <tr className="border-b border-gray-200 dark:border-gray-700">
-                              <th className="text-left py-2 text-text-secondary dark:text-text-dark-secondary">Service</th>
-                              <th className="text-left py-2 text-text-secondary dark:text-text-dark-secondary">Status</th>
-                              <th className="text-left py-2 text-text-secondary dark:text-text-dark-secondary">Uptime</th>
+                            <tr className="border-b border-border">
+                              <th className="text-left py-2 text-content-secondary">Service</th>
+                              <th className="text-left py-2 text-content-secondary">Status</th>
+                              <th className="text-left py-2 text-content-secondary">Uptime</th>
                             </tr>
                           </thead>
                           <tbody>
                             {vpsStats.services.slice(0, 10).map((service, index) => (
-                              <tr key={index} className="border-b border-gray-100 dark:border-gray-800">
-                                <td className="py-2 text-text-primary dark:text-text-dark-primary font-medium">
+                              <tr key={index} className="border-b border-border">
+                                <td className="py-2 text-content-primary font-medium">
                                   {service.name}
                                 </td>
                                 <td className="py-2">
                                   <span className={`px-2 py-1 rounded-full text-xs ${
                                     service.status === 'active' 
-                                      ? 'bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100'
-                                      : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100'
+                                      ? 'bg-green-500/10 text-green-400'
+                                      : 'bg-yellow-500/10 text-yellow-400'
                                   }`}>
                                     {service.status}
                                   </span>
                                 </td>
-                                <td className="py-2 text-text-secondary dark:text-text-dark-secondary">
+                                <td className="py-2 text-content-secondary">
                                   {service.uptime}
                                 </td>
                               </tr>
@@ -4344,14 +4344,14 @@ const AdminDashboardPage: React.FC = () => {
                     </div>
                   )}
 
-                  <div className="text-center text-xs text-text-secondary dark:text-text-dark-secondary">
+                  <div className="text-center text-xs text-content-secondary">
                     Last updated: {new Date(vpsStats.timestamp).toLocaleString()}
                   </div>
                 </div>
               ) : (
                 <div className="text-center py-8">
                   <AlertTriangle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
-                  <p className="text-text-secondary dark:text-text-dark-secondary">Failed to load VPS statistics</p>
+                  <p className="text-content-secondary">Failed to load VPS statistics</p>
                   <button
                     onClick={fetchVpsStats}
                     className="btn-primary mt-4"
@@ -4374,7 +4374,7 @@ const AdminDashboardPage: React.FC = () => {
           >
             <div className="card">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-text-primary dark:text-text-dark-primary">
+                <h2 className="text-xl font-semibold text-content-primary">
                   Active Services
                 </h2>
                 <div className="flex items-center space-x-3">
@@ -4390,7 +4390,7 @@ const AdminDashboardPage: React.FC = () => {
                     )}
                     <span>Refresh</span>
                   </button>
-                  <div className="text-sm text-text-secondary dark:text-text-dark-secondary">
+                  <div className="text-sm text-content-secondary">
                     Auto-refresh every 30s
                   </div>
                 </div>
@@ -4398,8 +4398,8 @@ const AdminDashboardPage: React.FC = () => {
               
               {isLoadingActiveServices ? (
                 <div className="text-center py-8">
-                  <RefreshCw className="w-8 h-8 text-primary-500 mx-auto mb-4 animate-spin" />
-                  <p className="text-text-secondary dark:text-text-dark-secondary">
+                  <RefreshCw className="w-8 h-8 text-content-primary mx-auto mb-4 animate-spin" />
+                  <p className="text-content-secondary">
                     Loading active services...
                   </p>
                 </div>
@@ -4407,38 +4407,38 @@ const AdminDashboardPage: React.FC = () => {
                 <div className="space-y-4">
                   {/* Summary Stats */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                    <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+                    <div className="bg-green-500/10 border border-border rounded-lg p-4">
                       <div className="flex items-center space-x-2">
-                        <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
-                        <span className="text-sm font-medium text-green-800 dark:text-green-200">
+                        <CheckCircle className="w-5 h-5 text-green-400" />
+                        <span className="text-sm font-medium text-green-400">
                           Running Services
                         </span>
                       </div>
-                      <div className="text-2xl font-bold text-green-900 dark:text-green-100 mt-1">
+                      <div className="text-2xl font-bold text-green-400 mt-1">
                         {activeServicesData.activeCount}
                       </div>
                     </div>
                     
-                    <div className="bg-gray-50 dark:bg-gray-900/20 border border-gray-200 dark:border-gray-800 rounded-lg p-4">
+                    <div className="bg-surface-secondary border border-border rounded-lg p-4">
                       <div className="flex items-center space-x-2">
-                        <Pause className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-                        <span className="text-sm font-medium text-gray-800 dark:text-gray-200">
+                        <Pause className="w-5 h-5 text-content-tertiary" />
+                        <span className="text-sm font-medium text-content-primary">
                           Total Services
                         </span>
                       </div>
-                      <div className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1">
+                      <div className="text-2xl font-bold text-content-primary mt-1">
                         {activeServicesData.totalCount}
                       </div>
                     </div>
                     
-                    <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                    <div className="bg-surface-secondary border border-border rounded-lg p-4">
                       <div className="flex items-center space-x-2">
-                        <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                        <span className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                        <Clock className="w-5 h-5 text-blue-400" />
+                        <span className="text-sm font-medium text-blue-400">
                           Last Updated
                         </span>
                       </div>
-                      <div className="text-sm text-blue-900 dark:text-blue-100 mt-1">
+                      <div className="text-sm text-blue-400 mt-1">
                         {new Date(activeServicesData.lastUpdated).toLocaleTimeString()}
                       </div>
                     </div>
@@ -4452,13 +4452,13 @@ const AdminDashboardPage: React.FC = () => {
                         placeholder="Search services..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full px-4 py-2 pl-10 bg-white dark:bg-background-dark-secondary border border-gray-200 dark:border-background-dark-quaternary rounded-lg text-text-primary dark:text-text-dark-primary placeholder-text-secondary dark:placeholder-text-dark-secondary focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        className="w-full px-4 py-2 pl-10 bg-surface-secondary border border-border rounded-lg text-content-primary placeholder-content-tertiary focus:outline-none focus:ring-2 focus:ring-white/20"
                       />
-                      <Search className="absolute left-3 top-2.5 w-4 h-4 text-text-secondary dark:text-text-dark-secondary" />
+                      <Search className="absolute left-3 top-2.5 w-4 h-4 text-content-secondary" />
                     </div>
                   </div>
 
-                  {/* Categorized Services */}
+                  {/* Categorised Services */}
                   {activeServicesData.categorizedServices && (
                     <div className="space-y-4">
                       {Object.entries(activeServicesData.categorizedServices).map(([category, services], categoryIndex) => {
@@ -4479,28 +4479,28 @@ const AdminDashboardPage: React.FC = () => {
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: categoryIndex * 0.1 }}
-                            className="bg-white dark:bg-background-dark-secondary border border-gray-200 dark:border-background-dark-quaternary rounded-lg"
+                            className="bg-surface-secondary border border-border rounded-lg"
                           >
                             {/* Category Header */}
                             <div 
-                              className="p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-background-dark-tertiary transition-colors"
+                              className="p-4 cursor-pointer hover:bg-surface-hover transition-colors"
                               onClick={() => toggleCategory(category)}
                             >
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center space-x-3">
                                   <ChevronDown 
-                                    className={`w-5 h-5 text-text-secondary dark:text-text-dark-secondary transition-transform ${
+                                    className={`w-5 h-5 text-content-secondary transition-transform ${
                                       expandedCategories[category] ? 'rotate-0' : '-rotate-90'
                                     }`} 
                                   />
-                                  <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary">
+                                  <h3 className="text-lg font-semibold text-content-primary">
                                     {category}
                                   </h3>
-                                  <span className="bg-primary-100 dark:bg-primary-900/30 text-primary-800 dark:text-primary-200 px-2 py-1 rounded-full text-xs">
+                                  <span className="bg-surface-elevated text-content-primary px-2 py-1 rounded-full text-xs">
                                     {filteredServices.length}
                                   </span>
                                 </div>
-                                <div className="text-sm text-text-secondary dark:text-text-dark-secondary">
+                                <div className="text-sm text-content-secondary">
                                   {expandedCategories[category] ? 'Collapse' : 'Expand'}
                                 </div>
                               </div>
@@ -4508,7 +4508,7 @@ const AdminDashboardPage: React.FC = () => {
                             
                             {/* Services List */}
                             {expandedCategories[category] && (
-                              <div className="border-t border-gray-200 dark:border-background-dark-quaternary">
+                              <div className="border-t border-border">
                                 {filteredServices.map((service: any, index: number) => {
                                   const serviceId = `${service.pid}-${index}`;
                                   const isExpanded = expandedServices[serviceId];
@@ -4520,47 +4520,47 @@ const AdminDashboardPage: React.FC = () => {
                                       initial={{ opacity: 0, x: -20 }}
                                       animate={{ opacity: 1, x: 0 }}
                                       transition={{ duration: 0.3, delay: index * 0.05 }}
-                                      className="border-b border-gray-100 dark:border-background-dark-quaternary last:border-b-0"
+                                      className="border-b border-border last:border-b-0"
                                     >
                                       {/* Service Header */}
                                       <div 
-                                        className="p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-background-dark-tertiary transition-colors"
+                                        className="p-4 cursor-pointer hover:bg-surface-hover transition-colors"
                                         onClick={() => toggleService(serviceId)}
                                       >
                                         <div className="flex items-center justify-between">
                                           <div className="flex items-center space-x-3 flex-1 min-w-0">
                                             <div className={`p-2 rounded-lg flex-shrink-0 ${
                                               service.status === 'running' 
-                                                ? 'bg-green-100 dark:bg-green-900/30' 
-                                                : 'bg-gray-100 dark:bg-gray-800'
+                                                ? 'bg-green-500/10' 
+                                                : 'bg-surface-secondary'
                                             }`}>
                                               {service.status === 'running' ? (
-                                                <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
+                                                <CheckCircle className="w-4 h-4 text-green-400" />
                                               ) : (
-                                                <Pause className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                                                <Pause className="w-4 h-4 text-content-tertiary" />
                                               )}
                                             </div>
                                             <div className="flex-1 min-w-0">
                                               <div className="flex items-center space-x-2">
-                                                <h4 className="font-semibold text-text-primary dark:text-text-dark-primary truncate">
+                                                <h4 className="font-semibold text-content-primary truncate">
                                                   {service.filename}
                                                 </h4>
                                                 <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusBadge.color}`}>
                                                   {statusBadge.text}
                                                 </span>
                                               </div>
-                                              <p className="text-sm text-text-secondary dark:text-text-dark-secondary truncate">
+                                              <p className="text-sm text-content-secondary truncate">
                                                 {service.description}
                                               </p>
                                             </div>
                                           </div>
                                           <div className="flex items-center space-x-2">
-                                            <div className="text-right text-sm text-text-secondary dark:text-text-dark-secondary">
+                                            <div className="text-right text-sm text-content-secondary">
                                               <div>PID: {service.pid}</div>
                                               <div>CPU: {service.cpu}%</div>
                                             </div>
                                             <ChevronDown 
-                                              className={`w-4 h-4 text-text-secondary dark:text-text-dark-secondary transition-transform ${
+                                              className={`w-4 h-4 text-content-secondary transition-transform ${
                                                 isExpanded ? 'rotate-0' : '-rotate-90'
                                               }`} 
                                             />
@@ -4574,12 +4574,12 @@ const AdminDashboardPage: React.FC = () => {
                                           initial={{ opacity: 0, height: 0 }}
                                           animate={{ opacity: 1, height: 'auto' }}
                                           exit={{ opacity: 0, height: 0 }}
-                                          className="px-4 pb-4 bg-gray-50 dark:bg-background-dark-tertiary"
+                                          className="px-4 pb-4 bg-surface-secondary"
                                         >
                                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             {/* Basic Info */}
                                             <div className="space-y-2">
-                                              <h5 className="font-medium text-text-primary dark:text-text-dark-primary">Basic Information</h5>
+                                              <h5 className="font-medium text-content-primary">Basic Information</h5>
                                               <div className="text-sm space-y-1">
                                                 <div><span className="font-medium">Language:</span> {service.language}</div>
                                                 <div><span className="font-medium">User:</span> {service.user}</div>
@@ -4590,7 +4590,7 @@ const AdminDashboardPage: React.FC = () => {
                                             
                                             {/* Category-specific Details */}
                                             <div className="space-y-2">
-                                              <h5 className="font-medium text-text-primary dark:text-text-dark-primary">Details</h5>
+                                              <h5 className="font-medium text-content-primary">Details</h5>
                                               <div className="text-sm space-y-1">
                                                 {category === 'Claimers' && (
                                                   <>
@@ -4625,9 +4625,9 @@ const AdminDashboardPage: React.FC = () => {
                                           
                                           {/* Full Command */}
                                           <div className="mt-4">
-                                            <h5 className="font-medium text-text-primary dark:text-text-dark-primary mb-2">Full Command</h5>
-                                            <div className="bg-gray-100 dark:bg-background-dark-quaternary p-3 rounded-lg">
-                                              <code className="text-xs text-text-secondary dark:text-text-dark-secondary break-all">
+                                            <h5 className="font-medium text-content-primary mb-2">Full Command</h5>
+                                            <div className="bg-surface-elevated p-3 rounded-lg">
+                                              <code className="text-xs text-content-secondary break-all">
                                                 {service.fullPath}
                                               </code>
                                             </div>
@@ -4654,27 +4654,27 @@ const AdminDashboardPage: React.FC = () => {
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.3, delay: index * 0.05 }}
-                          className="bg-white dark:bg-background-dark-secondary border border-gray-200 dark:border-background-dark-quaternary rounded-lg p-4"
+                          className="bg-surface-secondary border border-border rounded-lg p-4"
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center space-x-3">
                               <div className={`p-2 rounded-lg ${
                                 service.status === 'running' 
-                                  ? 'bg-green-100 dark:bg-green-900/30' 
-                                  : 'bg-gray-100 dark:bg-gray-900/30'
+                                  ? 'bg-green-500/10' 
+                                  : 'bg-surface-secondary/30'
                               }`}>
                                 {service.status === 'running' ? (
-                                  <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
+                                  <CheckCircle className="w-5 h-5 text-green-400" />
                                 ) : (
-                                  <Pause className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                                  <Pause className="w-5 h-5 text-content-tertiary" />
                                 )}
                               </div>
                               
                               <div>
-                                <h3 className="font-semibold text-text-primary dark:text-text-dark-primary">
+                                <h3 className="font-semibold text-content-primary">
                                   {service.name}
                                 </h3>
-                                <p className="text-sm text-text-secondary dark:text-text-dark-secondary">
+                                <p className="text-sm text-content-secondary">
                                   {service.fileName}
                                 </p>
                               </div>
@@ -4682,24 +4682,24 @@ const AdminDashboardPage: React.FC = () => {
                             
                             <div className="flex items-center space-x-4 text-sm">
                               {service.status === 'running' && service.pid && (
-                                <div className="text-text-secondary dark:text-text-dark-secondary">
+                                <div className="text-content-secondary">
                                   PID: <span className="font-mono">{service.pid}</span>
                                 </div>
                               )}
                               {service.status === 'running' && service.cpu && (
-                                <div className="text-text-secondary dark:text-text-dark-secondary">
+                                <div className="text-content-secondary">
                                   CPU: <span className="font-mono">{service.cpu}%</span>
                                 </div>
                               )}
                               {service.status === 'running' && service.memory && (
-                                <div className="text-text-secondary dark:text-text-dark-secondary">
+                                <div className="text-content-secondary">
                                   RAM: <span className="font-mono">{service.memory}%</span>
                                 </div>
                               )}
                               <div className={`px-2 py-1 rounded-full text-xs font-medium ${
                                 service.status === 'running'
-                                  ? 'bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100'
-                                  : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100'
+                                  ? 'bg-green-500/10 text-green-400'
+                                  : 'bg-surface-secondary text-content-secondary'
                               }`}>
                                 {service.status === 'running' ? 'Running' : 'Not Running'}
                               </div>
@@ -4707,8 +4707,8 @@ const AdminDashboardPage: React.FC = () => {
                           </div>
                           
                           {service.status === 'running' && service.command && (
-                            <div className="mt-3 pt-3 border-t border-gray-200 dark:border-background-dark-quaternary">
-                              <p className="text-xs text-text-secondary dark:text-text-dark-secondary font-mono bg-gray-50 dark:bg-background-dark-tertiary p-2 rounded break-all">
+                            <div className="mt-3 pt-3 border-t border-border">
+                              <p className="text-xs text-content-secondary font-mono bg-surface-secondary p-2 rounded break-all">
                                 {service.command}
                               </p>
                             </div>
@@ -4721,7 +4721,7 @@ const AdminDashboardPage: React.FC = () => {
               ) : (
                 <div className="text-center py-8">
                   <AlertTriangle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
-                  <p className="text-text-secondary dark:text-text-dark-secondary">
+                  <p className="text-content-secondary">
                     Failed to load active services
                   </p>
                   <button
@@ -4767,33 +4767,33 @@ const AdminDashboardPage: React.FC = () => {
 
       {/* Reset Leaderboard Confirmation Modal */}
       {showResetModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-xl"
+            className="bg-surface-secondary rounded-lg p-6 max-w-md w-full mx-4 shadow-glow-sm"
           >
             <div className="flex items-center space-x-3 mb-4">
               <div className="flex-shrink-0">
-                <div className="w-10 h-10 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center">
-                  <RotateCcw className="w-5 h-5 text-red-600 dark:text-red-400" />
+                <div className="w-10 h-10 bg-red-500/10 rounded-full flex items-center justify-center">
+                  <RotateCcw className="w-5 h-5 text-red-400" />
                 </div>
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary">
+                <h3 className="text-lg font-semibold text-content-primary">
                   Reset Leaderboard
                 </h3>
-                <p className="text-sm text-text-secondary dark:text-text-dark-secondary">
+                <p className="text-sm text-content-secondary">
                   This action cannot be undone
                 </p>
               </div>
             </div>
 
             <div className="mb-6">
-              <p className="text-text-primary dark:text-text-dark-primary mb-3">
+              <p className="text-content-primary mb-3">
                 Are you sure you want to reset the leaderboard? This will:
               </p>
-              <ul className="space-y-2 text-sm text-text-secondary dark:text-text-dark-secondary">
+              <ul className="space-y-2 text-sm text-content-secondary">
                 <li className="flex items-center space-x-2">
                   <div className="w-1.5 h-1.5 bg-red-500 rounded-full"></div>
                   <span>Delete all claim records and statistics</span>
@@ -4817,7 +4817,7 @@ const AdminDashboardPage: React.FC = () => {
               <button
                 onClick={() => setShowResetModal(false)}
                 disabled={isResettingLeaderboard}
-                className="flex-1 px-4 py-2 text-sm font-medium text-text-secondary dark:text-text-dark-secondary bg-gray-100 dark:bg-gray-700 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors disabled:opacity-50"
+                className="flex-1 px-4 py-2 text-sm font-medium text-content-secondary bg-surface-elevated rounded-md hover:bg-surface-hover transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -4876,7 +4876,7 @@ const AdminDashboardPage: React.FC = () => {
           >
             <div className="card">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-bold text-text-primary dark:text-text-dark-primary">
+                <h2 className="text-xl font-bold text-content-primary">
                   Public De-Register Requests
                 </h2>
                 <button
@@ -4889,40 +4889,40 @@ const AdminDashboardPage: React.FC = () => {
               </div>
 
               {isLoadingPublicDeregRequests ? (
-                <div className="text-center py-8 text-text-secondary dark:text-text-dark-secondary">Loading...</div>
+                <div className="text-center py-8 text-content-secondary">Loading...</div>
               ) : publicDeregRequests.length === 0 ? (
-                <div className="text-center py-8 text-text-secondary dark:text-text-dark-secondary">
+                <div className="text-center py-8 text-content-secondary">
                   No deregistration requests found.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-gray-200 dark:border-gray-700">
-                        <th className="text-left py-3 px-2 text-text-secondary dark:text-text-dark-secondary font-medium">Request #</th>
-                        <th className="text-left py-3 px-2 text-text-secondary dark:text-text-dark-secondary font-medium">Full Name</th>
-                        <th className="text-left py-3 px-2 text-text-secondary dark:text-text-dark-secondary font-medium">8BP ID</th>
-                        <th className="text-left py-3 px-2 text-text-secondary dark:text-text-dark-secondary font-medium">Email</th>
-                        <th className="text-left py-3 px-2 text-text-secondary dark:text-text-dark-secondary font-medium">Date</th>
-                        <th className="text-left py-3 px-2 text-text-secondary dark:text-text-dark-secondary font-medium">Status</th>
-                        <th className="text-left py-3 px-2 text-text-secondary dark:text-text-dark-secondary font-medium">Actions</th>
+                      <tr className="border-b border-border">
+                        <th className="text-left py-3 px-2 text-content-secondary font-medium">Request #</th>
+                        <th className="text-left py-3 px-2 text-content-secondary font-medium">Full Name</th>
+                        <th className="text-left py-3 px-2 text-content-secondary font-medium">8BP ID</th>
+                        <th className="text-left py-3 px-2 text-content-secondary font-medium">Email</th>
+                        <th className="text-left py-3 px-2 text-content-secondary font-medium">Date</th>
+                        <th className="text-left py-3 px-2 text-content-secondary font-medium">Status</th>
+                        <th className="text-left py-3 px-2 text-content-secondary font-medium">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {publicDeregRequests.map((req: any) => (
-                        <tr key={req.id} className="border-b border-gray-100 dark:border-gray-800">
-                          <td className="py-3 px-2 font-mono text-primary-600 dark:text-primary-400">{req.request_number}</td>
-                          <td className="py-3 px-2 text-text-primary dark:text-text-dark-primary">{req.full_name}</td>
-                          <td className="py-3 px-2 font-mono text-text-primary dark:text-text-dark-primary">{req.eight_ball_pool_id}</td>
-                          <td className="py-3 px-2 text-text-secondary dark:text-text-dark-secondary">{req.email}</td>
-                          <td className="py-3 px-2 text-text-secondary dark:text-text-dark-secondary">
+                        <tr key={req.id} className="border-b border-border">
+                          <td className="py-3 px-2 font-mono text-content-primary">{req.request_number}</td>
+                          <td className="py-3 px-2 text-content-primary">{req.full_name}</td>
+                          <td className="py-3 px-2 font-mono text-content-primary">{req.eight_ball_pool_id}</td>
+                          <td className="py-3 px-2 text-content-secondary">{req.email}</td>
+                          <td className="py-3 px-2 text-content-secondary">
                             {new Date(req.requested_at).toLocaleDateString()}
                           </td>
                           <td className="py-3 px-2">
                             <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                              req.status === 'pending' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100' :
-                              req.status === 'approved' ? 'bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100' :
-                              'bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100'
+                              req.status === 'pending' ? 'bg-yellow-500/10 text-yellow-400' :
+                              req.status === 'approved' ? 'bg-green-500/10 text-green-400' :
+                              'bg-red-500/10 text-red-400'
                             }`}>
                               {req.status.charAt(0).toUpperCase() + req.status.slice(1)}
                             </span>
@@ -4932,20 +4932,20 @@ const AdminDashboardPage: React.FC = () => {
                               <div className="flex items-center space-x-2">
                                 <button
                                   onClick={() => handleApprovePublicDereg(req.id)}
-                                  className="px-3 py-1 text-xs font-medium bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-800 dark:text-green-100 dark:hover:bg-green-700 rounded-md transition-colors"
+                                  className="px-3 py-1 text-xs font-medium bg-green-500/10 text-green-400 hover:bg-green-500/20 rounded-md transition-colors"
                                 >
                                   Approve
                                 </button>
                                 <button
                                   onClick={() => handleDenyPublicDereg(req.id)}
-                                  className="px-3 py-1 text-xs font-medium bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-800 dark:text-red-100 dark:hover:bg-red-700 rounded-md transition-colors"
+                                  className="px-3 py-1 text-xs font-medium bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-md transition-colors"
                                 >
                                   Deny
                                 </button>
                               </div>
                             )}
                             {req.status !== 'pending' && (
-                              <span className="text-xs text-text-secondary dark:text-text-dark-secondary">
+                              <span className="text-xs text-content-secondary">
                                 {req.reviewed_by ? `by ${req.reviewed_by}` : ''}
                               </span>
                             )}

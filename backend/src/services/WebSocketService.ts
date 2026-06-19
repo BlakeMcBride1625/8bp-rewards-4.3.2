@@ -365,12 +365,12 @@ class WebSocketService {
       });
     });
 
-    logger.info('WebSocket service initialized');
+    logger.info('WebSocket service initialised');
   }
 
   public emitClaimProgress(processId: string, progress: ClaimProgressEvent): void {
     if (!this.io) {
-      logger.warn('WebSocket server not initialized, cannot emit claim progress');
+      logger.warn('WebSocket server not initialised, cannot emit claim progress');
       return;
     }
 
@@ -385,7 +385,7 @@ class WebSocketService {
 
   public emitVPSStats(stats: VPSStatsEvent): void {
     if (!this.io) {
-      logger.warn('WebSocket server not initialized, cannot emit VPS stats');
+      logger.warn('WebSocket server not initialised, cannot emit VPS stats');
       return;
     }
 
@@ -406,7 +406,7 @@ class WebSocketService {
     filename?: string;
   }): void {
     if (!this.io) {
-      logger.warn('WebSocket server not initialized, cannot emit screenshot update');
+      logger.warn('WebSocket server not initialised, cannot emit screenshot update');
       return;
     }
 
@@ -422,7 +422,7 @@ class WebSocketService {
 
   public emitScreenshotsRefresh(userId: string): void {
     if (!this.io) {
-      logger.warn('WebSocket server not initialized, cannot emit screenshots refresh');
+      logger.warn('WebSocket server not initialised, cannot emit screenshots refresh');
       return;
     }
 
@@ -442,7 +442,7 @@ class WebSocketService {
     created_at: string;
   }): void {
     if (!this.io) {
-      logger.warn('WebSocket server not initialized, cannot emit ticket message');
+      logger.warn('WebSocket server not initialised, cannot emit ticket message');
       return;
     }
 
@@ -470,7 +470,7 @@ class WebSocketService {
     discord_avatar_hash?: string | null;
   }): void {
     if (!this.io) {
-      logger.warn('WebSocket server not initialized, cannot emit avatar update');
+      logger.warn('WebSocket server not initialised, cannot emit avatar update');
       return;
     }
 
@@ -496,7 +496,7 @@ class WebSocketService {
 
   public emitAvatarsRefresh(userId: string): void {
     if (!this.io) {
-      logger.warn('WebSocket server not initialized, cannot emit avatars refresh');
+      logger.warn('WebSocket server not initialised, cannot emit avatars refresh');
       return;
     }
 
@@ -519,7 +519,7 @@ class WebSocketService {
     username?: string | null;
   }): void {
     if (!this.io) {
-      logger.warn('WebSocket server not initialized, cannot emit leaderboard data update');
+      logger.warn('WebSocket server not initialised, cannot emit leaderboard data update');
       return;
     }
 

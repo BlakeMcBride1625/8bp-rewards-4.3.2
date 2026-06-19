@@ -11,8 +11,8 @@ function isButtonAlreadyClaimed(buttonText) {
     'done',
     'complete',
     'check',
-    '✓',
-    '✔'
+    '',
+    ''
   ];
   
   const lowerText = buttonText.toLowerCase();
@@ -37,17 +37,17 @@ async function validateClaimResult(button, itemName, logger) {
     const originalText = button._originalText || '';
     
     const logFn = logger.log || logger.info || console.log;
-    logFn.call(logger, `🔍 Button validation debug - Text: "${currentText}", Disabled: ${isDisabled}, Original: "${originalText}"`);
+    logFn.call(logger, `Button validation debug - Text: "${currentText}", Disabled: ${isDisabled}, Original: "${originalText}"`);
     
     // If button is now disabled, it's definitely valid
     if (isDisabled) {
-      logFn.call(logger, `✅ Valid claim confirmed: button is now disabled`);
+      logFn.call(logger, `Valid claim confirmed: button is now disabled`);
       return true;
     }
     
     // Check if text changed to indicate claimed state
     if (currentText !== originalText && isButtonAlreadyClaimed(currentText)) {
-      logFn.call(logger, `✅ Valid claim confirmed: button text changed to "${currentText}"`);
+      logFn.call(logger, `Valid claim confirmed: button text changed to "${currentText}"`);
       return true;
     }
     
@@ -56,12 +56,12 @@ async function validateClaimResult(button, itemName, logger) {
     // 2. No error was thrown during the click
     // 3. We're still on the same page (not redirected)
     // The 8BP website buttons don't always change state visibly, but the claim still works
-    logFn.call(logger, `✅ Assuming successful claim for 8BP website: ${itemName} (button was clickable and no errors)`);
+    logFn.call(logger, `Assuming successful claim for 8BP website: ${itemName} (button was clickable and no errors)`);
     return true;
     
   } catch (error) {
     const logFn = logger.log || logger.warn || console.log;
-    logFn.call(logger, `⚠️ Validation error: ${error.message}`);
+    logFn.call(logger, `Validation error: ${error.message}`);
     return false;
   }
 }
@@ -76,7 +76,7 @@ async function validateClaimResult(button, itemName, logger) {
 function shouldSkipButtonForCounting(buttonText, logger) {
   if (isButtonAlreadyClaimed(buttonText)) {
     const logFn = logger.log || logger.warn || console.log;
-    logFn.call(logger, `⏭️ Skipping already-claimed button: "${buttonText}"`);
+    logFn.call(logger, `Skipping already-claimed button: "${buttonText}"`);
     return true;
   }
   return false;

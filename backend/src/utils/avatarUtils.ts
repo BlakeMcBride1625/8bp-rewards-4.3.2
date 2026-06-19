@@ -77,7 +77,7 @@ export function getDiscordAvatarUrl(discordId: string | null | undefined, avatar
   
   // Convert Discord ID to string (handles both string and number types)
   const discordIdStr = String(discordId).trim();
-  if (!discordIdStr || discordIdStr === 'undefined' || discordIdStr === 'null' || discordIdStr === 'NaN') {
+  if (!discordIdStr || discordIdStr === 'undefined'|| discordIdStr === 'null'|| discordIdStr === 'NaN') {
     logger.warn('Invalid Discord ID string for avatar URL generation', {
       action: 'get_discord_avatar_url',
       discordId,
@@ -87,10 +87,10 @@ export function getDiscordAvatarUrl(discordId: string | null | undefined, avatar
   }
   
   // If avatar hash exists (not null/undefined/empty), use custom avatar
-  if (avatarHash && typeof avatarHash === 'string' && avatarHash.trim().length > 0 && avatarHash !== 'null' && avatarHash !== 'undefined') {
+  if (avatarHash && typeof avatarHash === 'string'&& avatarHash.trim().length > 0 && avatarHash !== 'null'&& avatarHash !== 'undefined') {
     const avatarHashStr = avatarHash.trim();
     const url = `https://cdn.discordapp.com/avatars/${discordIdStr}/${avatarHashStr}.png`;
-    logger.info('✅ Generated Discord custom avatar URL', {
+    logger.info('Generated Discord custom avatar URL', {
       action: 'get_discord_avatar_url',
       discordId: discordIdStr,
       hasHash: true,
@@ -104,14 +104,14 @@ export function getDiscordAvatarUrl(discordId: string | null | undefined, avatar
   // Parse the Discord ID as a number for the modulo operation
   const discordIdNum = parseInt(discordIdStr, 10);
   if (isNaN(discordIdNum)) {
-    logger.error('❌ Failed to parse Discord ID as number for default avatar', {
+    logger.error('Failed to parse Discord ID as number for default avatar', {
       action: 'get_discord_avatar_url',
       discordId,
       discordIdStr
     });
     // Fallback: use index 0 for default avatar if parsing fails
     const url = `https://cdn.discordapp.com/embed/avatars/0.png`;
-    logger.warn('⚠️ Using fallback default avatar (index 0)', {
+    logger.warn('Using fallback default avatar (index 0)', {
       action: 'get_discord_avatar_url',
       url
     });
@@ -120,7 +120,7 @@ export function getDiscordAvatarUrl(discordId: string | null | undefined, avatar
   
   const defaultAvatarIndex = discordIdNum % 5;
   const url = `https://cdn.discordapp.com/embed/avatars/${defaultAvatarIndex}.png`;
-  logger.info('✅ Generated Discord default avatar URL', {
+  logger.info('Generated Discord default avatar URL', {
     action: 'get_discord_avatar_url',
     discordId: discordIdStr,
     hasHash: false,

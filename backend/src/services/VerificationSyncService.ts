@@ -28,7 +28,7 @@ class VerificationSyncService {
 		
 		this.dbService = DatabaseService.getInstance();
 		
-		logger.info('VerificationSyncService initialized', {
+		logger.info('VerificationSyncService initialised', {
 			rewards_api_url: this.rewardsApiUrl
 		});
 	}

@@ -63,7 +63,7 @@ async function updateUsername(eightBallPoolId, username) {
 
 async function fetchUsernames() {
   try {
-    console.log('📋 Fetching users with missing usernames...');
+    console.log('Fetching users with missing usernames...');
     
     // Get all users where username equals eight_ball_pool_id (meaning it wasn't set)
     const result = await pool.query(
@@ -74,32 +74,32 @@ async function fetchUsernames() {
     );
     
     const users = result.rows;
-    console.log(`📊 Found ${users.length} users with missing usernames\n`);
+    console.log(`Found ${users.length} users with missing usernames\n`);
     
     if (users.length === 0) {
-      console.log('✅ All users already have proper usernames!');
+      console.log('All users already have proper usernames!');
       await pool.end();
       return;
     }
     
-    console.log('⚠️  Note: This script needs to be updated with the actual 8ball pool API endpoint.');
-    console.log('    Currently, usernames are not being fetched automatically.\n');
-    console.log('📝 Options to fix usernames:');
-    console.log('   1. Users re-register with their usernames');
-    console.log('   2. Manually update usernames in the database');
-    console.log('   3. Implement 8ball pool API integration to fetch usernames\n');
+    console.log('Note: This script needs to be updated with the actual 8ball pool API endpoint.');
+    console.log('Currently, usernames are not being fetched automatically.\n');
+    console.log('Options to fix usernames:');
+    console.log('1. Users re-register with their usernames');
+    console.log('2. Manually update usernames in the database');
+    console.log('3. Implement 8ball pool API integration to fetch usernames\n');
     
-    console.log('👥 Users that need username updates:');
+    console.log('Users that need username updates:');
     users.slice(0, 10).forEach((user, index) => {
-      console.log(`   ${index + 1}. ID: ${user.eight_ball_pool_id}, Current username: ${user.username}`);
+      console.log(`${index + 1}. ID: ${user.eight_ball_pool_id}, Current username: ${user.username}`);
     });
     if (users.length > 10) {
-      console.log(`   ... and ${users.length - 10} more`);
+      console.log(`... and ${users.length - 10} more`);
     }
     
     await pool.end();
   } catch (error) {
-    console.error('❌ Error:', error);
+    console.error('Error:', error);
     await pool.end();
     process.exit(1);
   }

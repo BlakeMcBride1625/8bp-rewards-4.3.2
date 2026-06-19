@@ -58,7 +58,7 @@ class Server {
     this.databaseService = DatabaseService.getInstance();
     
     // Report this module's heartbeat
-    initModuleHeartbeat(module, { service: 'backend' });
+    initModuleHeartbeat(module, { service: 'backend'});
 
     this.setupMiddleware();
     this.setupRoutes();
@@ -138,8 +138,8 @@ class Server {
     this.app.set('etag', false);
     
     // Body parsing
-    this.app.use(express.json({ limit: '10mb' }));
-    this.app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+    this.app.use(express.json({ limit: '10mb'}));
+    this.app.use(express.urlencoded({ extended: true, limit: '10mb'}));
 
     // Session configuration
     this.app.use(session({
@@ -150,14 +150,14 @@ class Server {
         secure: process.env.NODE_ENV === 'production', // true for HTTPS in production
         httpOnly: true,
         maxAge: 24 * 60 * 60 * 1000, // 24 hours
-        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // 'none' required for cross-site redirects
+        sameSite: process.env.NODE_ENV === 'production'? 'none': 'lax', // 'none'required for cross-site redirects
         path: '/',
         domain: undefined // Allow cookies to work across subdomains if needed
       },
-      name: 'connect.sid' // Explicit session cookie name
+      name: 'connect.sid'// Explicit session cookie name
     }));
 
-    // Passport initialization
+    // Passport initialisation
     this.app.use(passport.initialize());
     this.app.use(passport.session());
 
@@ -215,14 +215,14 @@ class Server {
 
     // Serve static files from React build (consolidated Docker setup)
     // Always serve frontend in production mode or if build exists
-    if (process.env.NODE_ENV === 'production' || process.env.NODE_ENV === undefined) {
+    if (process.env.NODE_ENV === 'production'|| process.env.NODE_ENV === undefined) {
       // Try multiple possible frontend build locations (dev vs Docker)
       const possibleFrontendPaths = [
         path.join(process.cwd(), 'frontend/build'),
         path.join(process.cwd(), '../frontend/build'),
         path.join(__dirname, '../../../../frontend/build'),
         path.join(__dirname, '../../../frontend/build'),
-        '/app/frontend-build' // Docker path
+        '/app/frontend-build'// Docker path
       ];
       
       let frontendBuildPath: string | null = null;
@@ -417,22 +417,22 @@ class Server {
       // Create HTTP server from Express app
       this.httpServer = http.createServer(this.app);
       
-      // Initialize WebSocket service with HTTP server
+      // Initialise WebSocket service with HTTP server
       WebSocketService.initialize(this.httpServer);
       
       // Start HTTP server - bind to all interfaces (0.0.0.0) to accept connections
       this.httpServer.listen(this.port, '0.0.0.0', () => {
-        logger.info(`🚀 Backend server running on port ${this.port}`);
-        logger.info(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
+        logger.info(`Backend server running on port ${this.port}`);
+        logger.info(`Environment: ${process.env.NODE_ENV || 'development'}`);
         const frontendPort = process.env.FRONTEND_PORT || '2500';
-        logger.info(`🔗 Public URL: ${process.env.PUBLIC_URL || `http://localhost:${frontendPort}`}`);
-        logger.info(`🔌 WebSocket server initialized`);
+        logger.info(`Public URL: ${process.env.PUBLIC_URL || `http://localhost:${frontendPort}`}`);
+        logger.info(`WebSocket server initialised`);
       });
 
-      // Initialize scheduler service
+      // Initialise scheduler service
       this.schedulerService = new SchedulerService();
-      logger.info('⏰ Scheduler service initialized');
-      logger.info('📅 Next scheduled run: ' + (this.schedulerService.getStatus().nextRun || 'Not scheduled'));
+      logger.info('Scheduler service initialised');
+      logger.info('Next scheduled run: '+ (this.schedulerService.getStatus().nextRun || 'Not scheduled'));
 
       // Graceful shutdown
       process.on('SIGTERM', this.shutdown.bind(this));
@@ -441,7 +441,7 @@ class Server {
     } catch (error) {
       const errorMessage = error instanceof Error 
         ? error.message 
-        : typeof error === 'string' 
+        : typeof error === 'string'
           ? error 
           : 'Unknown error';
       const errorStack = error instanceof Error ? error.stack : undefined;
@@ -455,7 +455,7 @@ class Server {
   }
 
   private async shutdown(): Promise<void> {
-    logger.info('🛑 Shutting down server...');
+    logger.info('Shutting down server...');
     
     try {
       // Close HTTP server (which will close WebSocket connections)
@@ -466,10 +466,10 @@ class Server {
       }
       
       await this.databaseService.disconnect();
-      logger.info('✅ Server shutdown complete');
+      logger.info('Server shutdown complete');
       process.exit(0);
     } catch (error) {
-      logger.error('Error during shutdown', { error: error instanceof Error ? error.message : 'Unknown error' });
+      logger.error('Error during shutdown', { error: error instanceof Error ? error.message : 'Unknown error'});
       process.exit(1);
     }
   }

@@ -13,7 +13,7 @@ interface AlertThresholds {
 interface Alert {
   type: string;
   message: string;
-  severity: 'critical' | 'warning';
+  severity: 'critical'| 'warning';
   data: Record<string, any>;
 }
 
@@ -64,7 +64,7 @@ class MonitoringService {
     this.monitoringInterval = null;
     this.cleanupInterval = null;
     
-    console.log('🔍 MonitoringService initialized');
+    console.log('MonitoringService initialised');
   }
 
   /**
@@ -72,7 +72,7 @@ class MonitoringService {
    */
   public async start(): Promise<void> {
     try {
-      // Initialize Discord service for alerts
+      // Initialise Discord service for alerts
       this.discordService = new DiscordService();
       await this.discordService.login();
       
@@ -80,9 +80,9 @@ class MonitoringService {
       this.startMonitoring();
       this.startCleanup();
       
-      console.log('✅ MonitoringService started');
+      console.log('MonitoringService started');
     } catch (error) {
-      console.error('❌ Failed to start MonitoringService:', error);
+      console.error('Failed to start MonitoringService:', error);
     }
   }
 
@@ -105,9 +105,9 @@ class MonitoringService {
         await this.discordService.logout();
       }
       
-      console.log('🛑 MonitoringService stopped');
+      console.log('MonitoringService stopped');
     } catch (error) {
-      console.error('❌ Failed to stop MonitoringService:', error);
+      console.error('Failed to stop MonitoringService:', error);
     }
   }
 
@@ -121,7 +121,7 @@ class MonitoringService {
         await this.checkModuleHealth();
         await this.checkUserErrorPatterns();
       } catch (error) {
-        console.error('❌ Monitoring check failed:', error);
+        console.error('Monitoring check failed:', error);
       }
     }, this.thresholds.timeWindow); // Check every 5 minutes
   }
@@ -175,7 +175,7 @@ class MonitoringService {
       }
       
     } catch (error) {
-      console.error('❌ System health check failed:', error);
+      console.error('System health check failed:', error);
     }
   }
 
@@ -206,7 +206,7 @@ class MonitoringService {
       }
       
     } catch (error) {
-      console.error('❌ Module health check failed:', error);
+      console.error('Module health check failed:', error);
     }
   }
 
@@ -246,7 +246,7 @@ class MonitoringService {
       }
       
     } catch (error) {
-      console.error('❌ User error pattern check failed:', error);
+      console.error('User error pattern check failed:', error);
     }
   }
 
@@ -264,15 +264,15 @@ class MonitoringService {
       }
       
       if (!this.discordService || !this.discordService.isReady) {
-        console.log('⚠️ Discord service not available for alert');
+        console.log('Discord service not available for alert');
         return;
       }
       
       // Create alert embed
       const embed = {
-        title: `🚨 System Alert: ${alert.type.replace(/_/g, ' ').toUpperCase()}`,
+        title: `System Alert: ${alert.type.replace(/_/g, '').toUpperCase()}`,
         description: alert.message,
-        color: alert.severity === 'critical' ? 0xFF0000 : 0xFFA500, // Red for critical, orange for warning
+        color: alert.severity === 'critical'? 0xFF0000 : 0xFFA500, // Red for critical, orange for warning
         fields: [
           {
             name: 'Severity',
@@ -292,7 +292,7 @@ class MonitoringService {
       if (alert.data) {
         for (const [key, value] of Object.entries(alert.data)) {
           embed.fields.push({
-            name: key.replace(/_/g, ' ').toUpperCase(),
+            name: key.replace(/_/g, '').toUpperCase(),
             value: String(value),
             inline: true
           });
@@ -305,7 +305,7 @@ class MonitoringService {
         const channel = this.discordService.client.channels.cache.get(channelId);
         if (channel && channel.isTextBased()) {
           await channel.send({ embeds: [embed] });
-          console.log(`🚨 Alert sent: ${alert.type}`);
+          console.log(`Alert sent: ${alert.type}`);
           
           // Update last alert time
           this.lastAlertTime.set(alertKey, Date.now());
@@ -313,7 +313,7 @@ class MonitoringService {
       }
       
     } catch (error) {
-      console.error('❌ Failed to send alert:', error);
+      console.error('Failed to send alert:', error);
     }
   }
 
@@ -339,10 +339,10 @@ class MonitoringService {
         }
       }
       
-      console.log('🧹 Monitoring data cleaned up');
+      console.log('Monitoring data cleaned up');
       
     } catch (error) {
-      console.error('❌ Failed to cleanup monitoring data:', error);
+      console.error('Failed to cleanup monitoring data:', error);
     }
   }
 
@@ -364,7 +364,7 @@ class MonitoringService {
    */
   public updateThresholds(newThresholds: Partial<AlertThresholds>): void {
     this.thresholds = { ...this.thresholds, ...newThresholds };
-    console.log('📊 Monitoring thresholds updated:', this.thresholds);
+    console.log('Monitoring thresholds updated:', this.thresholds);
   }
 }
 

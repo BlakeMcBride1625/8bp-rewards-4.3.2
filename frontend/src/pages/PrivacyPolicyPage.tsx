@@ -13,13 +13,13 @@ const PrivacyPolicyPage: React.FC = () => {
           transition={{ duration: 0.8 }}
           className="text-center mb-12"
         >
-          <div className="w-16 h-16 bg-primary-100 dark:bg-gradient-to-br dark:from-blue-500 dark:to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg dark:shadow-blue-500/40">
-            <Lock className="w-8 h-8 text-primary-600 dark:text-text-dark-highlight" />
+          <div className="w-16 h-16 bg-surface-elevated rounded-full flex items-center justify-center mx-auto mb-4 shadow-glow-sm">
+            <Lock className="w-8 h-8 text-content-primary" />
           </div>
-          <h1 className="text-4xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+          <h1 className="text-4xl font-bold text-content-primary mb-4">
             Privacy Policy
           </h1>
-          <p className="text-text-secondary dark:text-text-dark-secondary">
+          <p className="text-content-secondary">
             Last Updated: 23 November 2025
           </p>
         </motion.div>
@@ -32,13 +32,13 @@ const PrivacyPolicyPage: React.FC = () => {
           className="card space-y-6"
         >
           <section>
-            <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-2xl font-bold text-content-primary mb-4">
               1. Information We Collect
             </h2>
-            <p className="text-text-secondary dark:text-text-dark-secondary leading-relaxed mb-3">
+            <p className="text-content-secondary leading-relaxed mb-3">
               We collect the following information when you use our Service:
             </p>
-            <ul className="list-disc list-inside text-text-secondary dark:text-text-dark-secondary space-y-2 ml-4">
+            <ul className="list-disc list-inside text-content-secondary space-y-2 ml-4">
               <li><strong>8 Ball Pool User ID:</strong> Your unique identifier for the 8 Ball Pool game</li>
               <li><strong>Username:</strong> The display name you provide during registration or as detected from verification screenshots</li>
               <li><strong>Discord Information:</strong> If you use Discord OAuth login, we store your Discord user ID, username, discriminator, and avatar. This is also used for account verification.</li>
@@ -53,13 +53,13 @@ const PrivacyPolicyPage: React.FC = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-2xl font-bold text-content-primary mb-4">
               2. How We Use Your Information
             </h2>
-            <p className="text-text-secondary dark:text-text-dark-secondary leading-relaxed mb-3">
+            <p className="text-content-secondary leading-relaxed mb-3">
               We use the collected information to:
             </p>
-            <ul className="list-disc list-inside text-text-secondary dark:text-text-dark-secondary space-y-2 ml-4">
+            <ul className="list-disc list-inside text-content-secondary space-y-2 ml-4">
               <li>Automatically claim daily rewards from 8 Ball Pool on your behalf</li>
               <li>Display statistics, claim history, and verification status in your user dashboard</li>
               <li>Maintain leaderboard rankings with verified account information (level, rank, username)</li>
@@ -74,13 +74,13 @@ const PrivacyPolicyPage: React.FC = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-2xl font-bold text-content-primary mb-4">
               3. Data Storage and Security
             </h2>
-            <p className="text-text-secondary dark:text-text-dark-secondary leading-relaxed mb-3">
+            <p className="text-content-secondary leading-relaxed mb-3">
               Your data is stored securely:
             </p>
-            <ul className="list-disc list-inside text-text-secondary dark:text-text-dark-secondary space-y-2 ml-4">
+            <ul className="list-disc list-inside text-content-secondary space-y-2 ml-4">
               <li><strong>Database:</strong> We use PostgreSQL with industry-standard encryption and secure access controls. All user, verification, claim, and screenshot metadata is stored in a unified database</li>
               <li><strong>Screenshot Storage:</strong> Screenshots are stored on secure file systems with restricted access. Only you and authorised administrators can view your screenshots</li>
               <li><strong>Access Control:</strong> Only authorised administrators can access user data. Role-based access (Owner, Admin, Member) ensures appropriate data access levels</li>
@@ -92,13 +92,13 @@ const PrivacyPolicyPage: React.FC = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-2xl font-bold text-content-primary mb-4">
               4. Screenshot Storage and Usage
             </h2>
-            <p className="text-text-secondary dark:text-text-dark-secondary leading-relaxed mb-3">
+            <p className="text-content-secondary leading-relaxed mb-3">
               Screenshots are an important part of our Service:
             </p>
-            <ul className="list-disc list-inside text-text-secondary dark:text-text-dark-secondary space-y-2 ml-4">
+            <ul className="list-disc list-inside text-content-secondary space-y-2 ml-4">
               <li><strong>Automatic Screenshots:</strong> We automatically capture screenshots during claim processes (confirmation images, shop page, etc.) for verification and troubleshooting</li>
               <li><strong>Verification Screenshots:</strong> Screenshots you submit via Discord for account verification are processed using automated image recognition (OCR/Vision API) to extract account information</li>
               <li><strong>Access:</strong> Screenshots are accessible to you through your user dashboard and to authorised administrators for system management</li>
@@ -108,13 +108,13 @@ const PrivacyPolicyPage: React.FC = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-2xl font-bold text-content-primary mb-4">
               5. Account Verification Data
             </h2>
-            <p className="text-text-secondary dark:text-text-dark-secondary leading-relaxed mb-3">
+            <p className="text-content-secondary leading-relaxed mb-3">
               If you choose to verify your account via our Discord bot:
             </p>
-            <ul className="list-disc list-inside text-text-secondary dark:text-text-dark-secondary space-y-2 ml-4">
+            <ul className="list-disc list-inside text-content-secondary space-y-2 ml-4">
               <li>We extract and store your 8 Ball Pool account level, rank name, and username from submitted screenshots</li>
               <li>This information is displayed on the public leaderboard (if your account appears there)</li>
               <li>Verification data is linked to your Discord account ID for account matching</li>
@@ -124,13 +124,13 @@ const PrivacyPolicyPage: React.FC = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-2xl font-bold text-content-primary mb-4">
               6. Data Sharing and Disclosure
             </h2>
-            <p className="text-text-secondary dark:text-text-dark-secondary leading-relaxed">
+            <p className="text-content-secondary leading-relaxed">
               We do NOT sell, trade, or rent your personal information to third parties. We may share your information only in the following circumstances:
             </p>
-            <ul className="list-disc list-inside text-text-secondary dark:text-text-dark-secondary space-y-2 ml-4 mt-3">
+            <ul className="list-disc list-inside text-content-secondary space-y-2 ml-4 mt-3">
               <li>With Discord (for bot notifications, OAuth authentication, and verification services, if you've authorised Discord integration)</li>
               <li>With OpenAI (for Vision API processing of verification screenshots - images are processed but not stored by OpenAI)</li>
               <li>When required by law, court order, or to protect our legal rights</li>
@@ -140,22 +140,22 @@ const PrivacyPolicyPage: React.FC = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-2xl font-bold text-content-primary mb-4">
               7. Third-Party Services
             </h2>
-            <p className="text-text-secondary dark:text-text-dark-secondary leading-relaxed">
+            <p className="text-content-secondary leading-relaxed">
               Our Service interacts with third-party platforms including 8 Ball Pool (Miniclip), Discord, and OpenAI (for image processing). These services have their own privacy policies, and we encourage you to review them. We are not responsible for the privacy practices of these third-party services. When you use Discord OAuth, you are also subject to Discord's privacy policy.
             </p>
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-2xl font-bold text-content-primary mb-4">
               8. Your Rights
             </h2>
-            <p className="text-text-secondary dark:text-text-dark-secondary leading-relaxed mb-3">
+            <p className="text-content-secondary leading-relaxed mb-3">
               You have the right to:
             </p>
-            <ul className="list-disc list-inside text-text-secondary dark:text-text-dark-secondary space-y-2 ml-4">
+            <ul className="list-disc list-inside text-content-secondary space-y-2 ml-4">
               <li>Access your personal data stored in our system through your user dashboard</li>
               <li>Request correction of inaccurate data, including username, verification information, etc.</li>
               <li>Request deletion of your account and associated data (screenshots, claim records, verification data)</li>
@@ -165,79 +165,79 @@ const PrivacyPolicyPage: React.FC = () => {
               <li>Request a copy of your data in a portable format</li>
               <li>Object to processing of your data for certain purposes</li>
             </ul>
-            <p className="text-text-secondary dark:text-text-dark-secondary leading-relaxed mt-3">
+            <p className="text-content-secondary leading-relaxed mt-3">
               To exercise these rights, please contact us at connectwithme@epildevconnect.uk or use the Contact page. You may also submit a deregistration request through your user dashboard.
             </p>
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-2xl font-bold text-content-primary mb-4">
               9. Data Retention
             </h2>
-            <p className="text-text-secondary dark:text-text-dark-secondary leading-relaxed">
+            <p className="text-content-secondary leading-relaxed">
               We retain your registration data, claim history, verification data, and screenshots for as long as your account is active. If you request account deletion, we will remove your personal information within 30 days, though some data may be retained for legal compliance, dispute resolution, or security purposes (e.g., to prevent re-registration after abuse). Logs may be retained for up to 90 days for security auditing purposes.
             </p>
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-2xl font-bold text-content-primary mb-4">
               10. Cookies and Tracking
             </h2>
-            <p className="text-text-secondary dark:text-text-dark-secondary leading-relaxed">
+            <p className="text-content-secondary leading-relaxed">
               Our Service uses minimal cookies for essential functionality such as session management and authentication. We do not use tracking cookies or third-party analytics. Your theme preference (dark/light mode) is stored in your browser's local storage. Session cookies are necessary for maintaining your login state and expire when you close your browser.
             </p>
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-2xl font-bold text-content-primary mb-4">
               11. Children's Privacy
             </h2>
-            <p className="text-text-secondary dark:text-text-dark-secondary leading-relaxed">
+            <p className="text-content-secondary leading-relaxed">
               Our Service is not intended for children under 13 years of age. We do not knowingly collect personal information from children. If you believe we have collected information from a child, please contact us immediately and we will take steps to remove that information.
             </p>
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-2xl font-bold text-content-primary mb-4">
               12. International Data Transfers
             </h2>
-            <p className="text-text-secondary dark:text-text-dark-secondary leading-relaxed">
+            <p className="text-content-secondary leading-relaxed">
               Your data may be processed and stored in servers located outside your country of residence. We ensure appropriate safeguards are in place to protect your data in accordance with this Privacy Policy and applicable data protection laws.
             </p>
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-2xl font-bold text-content-primary mb-4">
               13. Changes to Privacy Policy
             </h2>
-            <p className="text-text-secondary dark:text-text-dark-secondary leading-relaxed">
+            <p className="text-content-secondary leading-relaxed">
               We may update this Privacy Policy from time to time to reflect changes in our practices or legal requirements. We will notify users of any material changes by updating the "Last Updated" date at the top of this policy and, where appropriate, through email or Service notifications. Your continued use of the Service after changes constitutes acceptance of the updated policy.
             </p>
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-2xl font-bold text-content-primary mb-4">
               14. Contact Us
             </h2>
-            <p className="text-text-secondary dark:text-text-dark-secondary leading-relaxed">
+            <p className="text-content-secondary leading-relaxed">
               If you have any questions or concerns about this Privacy Policy or our data practices, please contact us:
             </p>
-            <div className="mt-3 p-4 bg-gray-50 dark:bg-background-dark-tertiary rounded-lg">
-              <p className="text-text-secondary dark:text-text-dark-secondary">
+            <div className="mt-3 p-4 bg-surface-secondary rounded-lg">
+              <p className="text-content-secondary">
                 <strong>Email:</strong> connectwithme@epildevconnect.uk<br />
                 <strong>Website:</strong> https://8ballpool.website/8bp-rewards/contact
               </p>
             </div>
           </section>
 
-          <div className="mt-8 p-4 bg-green-50 dark:bg-background-dark-tertiary border border-green-200 dark:border-dark-accent-ocean rounded-lg">
+          <div className="mt-8 p-4 bg-green-500/10 border border-green-500/20 rounded-lg">
             <div className="flex items-start space-x-3">
-              <Shield className="w-5 h-5 text-green-600 dark:text-dark-accent-ocean mt-0.5" />
+              <Shield className="w-5 h-5 text-green-400 mt-0.5" />
               <div>
-                <h3 className="font-semibold text-green-900 dark:text-text-dark-primary mb-1">
+                <h3 className="font-semibold text-content-primary mb-1">
                   Your Privacy Matters
                 </h3>
-                <p className="text-sm text-green-700 dark:text-text-dark-secondary">
+                <p className="text-sm text-content-secondary">
                   We take your privacy seriously and are committed to protecting your personal information. We only collect what's necessary to provide the Service and never share your data with unauthorised parties. You have control over your data and can request access, correction, or deletion at any time.
                 </p>
               </div>

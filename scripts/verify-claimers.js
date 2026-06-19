@@ -29,25 +29,25 @@ function log(message, color = 'reset') {
 }
 
 function logSection(title) {
-  console.log('\n' + '='.repeat(60));
+  console.log('\n'+ '='.repeat(60));
   log(title, 'cyan');
   console.log('='.repeat(60));
 }
 
 function logSuccess(message) {
-  log(`✅ ${message}`, 'green');
+  log(`${message}`, 'green');
 }
 
 function logError(message) {
-  log(`❌ ${message}`, 'red');
+  log(`${message}`, 'red');
 }
 
 function logWarning(message) {
-  log(`⚠️  ${message}`, 'yellow');
+  log(`${message}`, 'yellow');
 }
 
 function logInfo(message) {
-  log(`ℹ️  ${message}`, 'blue');
+  log(`${message}`, 'blue');
 }
 
 async function verifyDatabase() {
@@ -92,14 +92,14 @@ async function verifyClaimerFiles() {
         try {
           require(claimer.path);
           logInfo(`${claimer.name} can be loaded`);
-          results.push({ name: claimer.name, status: 'ok' });
+          results.push({ name: claimer.name, status: 'ok'});
         } catch (error) {
           logWarning(`${claimer.name} has load errors: ${error.message}`);
           results.push({ name: claimer.name, status: 'error', error: error.message });
         }
       } else {
         logError(`${claimer.name} not found at ${claimer.path}`);
-        results.push({ name: claimer.name, status: 'missing' });
+        results.push({ name: claimer.name, status: 'missing'});
       }
     } catch (error) {
       logError(`Error checking ${claimer.name}: ${error.message}`);
@@ -125,10 +125,10 @@ async function verifyDependencies() {
     try {
       require(dep);
       logSuccess(`${dep} is available`);
-      results.push({ name: dep, status: 'ok' });
+      results.push({ name: dep, status: 'ok'});
     } catch (error) {
       logError(`${dep} is not available: ${error.message}`);
-      results.push({ name: dep, status: 'missing' });
+      results.push({ name: dep, status: 'missing'});
     }
   }
   
@@ -138,11 +138,11 @@ async function verifyDependencies() {
     const browser = await chromium.launch({ headless: true });
     await browser.close();
     logSuccess('Playwright browsers are installed and working');
-    results.push({ name: 'playwright-browsers', status: 'ok' });
+    results.push({ name: 'playwright-browsers', status: 'ok'});
   } catch (error) {
     logError(`Playwright browsers check failed: ${error.message}`);
     logInfo('Run: npx playwright install chromium');
-    results.push({ name: 'playwright-browsers', status: 'missing' });
+    results.push({ name: 'playwright-browsers', status: 'missing'});
   }
   
   return results;
@@ -166,18 +166,18 @@ async function verifyServices() {
         try {
           require(service.path);
           logSuccess(`${service.name} is available`);
-          results.push({ name: service.name, status: 'ok' });
+          results.push({ name: service.name, status: 'ok'});
         } catch (error) {
           logWarning(`${service.name} has load errors: ${error.message}`);
           results.push({ name: service.name, status: 'error', error: error.message });
         }
       } else {
         logWarning(`${service.name} not found (optional for some claimers)`);
-        results.push({ name: service.name, status: 'optional' });
+        results.push({ name: service.name, status: 'optional'});
       }
     } catch (error) {
       logWarning(`Error checking ${service.name}: ${error.message}`);
-      results.push({ name: service.name, status: 'unknown' });
+      results.push({ name: service.name, status: 'unknown'});
     }
   }
   
@@ -206,20 +206,20 @@ async function verifyEnvironmentVariables() {
   for (const key of required) {
     if (process.env[key]) {
       logSuccess(`${key} is set`);
-      results.required.push({ name: key, status: 'ok' });
+      results.required.push({ name: key, status: 'ok'});
     } else {
       logError(`${key} is missing (REQUIRED)`);
-      results.required.push({ name: key, status: 'missing' });
+      results.required.push({ name: key, status: 'missing'});
     }
   }
   
   for (const key of optional) {
     if (process.env[key]) {
       logSuccess(`${key} is set`);
-      results.optional.push({ name: key, status: 'ok' });
+      results.optional.push({ name: key, status: 'ok'});
     } else {
       logWarning(`${key} is not set (optional)`);
-      results.optional.push({ name: key, status: 'missing' });
+      results.optional.push({ name: key, status: 'missing'});
     }
   }
   
@@ -247,19 +247,19 @@ async function generateReport(results) {
   
   log(`Total Checks: ${totalChecks}`, 'cyan');
   log(`Passed: ${passedChecks}`, 'green');
-  log(`Failed: ${totalChecks - passedChecks}`, totalChecks - passedChecks > 0 ? 'red' : 'green');
-  log(`Success Rate: ${percentage}%`, percentage >= 80 ? 'green' : percentage >= 50 ? 'yellow' : 'red');
+  log(`Failed: ${totalChecks - passedChecks}`, totalChecks - passedChecks > 0 ? 'red': 'green');
+  log(`Success Rate: ${percentage}%`, percentage >= 80 ? 'green': percentage >= 50 ? 'yellow': 'red');
   
   if (passedChecks === totalChecks) {
-    log('\n✅ All checks passed! Claimers should be ready to use.', 'green');
+    log('\n All checks passed! Claimers should be ready to use.', 'green');
   } else {
-    log('\n⚠️  Some checks failed. Please review the errors above.', 'yellow');
+    log('\n Some checks failed. Please review the errors above.', 'yellow');
   }
 }
 
 async function main() {
-  log('\n🔍 8BP Rewards - Claimer Verification Script', 'cyan');
-  log('=' .repeat(60), 'cyan');
+  log('\n 8BP Rewards - Claimer Verification Script', 'cyan');
+  log('='.repeat(60), 'cyan');
   
   const results = {
     database: null,

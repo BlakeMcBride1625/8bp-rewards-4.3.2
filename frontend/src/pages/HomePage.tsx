@@ -24,13 +24,13 @@ const HomePage: React.FC = () => {
             transition={{ duration: 0.8 }}
             className="text-center"
           >
-            <h1 className="text-4xl md:text-6xl font-bold text-text-primary dark:text-text-dark-primary mb-6">
+            <h1 className="text-4xl md:text-6xl font-bold text-content-primary mb-6">
               Welcome to{' '}
-              <span className="bg-gradient-to-r from-primary-500 to-secondary-500 bg-clip-text text-transparent dark:from-dark-accent-navy dark:to-dark-accent-ocean dark:text-text-dark-highlight dark:bg-transparent">
+              <span className="text-content-primary">
                 8 Ball Pool Rewards
               </span>
             </h1>
-            <p className="text-xl text-text-secondary dark:text-text-dark-secondary mb-8 max-w-3xl mx-auto">
+            <p className="text-xl text-content-secondary mb-8 max-w-3xl mx-auto">
               Automatically claim your daily rewards from 8 Ball Pool. 
               Our system runs every 6 hours to ensure you never miss out on free items.
             </p>
@@ -55,7 +55,7 @@ const HomePage: React.FC = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white/50 dark:bg-gradient-to-br dark:from-background-dark-tertiary dark:to-background-dark-quaternary">
+      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-surface-secondary">
         <div className="max-w-7xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -63,10 +63,10 @@ const HomePage: React.FC = () => {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-3xl font-bold text-content-primary mb-4">
               Why Choose Our System?
             </h2>
-            <p className="text-lg text-text-secondary dark:text-text-dark-secondary max-w-2xl mx-auto">
+            <p className="text-lg text-content-secondary max-w-2xl mx-auto">
               Experience the most reliable and efficient 8 Ball Pool reward claiming system.
             </p>
           </motion.div>
@@ -100,10 +100,11 @@ const HomePage: React.FC = () => {
                   key={index}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, delay: 0.1 * index }}
-                  className="card text-center hover:shadow-lg transition-shadow"
+                  whileHover={{ y: -2, boxShadow: '0 0 6px rgba(255,255,255,0.06)' }}
+                  transition={{ duration: 0.25, ease: 'easeOut', delay: 0.1 * index }}
+                  className="card text-center"
                 >
-                  <div className="w-12 h-12 bg-primary-100 dark:bg-gradient-to-br dark:from-blue-500 dark:to-blue-600 rounded-lg flex items-center justify-center mx-auto mb-4 shadow-lg dark:shadow-blue-500/40">
+                  <div className="w-12 h-12 bg-surface-elevated rounded-lg flex items-center justify-center mx-auto mb-4 shadow-glow-sm">
                     {typeof Icon === 'string' ? (
                       <img 
                         src={`/assets/icons/${Icon}.png`} 
@@ -111,13 +112,13 @@ const HomePage: React.FC = () => {
                         className="w-6 h-6 object-contain"
                       />
                     ) : (
-                      <Icon className="w-6 h-6 text-primary-600 dark:text-text-dark-highlight" />
+                      <Icon className="w-6 h-6 text-content-primary" />
                     )}
                   </div>
-                  <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-2">
+                  <h3 className="text-lg font-semibold text-content-primary mb-2">
                     {feature.title}
                   </h3>
-                  <p className="text-text-secondary dark:text-text-dark-secondary">
+                  <p className="text-content-secondary">
                     {feature.description}
                   </p>
                 </motion.div>
@@ -136,10 +137,10 @@ const HomePage: React.FC = () => {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-3xl font-bold text-content-primary mb-4">
               Featured Creators
             </h2>
-            <p className="text-lg text-text-secondary dark:text-text-dark-secondary max-w-2xl mx-auto">
+            <p className="text-lg text-content-secondary max-w-2xl mx-auto">
               Check out these amazing 8 Ball Pool content creators!
             </p>
           </motion.div>
@@ -149,10 +150,11 @@ const HomePage: React.FC = () => {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              className="card text-center hover:shadow-lg transition-shadow"
+              whileHover={{ y: -2, boxShadow: '0 0 6px rgba(255,255,255,0.06)' }}
+              transition={{ duration: 0.25, ease: 'easeOut', delay: 0.4 }}
+              className="card text-center"
             >
-              <div className="w-20 h-20 rounded-full mx-auto mb-4 shadow-lg overflow-hidden bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center">
+              <div className="w-20 h-20 rounded-full mx-auto mb-4 shadow-glow-sm overflow-hidden bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center">
                 <img 
                   src="/8bp-rewards/api/tiktok-profiles/lewisblive0/image"
                   alt="Lewisblive0 TT Profile"
@@ -167,10 +169,10 @@ const HomePage: React.FC = () => {
                 />
                 <span className="text-white font-bold text-2xl hidden">L</span>
               </div>
-              <h3 className="text-xl font-semibold text-text-primary dark:text-text-dark-primary mb-2">
+              <h3 className="text-xl font-semibold text-content-primary mb-2">
                 Lewisblive0 TT
               </h3>
-              <p className="text-text-secondary dark:text-text-dark-secondary mb-4">
+              <p className="text-content-secondary mb-4">
                 8 Ball Pool community manager and TikTok creator dropping daily gameplay, tricks, and exclusive reward updates.
               </p>
               <a
@@ -188,10 +190,11 @@ const HomePage: React.FC = () => {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.5 }}
-              className="card text-center hover:shadow-lg transition-shadow"
+              whileHover={{ y: -2, boxShadow: '0 0 6px rgba(255,255,255,0.06)' }}
+              transition={{ duration: 0.25, ease: 'easeOut', delay: 0.5 }}
+              className="card text-center"
             >
-              <div className="w-20 h-20 rounded-full mx-auto mb-4 shadow-lg overflow-hidden bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center">
+              <div className="w-20 h-20 rounded-full mx-auto mb-4 shadow-glow-sm overflow-hidden bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center">
                 <img 
                   src="/8bp-rewards/api/tiktok-profiles/of.zk0/image"
                   alt="VX Profile"
@@ -206,10 +209,10 @@ const HomePage: React.FC = () => {
                 />
                 <span className="text-white font-bold text-2xl hidden">V</span>
               </div>
-              <h3 className="text-xl font-semibold text-text-primary dark:text-text-dark-primary mb-2">
+              <h3 className="text-xl font-semibold text-content-primary mb-2">
                 VX
               </h3>
-              <p className="text-text-secondary dark:text-text-dark-secondary mb-4">
+              <p className="text-content-secondary mb-4">
                 Community Project Manager overseeing 8 Ball Pool rewards, engagement initiatives, and player support.
               </p>
               <a
@@ -235,10 +238,10 @@ const HomePage: React.FC = () => {
             transition={{ duration: 0.8, delay: 0.4 }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-3xl font-bold text-content-primary mb-4">
               How It Works
             </h2>
-            <p className="text-lg text-text-secondary dark:text-text-dark-secondary max-w-2xl mx-auto">
+            <p className="text-lg text-content-secondary max-w-2xl mx-auto">
               Getting started is simple. Follow these steps to begin claiming rewards automatically.
             </p>
           </motion.div>
@@ -268,13 +271,13 @@ const HomePage: React.FC = () => {
                 transition={{ duration: 0.8, delay: 0.1 * index }}
                 className="text-center"
               >
-                    <div className="w-16 h-16 bg-gradient-accent dark:bg-gradient-to-br dark:from-blue-500 dark:to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg dark:shadow-blue-500/40">
-                  <span className="text-white dark:text-text-dark-highlight font-bold text-xl">{step.step}</span>
+                    <div className="w-16 h-16 bg-surface-elevated rounded-full flex items-center justify-center mx-auto mb-4 shadow-glow-sm">
+                  <span className="text-white font-bold text-xl">{step.step}</span>
                 </div>
-                <h3 className="text-xl font-semibold text-text-primary dark:text-text-dark-primary mb-2">
+                <h3 className="text-xl font-semibold text-content-primary mb-2">
                   {step.title}
                 </h3>
-                <p className="text-text-secondary dark:text-text-dark-secondary">
+                <p className="text-content-secondary">
                   {step.description}
                 </p>
               </motion.div>
@@ -284,17 +287,17 @@ const HomePage: React.FC = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white/50 dark:bg-gradient-to-br dark:from-background-dark-tertiary dark:to-background-dark-quaternary">
+      <section className="py-20 sm:py-24 px-4 sm:px-6 lg:px-8 bg-surface-secondary">
         <div className="max-w-4xl mx-auto text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.6 }}
           >
-            <h2 className="text-3xl font-bold text-text-primary dark:text-text-dark-primary mb-4">
+            <h2 className="text-3xl font-bold text-content-primary mb-4">
               Ready to Start Claiming Rewards?
             </h2>
-            <p className="text-lg text-text-secondary dark:text-text-dark-secondary mb-8">
+            <p className="text-lg text-content-secondary mb-8">
               Join thousands of players who never miss their daily rewards.
             </p>
             <Link
@@ -312,11 +315,3 @@ const HomePage: React.FC = () => {
 };
 
 export default HomePage;
-
-
-
-
-
-
-
-

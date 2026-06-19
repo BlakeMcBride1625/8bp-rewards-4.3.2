@@ -14,24 +14,24 @@ import { getRandom8BPAvatar } from '../utils/avatarUtils';
  */
 async function assignRandomAvatars() {
   try {
-    logger.info('🎲 Starting random avatar assignment script...');
+    logger.info('Starting random avatar assignment script...');
 
     // Connect to database
     const dbService = DatabaseService.getInstance();
     const connected = await dbService.connect();
     
     if (!connected) {
-      logger.error('❌ Failed to connect to database');
+      logger.error('Failed to connect to database');
       process.exit(1);
     }
 
-    logger.info('✅ Connected to database');
+    logger.info('Connected to database');
 
     // Get all registrations without an 8 Ball Pool avatar
     // Use direct SQL query to find users with NULL or empty avatar filename
     const pool = (dbService as any).postgresPool;
     if (!pool) {
-      logger.error('❌ Database pool not available');
+      logger.error('Database pool not available');
       process.exit(1);
     }
 
@@ -51,10 +51,10 @@ async function assignRandomAvatars() {
     const result = await pool.query(query);
     const usersWithoutAvatars = result.rows;
 
-    logger.info(`📊 Found ${usersWithoutAvatars.length} users without avatars`);
+    logger.info(`Found ${usersWithoutAvatars.length} users without avatars`);
 
     if (usersWithoutAvatars.length === 0) {
-      logger.info('✅ All users already have avatars assigned!');
+      logger.info('All users already have avatars assigned!');
       process.exit(0);
     }
 
@@ -70,7 +70,7 @@ async function assignRandomAvatars() {
         const randomAvatar = getRandom8BPAvatar();
         
         if (!randomAvatar) {
-          logger.warn(`⚠️  Could not get random avatar for user ${user.eight_ball_pool_id}`);
+          logger.warn(`Could not get random avatar for user ${user.eight_ball_pool_id}`);
           failed++;
           errors.push({
             userId: user.eight_ball_pool_id,
@@ -87,13 +87,13 @@ async function assignRandomAvatars() {
         assigned++;
         
         if (assigned % 10 === 0) {
-          logger.info(`📈 Progress: ${assigned}/${usersWithoutAvatars.length} avatars assigned...`);
+          logger.info(`Progress: ${assigned}/${usersWithoutAvatars.length} avatars assigned...`);
         }
 
       } catch (error) {
         failed++;
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-        logger.error(`❌ Failed to assign avatar to user ${user.eight_ball_pool_id}:`, {
+        logger.error(`Failed to assign avatar to user ${user.eight_ball_pool_id}:`, {
           userId: user.eight_ball_pool_id,
           username: user.username,
           error: errorMessage
@@ -106,7 +106,7 @@ async function assignRandomAvatars() {
     }
 
     // Summary
-    logger.info('📊 Avatar Assignment Summary:', {
+    logger.info('Avatar Assignment Summary:', {
       total: usersWithoutAvatars.length,
       assigned,
       failed,
@@ -114,17 +114,17 @@ async function assignRandomAvatars() {
     });
 
     if (failed > 0 && errors.length > 10) {
-      logger.warn(`⚠️  ${errors.length - 10} more errors occurred (showing first 10 above)`);
+      logger.warn(`${errors.length - 10} more errors occurred (showing first 10 above)`);
     }
 
-    logger.info('✅ Random avatar assignment script completed!');
+    logger.info('Random avatar assignment script completed!');
     
     // Close database connection
     await pool.end();
     process.exit(0);
 
   } catch (error) {
-    logger.error('❌ Fatal error in avatar assignment script:', {
+    logger.error('Fatal error in avatar assignment script:', {
       error: error instanceof Error ? error.message : 'Unknown error',
       stack: error instanceof Error ? error.stack : undefined
     });

@@ -101,7 +101,7 @@ router.get('/discord/callback',
         action: 'oauth_manual_exchange'
       });
       
-      // Exchange authorization code for access token
+      // Exchange authorisation code for access token
       const tokenResponse = await axios.post(
         'https://discord.com/api/oauth2/token',
         new URLSearchParams({

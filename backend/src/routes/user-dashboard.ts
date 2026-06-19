@@ -79,17 +79,17 @@ router.use(authenticateUser);
 
 // Get user's linked accounts
 router.get('/linked-accounts', async (req, res): Promise<void> => {
-  console.log('🚀 LINKED ACCOUNTS ROUTE CALLED');
-  console.log('🚀 User:', (req as any).user);
+  console.log('LINKED ACCOUNTS ROUTE CALLED');
+  console.log('User:', (req as any).user);
   try {
     const user = (req as any).user;
     if (!user || !user.id) {
-      console.error('❌ No user in request');
-      res.status(401).json({ success: false, error: 'Not authenticated' });
+      console.error('No user in request');
+      res.status(401).json({ success: false, error: 'Not authenticated'});
       return;
     }
     const discordId = user.id;
-    console.log('🚀 Discord ID:', discordId, 'Type:', typeof discordId);
+    console.log('Discord ID:', discordId, 'Type:', typeof discordId);
 
     logger.info('Fetching linked accounts', {
       action: 'get_linked_accounts',
@@ -97,7 +97,7 @@ router.get('/linked-accounts', async (req, res): Promise<void> => {
       discordIdType: typeof discordId,
       username: user.username
     });
-    console.log('📝 Logged: Fetching linked accounts');
+    console.log('Logged: Fetching linked accounts');
 
     // Find all registrations linked to this Discord ID - use direct SQL with explicit type casting
     // Include account_level and account_rank in the initial query
@@ -128,7 +128,7 @@ router.get('/linked-accounts', async (req, res): Promise<void> => {
       [String(discordId).trim()]
     );
     
-    console.log('📊 SQL Query Result:', {
+    console.log('SQL Query Result:', {
       rowCount: result.rows.length,
       rows: result.rows.map((r: any) => ({
         id: r.eight_ball_pool_id,
@@ -232,7 +232,7 @@ router.get('/linked-accounts', async (req, res): Promise<void> => {
            AND NOT EXISTS (
              SELECT 1 FROM claim_records cr2 
              WHERE cr2.eight_ball_pool_id = cr.eight_ball_pool_id 
-             AND cr2.status = 'success' 
+             AND cr2.status = 'success'
              AND DATE(cr2.claimed_at) = DATE(cr.claimed_at)
            )`,
           [eightBallPoolId]
@@ -344,7 +344,7 @@ router.get('/linked-accounts', async (req, res): Promise<void> => {
     });
 
     // Log the exact response being sent
-    console.log('✅ FINAL RESPONSE:', {
+    console.log('FINAL RESPONSE:', {
       accountCount: validAccounts.length,
       accounts: validAccounts
     });
@@ -363,7 +363,7 @@ router.get('/linked-accounts', async (req, res): Promise<void> => {
       queryDiscordId: discordId
     };
     
-    console.log('📤 Sending JSON response:', JSON.stringify(response, null, 2));
+    console.log('Sending JSON response:', JSON.stringify(response, null, 2));
     res.json(response);
     return;
   } catch (error) {
@@ -420,7 +420,7 @@ router.get('/screenshots', async (req, res) => {
     // __dirname in compiled code is /app/dist/backend/backend/src/routes
     // So we need to use absolute path /app/screenshots/confirmation
     const screenshotsDir = process.env.SCREENSHOTS_DIR || 
-      (process.env.NODE_ENV === 'production' 
+      (process.env.NODE_ENV === 'production'
         ? '/app/screenshots/confirmation'
         : path.join(__dirname, '../../../../screenshots/confirmation'));
     
@@ -490,7 +490,7 @@ router.get('/screenshots', async (req, res) => {
         const accountScreenshots = files.filter(file => {
           // Match files that contain the eightBallPoolId in the filename
           // Screenshots are saved as: confirmation-{eightBallPoolId}-{timestamp}.png
-          // Handle both exact match and numeric string match (e.g., "1028645630" matches "1028645630")
+          // Handle both exact match and numeric string match (e.g., "1028645630"matches "1028645630")
           const matchesId = file.includes(eightBallPoolIdStr) || 
                            file.includes(String(parseInt(eightBallPoolIdStr) || eightBallPoolIdStr));
           const isImage = file.endsWith('.png') || file.endsWith('.jpg') || file.endsWith('.jpeg');
@@ -534,23 +534,12 @@ router.get('/screenshots', async (req, res) => {
               return b.filename.localeCompare(a.filename);
             });
 
-          // Limit to most recent 50 screenshots per account to prevent performance issues
-          const recentScreenshots = sortedScreenshots.slice(0, 50);
+          // Only show the most recent screenshot per account (old ones auto-delete)
+          const recentScreenshots = sortedScreenshots.slice(0, 1);
           
           for (const screenshotInfo of recentScreenshots) {
             const capturedAt = screenshotInfo.capturedAt ? screenshotInfo.capturedAt.toISOString() : null;
             const claimedAt = claimTimestampsByFilename.get(screenshotInfo.filename) || null;
-
-            logger.info('Found screenshot for account', {
-              action: 'screenshot_found',
-              eightBallPoolId: eightBallPoolIdStr,
-              username: reg.username,
-              screenshotFile: screenshotInfo.filename,
-              totalScreenshots: accountScreenshots.length,
-              displayedScreenshots: recentScreenshots.length,
-              capturedAt,
-              claimedAt
-            });
 
             screenshots.push({
               eightBallPoolId: eightBallPoolIdStr,
@@ -657,7 +646,7 @@ router.get('/verification-images', async (req, res): Promise<void> => {
 
     // Verification images directory - mounted from verification bot
     const verificationsDir = process.env.VERIFICATIONS_DIR || 
-      (process.env.NODE_ENV === 'production' 
+      (process.env.NODE_ENV === 'production'
         ? '/app/services/verification-bot/verifications'
         : path.join(process.cwd(), 'services', 'verification-bot', 'verifications'));
 
@@ -697,7 +686,7 @@ router.get('/verification-images', async (req, res): Promise<void> => {
       const match = filename.match(/^verification-(\d+)-([^-]+)-(\d+)-(.+)-(.+)\.(jpg|jpeg|png)$/i);
       if (match) {
         const [, fileDiscordId, uniqueId, level, rankNameWithUnderscores, timestamp] = match;
-        const rankName = rankNameWithUnderscores.replace(/_/g, ' '); // Convert underscores back to spaces
+        const rankName = rankNameWithUnderscores.replace(/_/g, ''); // Convert underscores back to spaces
         
         // Double-check Discord ID matches
         if (fileDiscordId !== discordId) {
@@ -726,9 +715,9 @@ router.get('/verification-images', async (req, res): Promise<void> => {
         verificationImages.push({
           filename,
           imageUrl: `/8bp-rewards/api/user-dashboard/verification-images/view/${filename}`,
-          uniqueId: uniqueId !== 'unknown' ? uniqueId : null,
+          uniqueId: uniqueId !== 'unknown'? uniqueId : null,
           level: parseInt(level, 10) || null,
-          rankName: rankName.replace(/_/g, ' ') || null,
+          rankName: rankName.replace(/_/g, '') || null,
           timestamp,
           capturedAt
         });
@@ -815,7 +804,7 @@ router.get('/verification-images/view/:filename', async (req, res): Promise<void
     }
 
     const verificationsDir = process.env.VERIFICATIONS_DIR || 
-      (process.env.NODE_ENV === 'production' 
+      (process.env.NODE_ENV === 'production'
         ? '/app/services/verification-bot/verifications'
         : path.join(process.cwd(), 'services', 'verification-bot', 'verifications'));
     const imagePath = path.join(verificationsDir, filename);
@@ -830,7 +819,7 @@ router.get('/verification-images/view/:filename', async (req, res): Promise<void
 
     // Determine content type from extension
     const ext = path.extname(filename).toLowerCase();
-    const contentType = ext === '.jpg' || ext === '.jpeg' ? 'image/jpeg' : 'image/png';
+    const contentType = ext === '.jpg'|| ext === '.jpeg'? 'image/jpeg': 'image/png';
 
     // Set appropriate headers
     res.setHeader('Content-Type', contentType);
@@ -883,7 +872,7 @@ router.get('/screenshots/view/:filename', async (req, res) => {
       
       // Check if filename contains any of the user's account IDs (normalized, no dashes)
       // Filenames are like: confirmation-1826254746-2025-11-22T00-02-00-415Z.png
-      // Extract the ID from filename (between "confirmation-" and the next "-")
+      // Extract the ID from filename (between "confirmation-"and the next "-")
       const filenameIdMatch = filename.match(/confirmation-([0-9-]+)-/);
       const filenameId = filenameIdMatch ? filenameIdMatch[1].replace(/-/g, '') : filename.replace(/-/g, '');
       
@@ -1107,7 +1096,7 @@ router.post('/deregistration-request', async (req, res) => {
       // Find confirmation screenshot if available
       // Use absolute path for screenshots directory
       const screenshotsDir = process.env.SCREENSHOTS_DIR || 
-        (process.env.NODE_ENV === 'production' 
+        (process.env.NODE_ENV === 'production'
           ? '/app/screenshots/confirmation'
           : path.join(__dirname, '../../../../screenshots/confirmation'));
       let screenshotUrl: string | undefined;
@@ -1253,7 +1242,7 @@ router.get('/info', async (req, res) => {
         discriminator: user.discriminator,
         avatar: user.avatar
       },
-      currentIp: ipAddress !== 'unknown' ? ipAddress : (req.ip || req.connection.remoteAddress || 'Unknown'),
+      currentIp: ipAddress !== 'unknown'? ipAddress : (req.ip || req.connection.remoteAddress || 'Unknown'),
       lastLoginAt
     });
   } catch (error) {
@@ -1647,7 +1636,7 @@ router.put('/update-username', async (req, res): Promise<void> => {
 // Configure multer for file uploads
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const uploadType = req.path.includes('profile-image') ? 'profile-images' : 'leaderboard-images';
+    const uploadType = req.path.includes('profile-image') ? 'profile-images': 'leaderboard-images';
     const uploadDir = path.join(process.cwd(), 'uploads', uploadType);
     
     // Create directory if it doesn't exist
@@ -1658,7 +1647,7 @@ const storage = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    const uniqueSuffix = Date.now() + '-'+ Math.round(Math.random() * 1E9);
     const ext = path.extname(file.originalname);
     cb(null, `avatar-${uniqueSuffix}${ext}`);
   }
@@ -2194,7 +2183,7 @@ router.put('/eight-ball-pool-avatar', async (req, res): Promise<void> => {
       [avatarFilename, eightBallPoolId]
     );
     
-    logger.info('🔄 Auto-toggled use_discord_avatar to false when selecting 8BP avatar', {
+    logger.info('Auto-toggled use_discord_avatar to false when selecting 8BP avatar', {
       action: 'auto_toggle_discord_off',
       eightBallPoolId,
       avatarFilename
@@ -2374,7 +2363,7 @@ router.put('/eight-ball-pool-avatar', async (req, res): Promise<void> => {
       }
       
       // Compute active avatar URL based on priority
-      logger.info('🔍 Computing activeAvatarUrl after 8BP avatar selection', {
+      logger.info('Computing activeAvatarUrl after 8BP avatar selection', {
         action: 'compute_avatar_priority_8bp',
         eightBallPoolId,
         leaderboard_image_url: !!updatedRegistration.leaderboard_image_url,
@@ -2387,23 +2376,23 @@ router.put('/eight-ball-pool-avatar', async (req, res): Promise<void> => {
 
       if (updatedRegistration.leaderboard_image_url) {
         activeAvatarUrl = updatedRegistration.leaderboard_image_url;
-        logger.info('✅ Using leaderboard_image_url (highest priority)');
+        logger.info('Using leaderboard_image_url (highest priority)');
       } else if (updatedRegistration.use_discord_avatar && updatedRegistration.discordId) {
         activeAvatarUrl = getDiscordAvatarUrl(updatedRegistration.discordId, updatedRegistration.discord_avatar_hash);
         if (activeAvatarUrl) {
-          logger.info('✅ Using Discord avatar (use_discord_avatar=true, priority over 8BP)', {
-            avatar_type: updatedRegistration.discord_avatar_hash ? 'custom' : 'default'
+          logger.info('Using Discord avatar (use_discord_avatar=true, priority over 8BP)', {
+            avatar_type: updatedRegistration.discord_avatar_hash ? 'custom': 'default'
           });
         }
       } else if (updatedRegistration.eight_ball_pool_avatar_filename) {
         activeAvatarUrl = `/8bp-rewards/avatars/${updatedRegistration.eight_ball_pool_avatar_filename}`;
-        logger.info('✅ Using 8BP avatar (fallback, use_discord_avatar=false or no Discord data)');
+        logger.info('Using 8BP avatar (fallback, use_discord_avatar=false or no Discord data)');
       } else if (updatedRegistration.profile_image_url) {
         activeAvatarUrl = updatedRegistration.profile_image_url;
-        logger.info('✅ Using profile_image_url (lowest priority)');
+        logger.info('Using profile_image_url (lowest priority)');
       }
       
-      logger.info('🎯 Final activeAvatarUrl decision (8BP selection)', {
+      logger.info('Final activeAvatarUrl decision (8BP selection)', {
         action: 'avatar_decision_8bp',
         activeAvatarUrl,
         use_discord_avatar: updatedRegistration.use_discord_avatar,
@@ -2547,7 +2536,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
     const discordId = user.id;
     const { eightBallPoolId, useDiscordAvatar } = req.body;
 
-    logger.info('🔵 Discord avatar toggle request received', {
+    logger.info('Discord avatar toggle request received', {
       action: 'discord_avatar_toggle_request',
       discordId,
       eightBallPoolId,
@@ -2556,7 +2545,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
     });
 
     if (!eightBallPoolId || typeof useDiscordAvatar !== 'boolean') {
-      logger.warn('❌ Invalid toggle request', {
+      logger.warn('Invalid toggle request', {
         action: 'toggle_request_invalid',
         eightBallPoolId,
         useDiscordAvatar,
@@ -2576,7 +2565,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
     });
 
     if (!registration) {
-      logger.warn('❌ Registration not found or unauthorized', {
+      logger.warn('Registration not found or unauthorised', {
         action: 'toggle_registration_not_found',
         discordId,
         eightBallPoolId
@@ -2588,7 +2577,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
       return;
     }
 
-    logger.info('📊 Current registration state before toggle', {
+    logger.info('Current registration state before toggle', {
       action: 'toggle_current_state',
       eightBallPoolId,
       current_use_discord_avatar: registration.use_discord_avatar,
@@ -2604,7 +2593,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
     let avatarHashToSave = registration.discord_avatar_hash;
     
     // Log current state for debugging
-    logger.info('🔍 Checking Discord avatar hash availability', {
+    logger.info('Checking Discord avatar hash availability', {
       action: 'toggle_check_avatar_hash',
       discordId,
       eightBallPoolId,
@@ -2619,7 +2608,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
       // Try to get from user session first
       if (user.avatar) {
         avatarHashToSave = user.avatar;
-        logger.info('🔄 Missing discord_avatar_hash in registration, using avatar from user session', {
+        logger.info('Missing discord_avatar_hash in registration, using avatar from user session', {
           action: 'fetch_discord_avatar_hash_from_session',
           discordId,
           avatarHash: user.avatar
@@ -2627,7 +2616,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
       } else {
         // User might have default Discord avatar (hash is null)
         // We allow this - null hash means default avatar, which is valid
-        logger.info('📝 Discord avatar hash is null (user likely has default Discord avatar)', {
+        logger.info('Discord avatar hash is null (user likely has default Discord avatar)', {
           action: 'discord_default_avatar_detected',
           discordId,
           eightBallPoolId,
@@ -2642,7 +2631,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
 
     // Use direct SQL UPDATE instead of model save() to ensure it actually persists
     // Follow the same pattern as 8BP avatar endpoint for reliability
-    logger.info('🔧 Attempting direct SQL update for Discord avatar toggle', {
+    logger.info('Attempting direct SQL update for Discord avatar toggle', {
       action: 'direct_sql_update_start',
       discordId,
       eightBallPoolId,
@@ -2666,7 +2655,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
       queryParts.push(`discord_id = $${paramIdx}`);
       queryParams.push(discordId);
       paramIdx++;
-      logger.info('🔧 Will set discordId on registration (was missing)', {
+      logger.info('Will set discordId on registration (was missing)', {
         action: 'set_discord_id_on_registration',
         eightBallPoolId,
         discordId
@@ -2685,7 +2674,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
     
     const updateQuery = `UPDATE registrations SET ${queryParts.join(', ')} WHERE eight_ball_pool_id = $${paramIdx} RETURNING id, use_discord_avatar, discord_id, discord_avatar_hash, updated_at`;
     
-    logger.info('🔧 Executing SQL update for Discord avatar toggle', {
+    logger.info('Executing SQL update for Discord avatar toggle', {
       action: 'sql_update_execute',
       eightBallPoolId,
       use_discord_avatar: useDiscordAvatar,
@@ -2697,7 +2686,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
     const directUpdate = await dbService.executeQuery(updateQuery, queryParams);
 
     if (!directUpdate || directUpdate.rows.length === 0) {
-      logger.error('❌ Direct SQL update failed - no rows returned', {
+      logger.error('Direct SQL update failed - no rows returned', {
         action: 'direct_sql_update_failed',
         discordId,
         eightBallPoolId,
@@ -2712,7 +2701,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
 
     const updateResult = directUpdate.rows[0];
 
-    logger.info('✅ Direct SQL update completed', {
+    logger.info('Direct SQL update completed', {
       action: 'direct_sql_update_success',
       discordId,
       eightBallPoolId,
@@ -2725,7 +2714,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
 
     // Verify the update worked
     if (updateResult.use_discord_avatar !== useDiscordAvatar) {
-      logger.error('❌ CRITICAL: Direct SQL update returned wrong value!', {
+      logger.error('CRITICAL: Direct SQL update returned wrong value!', {
         action: 'direct_sql_update_value_mismatch',
         discordId,
         eightBallPoolId,
@@ -2749,7 +2738,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
     
     if (directCheck.rows.length > 0) {
       const dbValue = directCheck.rows[0];
-      logger.info('✅ Direct database check after save', {
+      logger.info('Direct database check after save', {
         action: 'direct_db_check',
         eightBallPoolId,
         requested_use_discord_avatar: useDiscordAvatar,
@@ -2759,7 +2748,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
       });
       
       if (dbValue.use_discord_avatar !== useDiscordAvatar) {
-        logger.error('❌ CRITICAL: Database value does not match after save!', {
+        logger.error('CRITICAL: Database value does not match after save!', {
           action: 'db_value_mismatch',
           eightBallPoolId,
           requested: useDiscordAvatar,
@@ -2774,7 +2763,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
       }
     }
 
-    logger.info('✅ Discord avatar toggle saved to database successfully', {
+    logger.info('Discord avatar toggle saved to database successfully', {
       action: 'toggle_discord_avatar_saved',
       discordId,
       eightBallPoolId,
@@ -2788,7 +2777,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
     await new Promise(resolve => setTimeout(resolve, 50));
     const updatedRegistration = await dbService.findRegistration({ eightBallPoolId });
     
-    logger.info('📊 Fetched registration after toggle', {
+    logger.info('Fetched registration after toggle', {
       action: 'fetch_registration_after_toggle',
       eightBallPoolId,
       fetched_use_discord_avatar: updatedRegistration?.use_discord_avatar,
@@ -2800,7 +2789,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
       const registrationDiscordId = updatedRegistration.discordId || discordId;
       
       // Compute active avatar URL based on priority
-      logger.info('🔍 Computing activeAvatarUrl after toggle', {
+      logger.info('Computing activeAvatarUrl after toggle', {
         action: 'compute_avatar_priority',
         eightBallPoolId,
         leaderboard_image_url: !!updatedRegistration.leaderboard_image_url,
@@ -2821,7 +2810,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
       // Sometimes findRegistration might return stale data due to transaction timing
       const actualUseDiscordAvatar = updatedRegistration.use_discord_avatar ?? useDiscordAvatar;
       
-      logger.info('🔍 Avatar computation decision', {
+      logger.info('Avatar computation decision', {
         action: 'avatar_computation_decision',
         updatedRegistration_use_discord_avatar: updatedRegistration.use_discord_avatar,
         requested_use_discord_avatar: useDiscordAvatar,
@@ -2832,14 +2821,14 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
       
       if (updatedRegistration.leaderboard_image_url) {
         activeAvatarUrl = updatedRegistration.leaderboard_image_url;
-        logger.info('✅ Using leaderboard_image_url (highest priority)');
+        logger.info('Using leaderboard_image_url (highest priority)');
       } else if (actualUseDiscordAvatar) {
         // Discord avatar is enabled - use Discord avatar
         // Use registration's Discord ID if available, otherwise use session Discord ID
         const discordIdToUse = updatedRegistration.discordId || discordId;
         
         if (!discordIdToUse) {
-          logger.error('❌ Cannot use Discord avatar: no Discord ID available', {
+          logger.error('Cannot use Discord avatar: no Discord ID available', {
             registration_discordId: updatedRegistration.discordId,
             session_discordId: discordId,
             eightBallPoolId
@@ -2849,15 +2838,15 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
           // Use utility function to handle both custom and default Discord avatars
           activeAvatarUrl = getDiscordAvatarUrl(discordIdToUse, updatedRegistration.discord_avatar_hash);
           if (activeAvatarUrl) {
-            logger.info('✅ Using Discord avatar (use_discord_avatar=true, priority over 8BP)', {
-              avatar_type: updatedRegistration.discord_avatar_hash ? 'custom' : 'default',
+            logger.info('Using Discord avatar (use_discord_avatar=true, priority over 8BP)', {
+              avatar_type: updatedRegistration.discord_avatar_hash ? 'custom': 'default',
               url: activeAvatarUrl,
               discordId: discordIdToUse,
               hasHash: !!updatedRegistration.discord_avatar_hash,
               hashValue: updatedRegistration.discord_avatar_hash || 'null (default avatar)'
             });
           } else {
-            logger.error('❌ Failed to generate Discord avatar URL - this should not happen!', {
+            logger.error('Failed to generate Discord avatar URL - this should not happen!', {
               discordId: discordIdToUse,
               discordIdType: typeof discordIdToUse,
               avatarHash: updatedRegistration.discord_avatar_hash,
@@ -2867,7 +2856,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
             // This should rarely happen, but if it does, at least try default Discord avatar
             const fallbackUrl = `https://cdn.discordapp.com/embed/avatars/0.png`;
             activeAvatarUrl = fallbackUrl;
-            logger.warn('⚠️ Using fallback default Discord avatar due to generation failure', {
+            logger.warn('Using fallback default Discord avatar due to generation failure', {
               fallbackUrl,
               discordId: discordIdToUse
             });
@@ -2875,16 +2864,16 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
         }
       } else if (updatedRegistration.eight_ball_pool_avatar_filename) {
         activeAvatarUrl = `/8bp-rewards/avatars/${updatedRegistration.eight_ball_pool_avatar_filename}`;
-        logger.info('✅ Using 8BP avatar (fallback, use_discord_avatar=false or no Discord data)', {
+        logger.info('Using 8BP avatar (fallback, use_discord_avatar=false or no Discord data)', {
           use_discord_avatar: updatedRegistration.use_discord_avatar,
           has_discordId: !!registrationDiscordId
         });
       } else if (updatedRegistration.profile_image_url) {
         activeAvatarUrl = updatedRegistration.profile_image_url;
-        logger.info('✅ Using profile_image_url (lowest priority)');
+        logger.info('Using profile_image_url (lowest priority)');
       }
 
-      logger.info('🎯 Final activeAvatarUrl decision', {
+      logger.info('Final activeAvatarUrl decision', {
         action: 'avatar_decision',
         activeAvatarUrl,
         use_discord_avatar: updatedRegistration.use_discord_avatar,
@@ -2908,7 +2897,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
       });
       WebSocketService.emitAvatarsRefresh(discordId);
 
-      logger.info('📤 Sending toggle response to frontend', {
+      logger.info('Sending toggle response to frontend', {
         action: 'toggle_response_sent',
         eightBallPoolId,
         use_discord_avatar: updatedRegistration.use_discord_avatar,
@@ -2935,7 +2924,7 @@ router.put('/profile-image/discord-toggle', async (req, res): Promise<void> => {
         }
       });
       
-      logger.info('✅ Toggle response sent with correct values', {
+      logger.info('Toggle response sent with correct values', {
         action: 'toggle_response_final',
         eightBallPoolId,
         use_discord_avatar_sent: actualUseDiscordAvatar,
@@ -2968,7 +2957,7 @@ router.put('/username/discord-toggle', async (req, res): Promise<void> => {
     const discordId = user.id;
     const { eightBallPoolId, useDiscordUsername } = req.body;
 
-    logger.info('🔵 Discord username toggle request received', {
+    logger.info('Discord username toggle request received', {
       action: 'discord_username_toggle_request',
       discordId,
       eightBallPoolId,
@@ -2977,7 +2966,7 @@ router.put('/username/discord-toggle', async (req, res): Promise<void> => {
     });
 
     if (!eightBallPoolId || typeof useDiscordUsername !== 'boolean') {
-      logger.warn('❌ Invalid username toggle request', {
+      logger.warn('Invalid username toggle request', {
         action: 'toggle_username_request_invalid',
         eightBallPoolId,
         useDiscordUsername,
@@ -2997,7 +2986,7 @@ router.put('/username/discord-toggle', async (req, res): Promise<void> => {
     });
 
     if (!registration) {
-      logger.warn('❌ Registration not found or unauthorized', {
+      logger.warn('Registration not found or unauthorised', {
         action: 'toggle_username_registration_not_found',
         discordId,
         eightBallPoolId
@@ -3009,7 +2998,7 @@ router.put('/username/discord-toggle', async (req, res): Promise<void> => {
       return;
     }
 
-    logger.info('📊 Current registration state before username toggle', {
+    logger.info('Current registration state before username toggle', {
       action: 'toggle_username_current_state',
       eightBallPoolId,
       current_use_discord_username: registration.use_discord_username,
@@ -3019,7 +3008,7 @@ router.put('/username/discord-toggle', async (req, res): Promise<void> => {
 
     // Use direct SQL UPDATE instead of model save() to ensure it actually persists
     // Follow the same pattern as Discord avatar toggle for consistency
-    logger.info('🔧 Attempting direct SQL update for Discord username toggle', {
+    logger.info('Attempting direct SQL update for Discord username toggle', {
       action: 'direct_sql_update_start',
       discordId,
       eightBallPoolId,
@@ -3032,7 +3021,7 @@ router.put('/username/discord-toggle', async (req, res): Promise<void> => {
     );
 
     if (!directUpdate || directUpdate.rows.length === 0) {
-      logger.error('❌ Direct SQL update failed - no rows returned', {
+      logger.error('Direct SQL update failed - no rows returned', {
         action: 'direct_sql_update_failed',
         discordId,
         eightBallPoolId,
@@ -3047,7 +3036,7 @@ router.put('/username/discord-toggle', async (req, res): Promise<void> => {
 
     const updateResult = directUpdate.rows[0];
 
-    logger.info('✅ Direct SQL update completed', {
+    logger.info('Direct SQL update completed', {
       action: 'direct_sql_update_success',
       discordId,
       eightBallPoolId,
@@ -3058,7 +3047,7 @@ router.put('/username/discord-toggle', async (req, res): Promise<void> => {
 
     // Verify the update worked
     if (updateResult.use_discord_username !== useDiscordUsername) {
-      logger.error('❌ CRITICAL: Direct SQL update returned wrong value!', {
+      logger.error('CRITICAL: Direct SQL update returned wrong value!', {
         action: 'direct_sql_update_value_mismatch',
         discordId,
         eightBallPoolId,
@@ -3082,7 +3071,7 @@ router.put('/username/discord-toggle', async (req, res): Promise<void> => {
     
     if (directCheck.rows.length > 0) {
       const dbValue = directCheck.rows[0].use_discord_username;
-      logger.info('✅ Direct database check after save', {
+      logger.info('Direct database check after save', {
         action: 'direct_db_check',
         eightBallPoolId,
         requested_use_discord_username: useDiscordUsername,
@@ -3092,7 +3081,7 @@ router.put('/username/discord-toggle', async (req, res): Promise<void> => {
       });
       
       if (dbValue !== useDiscordUsername) {
-        logger.error('❌ CRITICAL: Database value does not match after save!', {
+        logger.error('CRITICAL: Database value does not match after save!', {
           action: 'db_value_mismatch',
           eightBallPoolId,
           requested: useDiscordUsername,
@@ -3107,7 +3096,7 @@ router.put('/username/discord-toggle', async (req, res): Promise<void> => {
       }
     }
 
-    logger.info('✅ Discord username toggle saved to database successfully', {
+    logger.info('Discord username toggle saved to database successfully', {
       action: 'toggle_discord_username_saved',
       discordId,
       eightBallPoolId,
@@ -3118,7 +3107,7 @@ router.put('/username/discord-toggle', async (req, res): Promise<void> => {
     // Fetch updated registration to compute activeAvatarUrl and activeUsername
     const updatedRegistration = await dbService.findRegistration({ eightBallPoolId });
     
-    logger.info('📊 Registration state after username toggle update', {
+    logger.info('Registration state after username toggle update', {
       action: 'toggle_username_post_update_state',
       eightBallPoolId,
       use_discord_username: updatedRegistration?.use_discord_username,
@@ -3156,7 +3145,7 @@ router.put('/username/discord-toggle', async (req, res): Promise<void> => {
       });
       WebSocketService.emitAvatarsRefresh(discordId);
 
-      logger.info('📤 Sending username toggle response to frontend', {
+      logger.info('Sending username toggle response to frontend', {
         action: 'toggle_username_response_sent',
         eightBallPoolId,
         use_discord_username: updatedRegistration.use_discord_username,

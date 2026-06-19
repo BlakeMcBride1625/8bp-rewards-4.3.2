@@ -64,7 +64,7 @@ router.post('/', checkDeviceBlocking, logDeviceInfo, validateRegistration, async
     }
 
         // Extract client IP with better proxy handling
-        logger.info('🔍 IP Detection Debug - Starting IP detection for user:', { username });
+        logger.info('IP Detection Debug - Starting IP detection for user:', { username });
         
         // Get IP from various sources
         const reqIp = req.ip;
@@ -74,7 +74,7 @@ router.post('/', checkDeviceBlocking, logDeviceInfo, validateRegistration, async
         const connectionRemoteAddress = req.connection?.remoteAddress;
         const socketRemoteAddress = req.socket?.remoteAddress;
         
-        logger.info('🔍 IP Detection Debug - All IP sources:', {
+        logger.info('IP Detection Debug - All IP sources:', {
           reqIp,
           xForwardedFor,
           xRealIp,
@@ -85,7 +85,7 @@ router.post('/', checkDeviceBlocking, logDeviceInfo, validateRegistration, async
         
         const clientIP = reqIp || xForwardedFor || xRealIp || cfConnectingIp || connectionRemoteAddress || socketRemoteAddress || 'unknown';
         
-        logger.info('🔍 IP Detection Debug - Final clientIP:', { clientIP });
+        logger.info('IP Detection Debug - Final clientIP:', { clientIP });
 
     // Extract device information
     const deviceInfo = deviceDetectionService.extractDeviceInfo(req);
@@ -158,7 +158,7 @@ router.post('/', checkDeviceBlocking, logDeviceInfo, validateRegistration, async
     // Run in background (don't await - let it run async)
     (async () => {
       try {
-        logger.info('🚀 ASYNC VALIDATION STARTED', { eightBallPoolId, username });
+        logger.info('ASYNC VALIDATION STARTED', { eightBallPoolId, username });
         
         // Use spawn with better error handling
         const { spawn } = require('child_process');
@@ -209,7 +209,7 @@ router.post('/', checkDeviceBlocking, logDeviceInfo, validateRegistration, async
         // Check if script is .ts (needs tsx) or .js (can use node)
         // validationScript is guaranteed non-null after the check above
         const isTypeScript = validationScript.endsWith('.ts');
-        const command = isTypeScript ? 'npx' : 'node';
+        const command = isTypeScript ? 'npx': 'node';
         const args = isTypeScript 
           ? ['tsx', validationScript, eightBallPoolId, username]
           : [validationScript, eightBallPoolId, username];
@@ -238,7 +238,7 @@ router.post('/', checkDeviceBlocking, logDeviceInfo, validateRegistration, async
           // Log progress in real-time
           const lines = data.toString().split('\n').filter(line => line.trim());
           lines.forEach(line => {
-            if (line.includes('[VALIDATION]') || line.includes('[STAGE_2]') || line.includes('✅') || line.includes('❌')) {
+            if (line.includes('[VALIDATION]') || line.includes('[STAGE_2]') || line.includes('') || line.includes('')) {
               logger.info('Validation progress', { 
                 eightBallPoolId, 
                 username, 

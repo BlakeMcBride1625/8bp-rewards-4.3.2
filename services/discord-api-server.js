@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const DiscordService = require('./discord-service');
 
-// Initialize heartbeat for service tracking
+// Initialise heartbeat for service tracking
 let heartbeatInitialized = false;
 try {
   const path = require('path');
@@ -11,9 +11,9 @@ try {
   // Try to require compiled JS version first
   if (require('fs').existsSync(heartbeatJsPath)) {
     const { initModuleHeartbeat } = require(heartbeatJsPath);
-    initModuleHeartbeat(module, { service: 'discord-api' });
+    initModuleHeartbeat(module, { service: 'discord-api'});
     heartbeatInitialized = true;
-    console.log('✅ Heartbeat initialized for discord-api service');
+    console.log('Heartbeat initialised for discord-api service');
   } else {
     // Fallback: manual heartbeat via HTTP request
     const heartbeatUrl = process.env.HEARTBEAT_URL || `${process.env.PUBLIC_URL || 'http://localhost:2600'}/8bp-rewards/api/heartbeat/beat`;
@@ -32,10 +32,10 @@ try {
     sendHeartbeat();
     setInterval(sendHeartbeat, intervalMs);
     heartbeatInitialized = true;
-    console.log('✅ Heartbeat initialized for discord-api service (HTTP fallback)');
+    console.log('Heartbeat initialised for discord-api service (HTTP fallback)');
   }
 } catch (error) {
-  console.log('⚠️ Could not initialize heartbeat:', error.message);
+  console.log('Could not initialise heartbeat:', error.message);
 }
 
 class DiscordApiServer {
@@ -168,30 +168,30 @@ class DiscordApiServer {
   async start() {
     try {
       // Start Discord bot first
-      console.log('🚀 Starting Discord bot...');
+      console.log('Starting Discord bot...');
       const discordStarted = await this.discordService.login();
       
       if (!discordStarted) {
-        console.log('⚠️ Discord bot failed to start, but API server will continue');
+        console.log('Discord bot failed to start, but API server will continue');
       }
 
       // Start HTTP server
       this.app.listen(this.port, () => {
-        console.log(`🌐 Discord API server running on port ${this.port}`);
-        console.log(`📡 Available endpoints:`);
-        console.log(`   GET  /health - Health check`);
-        console.log(`   GET  /api/bot-status - Get bot status`);
-        console.log(`   POST /api/bot-status - Change bot status`);
+        console.log(`Discord API server running on port ${this.port}`);
+        console.log(`Available endpoints:`);
+        console.log(`GET /health - Health check`);
+        console.log(`GET /api/bot-status - Get bot status`);
+        console.log(`POST /api/bot-status - Change bot status`);
       });
 
     } catch (error) {
-      console.error('❌ Failed to start Discord API server:', error);
+      console.error('Failed to start Discord API server:', error);
       process.exit(1);
     }
   }
 
   async stop() {
-    console.log('🛑 Stopping Discord API server...');
+    console.log('Stopping Discord API server...');
     await this.discordService.logout();
     process.exit(0);
   }
@@ -199,14 +199,14 @@ class DiscordApiServer {
 
 // Handle graceful shutdown
 process.on('SIGINT', async () => {
-  console.log('\n🛑 Received SIGINT, shutting down gracefully...');
+  console.log('\n Received SIGINT, shutting down gracefully...');
   if (global.discordApiServer) {
     await global.discordApiServer.stop();
   }
 });
 
 process.on('SIGTERM', async () => {
-  console.log('\n🛑 Received SIGTERM, shutting down gracefully...');
+  console.log('\n Received SIGTERM, shutting down gracefully...');
   if (global.discordApiServer) {
     await global.discordApiServer.stop();
   }

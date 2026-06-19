@@ -37,7 +37,7 @@ for (const envPath of possibleEnvPaths) {
   }
 }
 
-// Fallback to default dotenv behavior
+// Fallback to default dotenv behaviour
 if (!envLoaded) {
   dotenv.config();
 }
@@ -131,7 +131,7 @@ async function triggerFirstTimeClaim(eightBallPoolId: string, username: string):
   // Fire and forget - don't block validation script
   // Spawn the claim process immediately (not in setTimeout) to ensure it starts before process.exit
   try {
-    console.log(`✅ [VALIDATION] Triggering first-time claim for ${eightBallPoolId}`);
+    console.log(`[VALIDATION] Triggering first-time claim for ${eightBallPoolId}`);
     logger.info('Triggering first-time claim for validated user', {
       action: 'trigger_first_time_claim',
       eightBallPoolId,
@@ -162,7 +162,7 @@ async function triggerFirstTimeClaim(eightBallPoolId: string, username: string):
     }
     
     if (!claimScript) {
-      console.log(`❌ [VALIDATION] Could not find first-time-claim.js script for ${eightBallPoolId}`);
+      console.log(`[VALIDATION] Could not find first-time-claim.js script for ${eightBallPoolId}`);
       logger.error('Could not find first-time-claim.js script', {
         action: 'first_time_claim_script_not_found',
         eightBallPoolId,
@@ -172,7 +172,7 @@ async function triggerFirstTimeClaim(eightBallPoolId: string, username: string):
       return;
     }
     
-    console.log(`✅ [VALIDATION] Running first-time claim script: ${claimScript}`);
+    console.log(`[VALIDATION] Running first-time claim script: ${claimScript}`);
     logger.info('Running first-time claim script', {
       action: 'first_time_claim_start',
       eightBallPoolId,
@@ -196,7 +196,7 @@ async function triggerFirstTimeClaim(eightBallPoolId: string, username: string):
     const claimProcess = spawn('node', [claimScript, eightBallPoolId, username], {
       stdio: ['ignore', stdoutFd, stderrFd],
       cwd: process.cwd(),
-      detached: true  // Detach so child can survive parent exit
+      detached: true // Detach so child can survive parent exit
     });
     
     // Unref so parent can exit, but child will continue running independently
@@ -224,7 +224,7 @@ async function triggerFirstTimeClaim(eightBallPoolId: string, username: string):
       // Log important progress - include heartbeat and timeout messages
       const lines = data.toString().split('\n').filter(line => line.trim());
       lines.forEach(line => {
-        if (line.includes('[STAGE_2]') || line.includes('✅') || line.includes('❌') || line.includes('🎁') || line.includes('📋') || line.includes('⏱️') || line.includes('TIMEOUT')) {
+        if (line.includes('[STAGE_2]') || line.includes('') || line.includes('') || line.includes('') || line.includes('') || line.includes('') || line.includes('TIMEOUT')) {
           logger.info('First-time claim progress', {
             action: 'first_time_claim_progress',
             eightBallPoolId,
@@ -240,7 +240,7 @@ async function triggerFirstTimeClaim(eightBallPoolId: string, username: string):
       // Log stderr with more detail, especially for [STAGE_2] messages
       const lines = data.toString().split('\n').filter(line => line.trim());
       lines.forEach(line => {
-        if (line.includes('[STAGE_2]') || line.includes('TIMEOUT') || line.includes('❌')) {
+        if (line.includes('[STAGE_2]') || line.includes('TIMEOUT') || line.includes('')) {
           logger.warn('First-time claim stderr (important)', {
             action: 'first_time_claim_stderr_important',
             eightBallPoolId,
@@ -425,13 +425,13 @@ async function validateUserRegistration(eightBallPoolId: string, username: strin
 
     // Wait for page to fully render (like manual claims do)
     await page.waitForTimeout(5000);
-    console.log(`✅ [VALIDATION] Page fully loaded for ${eightBallPoolId}`);
+    console.log(`[VALIDATION] Page fully loaded for ${eightBallPoolId}`);
 
     await takeScreenshot(page, `${SCREENSHOT_PATHS.SHOP_PAGE}/shop-page-${eightBallPoolId}.png`, 'Initial shop page');
-    console.log(`✅ [VALIDATION] Shop page screenshot taken for ${eightBallPoolId}`);
+    console.log(`[VALIDATION] Shop page screenshot taken for ${eightBallPoolId}`);
 
     // STEP 1: Handle login with comprehensive anti-bot logic
-    console.log(`✅ [VALIDATION] Starting comprehensive login process for ${eightBallPoolId}`);
+    console.log(`[VALIDATION] Starting comprehensive login process for ${eightBallPoolId}`);
     logger.info('Starting comprehensive login process', {
       action: 'validation_login_start',
       eightBallPoolId,
@@ -655,7 +655,7 @@ async function validateUserRegistration(eightBallPoolId: string, username: strin
     }
     
     await takeScreenshot(page!, `screenshots/id-entry/after-id-entry-${eightBallPoolId}.png`, 'After ID entry');
-    console.log(`✅ [VALIDATION] ID entry screenshot taken for ${eightBallPoolId}`);
+    console.log(`[VALIDATION] ID entry screenshot taken for ${eightBallPoolId}`);
     
     // STEP 4: Click Go button with comprehensive logic
     logger.debug('Looking for Go button with comprehensive logic', {
@@ -681,7 +681,7 @@ async function validateUserRegistration(eightBallPoolId: string, username: strin
           text: nextElementText
         });
         
-        if (nextElementTag === 'BUTTON' && nextElementText.includes('Go')) {
+        if (nextElementTag === 'BUTTON'&& nextElementText.includes('Go')) {
           logger.info('Found Go button as immediate next sibling', {
             action: 'validation_go_button_found',
             eightBallPoolId,
@@ -822,7 +822,7 @@ async function validateUserRegistration(eightBallPoolId: string, username: strin
     });
     await page!.waitForTimeout(3000); // Wait for page to respond
     await takeScreenshot(page!, `${SCREENSHOT_PATHS.GO_CLICK}/after-go-click-${eightBallPoolId}.png`, 'After Go click');
-    console.log(`✅ [VALIDATION] Go click screenshot taken for ${eightBallPoolId}`);
+    console.log(`[VALIDATION] Go click screenshot taken for ${eightBallPoolId}`);
     
     // STEP 6: Check for invalid user indicators
     logger.debug('Checking for invalid user indicators', {
@@ -893,7 +893,7 @@ async function validateUserRegistration(eightBallPoolId: string, username: strin
             correlationId: correlationId,
             timestamp: new Date().toISOString(),
             attempts: 1,
-            error: `Invalid indicators detected: modal_visible=${loginModalStillVisible} ${hasInvalidIndicator ? 'invalid_text' : ''} ${hasErrorStyling ? 'error_styling' : ''}`
+            error: `Invalid indicators detected: modal_visible=${loginModalStillVisible} ${hasInvalidIndicator ? 'invalid_text': ''} ${hasErrorStyling ? 'error_styling': ''}`
           },
           context: {
             hasInvalidIndicator: hasInvalidIndicator,
@@ -985,7 +985,7 @@ async function validateUserRegistration(eightBallPoolId: string, username: strin
       }
       
       // Trigger first-time claim
-      console.log(`✅ [VALIDATION] User validated successfully, triggering first-time claim for ${eightBallPoolId}`);
+      console.log(`[VALIDATION] User validated successfully, triggering first-time claim for ${eightBallPoolId}`);
       await triggerFirstTimeClaim(eightBallPoolId, username);
       
       logger.info('Validation process complete - User validated and claim triggered', {
@@ -993,7 +993,7 @@ async function validateUserRegistration(eightBallPoolId: string, username: strin
         eightBallPoolId,
         username
       });
-      console.log(`✅ [VALIDATION] Validation complete for ${eightBallPoolId}, first-time claim triggered`);
+      console.log(`[VALIDATION] Validation complete for ${eightBallPoolId}, first-time claim triggered`);
       } else {
       logger.warn('Ambiguous validation result', {
         action: 'validation_ambiguous',
@@ -1013,7 +1013,7 @@ async function validateUserRegistration(eightBallPoolId: string, username: strin
           uniqueId: eightBallPoolId,
           sourceModule: SOURCE_MODULES.REGISTRATION_VALIDATION,
           validationResult: {
-            isValid: true,  // Lenient: assume valid
+            isValid: true, // Lenient: assume valid
             reason: VALIDATION_REASONS.AMBIGUOUS_RESULT,
             correlationId: correlationId,
             timestamp: new Date().toISOString(),
@@ -1057,9 +1057,9 @@ async function validateUserRegistration(eightBallPoolId: string, username: strin
     }
     
   } catch (error) {
-    console.log(`❌ [VALIDATION] Error during validation for ${eightBallPoolId}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    console.log(`[VALIDATION] Error during validation for ${eightBallPoolId}: ${error instanceof Error ? error.message : 'Unknown error'}`);
     if (error instanceof Error && error.stack) {
-      console.log(`❌ [VALIDATION] Stack trace: ${error.stack.substring(0, 500)}`);
+      console.log(`[VALIDATION] Stack trace: ${error.stack.substring(0, 500)}`);
     }
     logger.error('Error during validation', {
       action: 'validation_error',
@@ -1077,7 +1077,7 @@ async function validateUserRegistration(eightBallPoolId: string, username: strin
           uniqueId: eightBallPoolId,
           sourceModule: SOURCE_MODULES.REGISTRATION_VALIDATION,
           validationResult: {
-            isValid: true,  // Lenient: assume valid on error
+            isValid: true, // Lenient: assume valid on error
             reason: VALIDATION_REASONS.ERROR_FALLBACK,
             correlationId: correlationId,
             timestamp: new Date().toISOString(),

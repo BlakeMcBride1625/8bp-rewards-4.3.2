@@ -40,19 +40,19 @@ function log(message, color = 'reset') {
 }
 
 function logError(message) {
-  log(`❌ ${message}`, 'red');
+  log(`${message}`, 'red');
 }
 
 function logSuccess(message) {
-  log(`✅ ${message}`, 'green');
+  log(`${message}`, 'green');
 }
 
 function logWarning(message) {
-  log(`⚠️ ${message}`, 'yellow');
+  log(`${message}`, 'yellow');
 }
 
 function logInfo(message) {
-  log(`ℹ️ ${message}`, 'cyan');
+  log(`${message}`, 'cyan');
 }
 
 // Main Bot Commands (from services/discord-service.js)
@@ -122,7 +122,7 @@ const MAIN_BOT_COMMANDS = [
       {
         type: 3, // STRING
         name: 'amount',
-        description: 'Messages to delete (1-100) or "all"/"ALL" for all. Default: 100.',
+        description: 'Messages to delete (1-100) or "all"/"ALL"for all. Default: 100.',
         required: false,
       },
       {
@@ -205,7 +205,7 @@ const VERIFICATION_BOT_COMMANDS = [
       {
         type: 11, // ATTACHMENT
         name: 'attachment',
-        description: 'Screenshot attachment to analyze',
+        description: 'Screenshot attachment to analyse',
         required: false,
       },
       {
@@ -306,7 +306,7 @@ async function deployCommands(options = {}) {
   const guildId = process.env.DISCORD_GUILD_ID;
 
   log('\n╔═══════════════════════════════════════════════════════════════╗', 'bright');
-  log('║         Discord Slash Command Deployment Utility              ║', 'bright');
+  log('║ Discord Slash Command Deployment Utility ║', 'bright');
   log('╚═══════════════════════════════════════════════════════════════╝\n', 'bright');
 
   if (forceRefresh) {
@@ -329,7 +329,7 @@ async function deployCommands(options = {}) {
 
     if (!token) {
       logWarning(`Token not found (${bot.tokenEnvVar}) - skipping ${bot.name}`);
-      results.skipped.push({ bot: bot.name, reason: 'Token not found' });
+      results.skipped.push({ bot: bot.name, reason: 'Token not found'});
       continue;
     }
 
@@ -347,12 +347,12 @@ async function deployCommands(options = {}) {
 
     if (!clientId) {
       logWarning(`Client ID not found (${bot.clientIdEnvVar}) - skipping ${bot.name}`);
-      results.skipped.push({ bot: bot.name, reason: 'Client ID not found' });
+      results.skipped.push({ bot: bot.name, reason: 'Client ID not found'});
       continue;
     }
 
     try {
-      const rest = new REST({ version: '10' }).setToken(token);
+      const rest = new REST({ version: '10'}).setToken(token);
 
       logInfo(`Bot: ${bot.name}`);
       logInfo(`Commands to deploy: ${bot.commands.length}`);
@@ -361,14 +361,14 @@ async function deployCommands(options = {}) {
       // Guild-specific registration (instant)
       if (guildId) {
         try {
-          log(`\n📍 Registering to guild ${guildId} (instant)...`, 'cyan');
+          log(`\n Registering to guild ${guildId} (instant)...`, 'cyan');
 
           if (forceRefresh) {
             logInfo('Deleting existing guild commands...');
             const existingCommands = await rest.get(Routes.applicationGuildCommands(clientId, guildId));
             for (const cmd of existingCommands) {
               await rest.delete(Routes.applicationGuildCommand(clientId, guildId, cmd.id));
-              logInfo(`  Deleted: ${cmd.name}`);
+              logInfo(`Deleted: ${cmd.name}`);
             }
           }
 
@@ -386,14 +386,14 @@ async function deployCommands(options = {}) {
 
       // Global registration (takes up to 1 hour)
       try {
-        log('\n🌐 Registering globally (may take up to 1 hour to propagate)...', 'cyan');
+        log('\n Registering globally (may take up to 1 hour to propagate)...', 'cyan');
 
         if (forceRefresh) {
           logInfo('Deleting existing global commands...');
           const existingCommands = await rest.get(Routes.applicationCommands(clientId));
           for (const cmd of existingCommands) {
             await rest.delete(Routes.applicationCommand(clientId, cmd.id));
-            logInfo(`  Deleted: ${cmd.name}`);
+            logInfo(`Deleted: ${cmd.name}`);
           }
         }
 
@@ -417,25 +417,25 @@ async function deployCommands(options = {}) {
 
   // Summary
   log('\n╔═══════════════════════════════════════════════════════════════╗', 'bright');
-  log('║                     Deployment Summary                        ║', 'bright');
+  log('║ Deployment Summary ║', 'bright');
   log('╚═══════════════════════════════════════════════════════════════╝\n', 'bright');
 
   logSuccess(`Successfully deployed: ${results.successful.length} bot(s)`);
   results.successful.forEach(({ bot, commandCount }) => {
-    log(`  ✓ ${bot}: ${commandCount} commands`, 'green');
+    log(`${bot}: ${commandCount} commands`, 'green');
   });
 
   if (results.failed.length > 0) {
     logError(`Failed deployments: ${results.failed.length} bot(s)`);
     results.failed.forEach(({ bot, error }) => {
-      log(`  ✗ ${bot}: ${error}`, 'red');
+      log(`${bot}: ${error}`, 'red');
     });
   }
 
   if (results.skipped.length > 0) {
     logWarning(`Skipped: ${results.skipped.length} bot(s)`);
     results.skipped.forEach(({ bot, reason }) => {
-      log(`  ⊘ ${bot}: ${reason}`, 'yellow');
+      log(`${bot}: ${reason}`, 'yellow');
     });
   }
 

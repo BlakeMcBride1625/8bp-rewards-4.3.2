@@ -18,12 +18,12 @@ class DatabaseService {
   async connect() {
     try {
       if (this.isConnected) {
-        console.log('📊 Database already connected');
+        console.log('Database already connected');
         return true;
       }
 
       if (this.isPostgresMode) {
-        console.log('🔗 Connecting to PostgreSQL...');
+        console.log('Connecting to PostgreSQL...');
         
         this.pool = new Pool({
           host: process.env.POSTGRES_HOST || 'localhost',
@@ -31,7 +31,7 @@ class DatabaseService {
           database: process.env.POSTGRES_DB || '8bp_rewards',
           user: process.env.POSTGRES_USER || 'admin',
           password: process.env.POSTGRES_PASSWORD || '',
-          ssl: process.env.POSTGRES_SSL === 'true' ? { rejectUnauthorized: false } : false
+          ssl: process.env.POSTGRES_SSL === 'true'? { rejectUnauthorized: false } : false
         });
 
         // Test connection
@@ -40,14 +40,14 @@ class DatabaseService {
         client.release();
         
         this.isConnected = true;
-        console.log('✅ Connected to PostgreSQL');
+        console.log('Connected to PostgreSQL');
         return true;
       } else {
-        console.log('⚠️ MongoDB mode not supported in this JavaScript version');
+        console.log('MongoDB mode not supported in this JavaScript version');
         return false;
       }
     } catch (error) {
-      console.error('❌ Database connection failed:', error.message);
+      console.error('Database connection failed:', error.message);
       return false;
     }
   }
@@ -59,9 +59,9 @@ class DatabaseService {
         this.pool = null;
       }
       this.isConnected = false;
-      console.log('🔌 Disconnected from PostgreSQL');
+      console.log('Disconnected from PostgreSQL');
     } catch (error) {
-      console.error('❌ Error disconnecting from database:', error.message);
+      console.error('Error disconnecting from database:', error.message);
     }
   }
 
@@ -109,32 +109,32 @@ class DatabaseService {
 
       if (filter.eightBallPoolId) {
         paramCount++;
-        sql += ` WHERE eight_ball_pool_id = $${paramCount}`;
+        sql += `WHERE eight_ball_pool_id = $${paramCount}`;
         params.push(filter.eightBallPoolId);
       }
 
       if (filter.status) {
         paramCount++;
-        sql += paramCount === 1 ? ' WHERE' : ' AND';
-        sql += ` status = $${paramCount}`;
+        sql += paramCount === 1 ? 'WHERE': 'AND';
+        sql += `status = $${paramCount}`;
         params.push(filter.status);
       }
 
       if (filter.claimedAt && filter.claimedAt.$gte) {
         paramCount++;
-        sql += paramCount === 1 ? ' WHERE' : ' AND';
-        sql += ` claimed_at >= $${paramCount}`;
+        sql += paramCount === 1 ? 'WHERE': 'AND';
+        sql += `claimed_at >= $${paramCount}`;
         params.push(filter.claimedAt.$gte);
       }
 
       if (filter.claimedAt && filter.claimedAt.$lte) {
         paramCount++;
-        sql += paramCount === 1 ? ' WHERE' : ' AND';
-        sql += ` claimed_at <= $${paramCount}`;
+        sql += paramCount === 1 ? 'WHERE': 'AND';
+        sql += `claimed_at <= $${paramCount}`;
         params.push(filter.claimedAt.$lte);
       }
 
-      sql += ' ORDER BY claimed_at DESC';
+      sql += 'ORDER BY claimed_at DESC';
 
       const result = await client.query(sql, params);
       return result.rows.map(row => ({
@@ -145,7 +145,7 @@ class DatabaseService {
         itemsClaimed: Array.isArray(row.items_claimed) ? row.items_claimed : JSON.parse(row.items_claimed || '[]'),
         error: row.error_message,
         claimedAt: row.claimed_at,
-        metadata: typeof row.metadata === 'object' ? row.metadata : JSON.parse(row.metadata || '{}')
+        metadata: typeof row.metadata === 'object'? row.metadata : JSON.parse(row.metadata || '{}')
       }));
     } finally {
       client.release();
@@ -173,10 +173,10 @@ class DatabaseService {
       const logResult = await client.query(
         `
           DELETE FROM log_entries
-          WHERE metadata->>'action' IN ('claim_failed', 'failed_claim')
+          WHERE metadata->>'action'IN ('claim_failed', 'failed_claim')
              OR (
-               metadata->>'action' = 'claim'
-               AND metadata->>'success' = 'false'
+               metadata->>'action'= 'claim'
+               AND metadata->>'success'= 'false'
              )
         `
       );
@@ -188,19 +188,19 @@ class DatabaseService {
             DELETE FROM validation_logs
             WHERE source_module IN ('claimer', 'scheduler', 'first-time-claim')
               AND (
-                validation_result->>'isValid' = 'false'
-                OR validation_result->>'status' = 'failed'
+                validation_result->>'isValid'= 'false'
+                OR validation_result->>'status'= 'failed'
               )
           `
         );
         validationResultCount = validationResult.rowCount ?? 0;
       } catch (validationError) {
-        console.warn('⚠️ Validation logs cleanup skipped:', validationError.message || validationError);
+        console.warn('Validation logs cleanup skipped:', validationError.message || validationError);
       }
 
       await client.query('COMMIT');
 
-      console.log('🧹 Failed claims cleanup complete', {
+      console.log('Failed claims cleanup complete', {
         removedClaimRecords: claimResultCount,
         removedLogEntries: logResultCount,
         removedValidationLogs: validationResultCount
@@ -213,7 +213,7 @@ class DatabaseService {
       };
     } catch (error) {
       await client.query('ROLLBACK');
-      console.error('❌ Failed to cleanup failed claims:', error.message || error);
+      console.error('Failed to cleanup failed claims:', error.message || error);
       throw error;
     } finally {
       client.release();
@@ -233,18 +233,18 @@ class DatabaseService {
 
       if (filter.eightBallPoolId) {
         paramCount++;
-        sql += ` WHERE eight_ball_pool_id = $${paramCount}`;
+        sql += `WHERE eight_ball_pool_id = $${paramCount}`;
         params.push(filter.eightBallPoolId);
       }
 
       if (filter.createdAt && filter.createdAt.$gte) {
         paramCount++;
-        sql += paramCount === 1 ? ' WHERE' : ' AND';
-        sql += ` created_at >= $${paramCount}`;
+        sql += paramCount === 1 ? 'WHERE': 'AND';
+        sql += `created_at >= $${paramCount}`;
         params.push(filter.createdAt.$gte);
       }
 
-      sql += ' ORDER BY created_at DESC';
+      sql += 'ORDER BY created_at DESC';
 
       const result = await client.query(sql, params);
       return result.rows.map(row => ({
@@ -259,7 +259,7 @@ class DatabaseService {
         isActive: row.is_active,
         isBlocked: row.is_blocked,
         blockedReason: row.blocked_reason,
-        metadata: typeof row.metadata === 'object' ? row.metadata : JSON.parse(row.metadata || '{}')
+        metadata: typeof row.metadata === 'object'? row.metadata : JSON.parse(row.metadata || '{}')
       }));
     } finally {
       client.release();
@@ -287,7 +287,7 @@ class DatabaseService {
         isActive: row.is_active,
         isBlocked: row.is_blocked,
         blockedReason: row.blocked_reason,
-        metadata: typeof row.metadata === 'object' ? row.metadata : JSON.parse(row.metadata || '{}')
+        metadata: typeof row.metadata === 'object'? row.metadata : JSON.parse(row.metadata || '{}')
       }));
     } finally {
       client.release();
@@ -356,7 +356,7 @@ class DatabaseService {
       if (result.rowCount > 0) {
         return { success: true };
       } else {
-        return { success: false, error: 'User not found' };
+        return { success: false, error: 'User not found'};
       }
     } finally {
       client.release();
@@ -398,11 +398,11 @@ class DatabaseService {
       ];
       
       const result = await this.pool.query(query, values);
-      console.log(`📝 Invalid user record created: ${invalidUserData.eightBallPoolId}`);
+      console.log(`Invalid user record created: ${invalidUserData.eightBallPoolId}`);
       return result.rows[0];
       
     } catch (error) {
-      console.error('❌ Failed to create invalid user record:', error);
+      console.error('Failed to create invalid user record:', error);
       throw error;
     }
   }
@@ -433,29 +433,7 @@ class DatabaseService {
       return result.rows;
       
     } catch (error) {
-      console.error('❌ Failed to fetch invalid users:', error);
-      throw error;
-    }
-  }
-
-  /**
-   * Update invalid user record
-   */
-  async updateInvalidUser(eightBallPoolId, updates) {
-    if (!this.isConnected) {
-      throw new Error('Database not connected');
-    }
-
-    try {
-      const setClause = Object.keys(updates).map((key, index) => `${key} = $${index + 2}`).join(', ');
-      const query = `UPDATE invalid_users SET ${setClause} WHERE eight_ball_pool_id = $1 RETURNING *`;
-      const values = [eightBallPoolId, ...Object.values(updates)];
-      
-      const result = await this.pool.query(query, values);
-      console.log(`📝 Updated invalid user record: ${eightBallPoolId}`);
-      return result.rows[0];
-    } catch (error) {
-      console.error('❌ Failed to update invalid user:', error.message);
+      console.error('Failed to fetch invalid users:', error);
       throw error;
     }
   }
@@ -494,7 +472,7 @@ class DatabaseService {
       return result.rows[0];
       
     } catch (error) {
-      console.error('❌ Failed to create validation log:', error);
+      console.error('Failed to create validation log:', error);
       throw error;
     }
   }
@@ -525,33 +503,33 @@ class DatabaseService {
       
       if (filters.uniqueId) {
         paramCount++;
-        query += ` AND unique_id = $${paramCount}`;
+        query += `AND unique_id = $${paramCount}`;
         values.push(filters.uniqueId);
       }
       
       if (filters.sourceModule) {
         paramCount++;
-        query += ` AND source_module = $${paramCount}`;
+        query += `AND source_module = $${paramCount}`;
         values.push(filters.sourceModule);
       }
       
       if (filters.startDate) {
         paramCount++;
-        query += ` AND timestamp >= $${paramCount}`;
+        query += `AND timestamp >= $${paramCount}`;
         values.push(filters.startDate);
       }
       
       if (filters.endDate) {
         paramCount++;
-        query += ` AND timestamp <= $${paramCount}`;
+        query += `AND timestamp <= $${paramCount}`;
         values.push(filters.endDate);
       }
       
-      query += ` ORDER BY timestamp DESC`;
+      query += `ORDER BY timestamp DESC`;
       
       if (filters.limit) {
         paramCount++;
-        query += ` LIMIT $${paramCount}`;
+        query += `LIMIT $${paramCount}`;
         values.push(filters.limit);
       }
       
@@ -559,7 +537,7 @@ class DatabaseService {
       return result.rows;
       
     } catch (error) {
-      console.error('❌ Failed to fetch validation logs:', error);
+      console.error('Failed to fetch validation logs:', error);
       throw error;
     }
   }
@@ -586,14 +564,14 @@ class DatabaseService {
           SELECT COUNT(*) as count 
           FROM validation_logs 
           WHERE timestamp >= NOW() - INTERVAL '1 hour'
-          AND validation_result->>'isValid' = 'false'
+          AND validation_result->>'isValid'= 'false'
         `,
         moduleStats: `
           SELECT 
             source_module,
             COUNT(*) as total_attempts,
-            COUNT(CASE WHEN validation_result->>'isValid' = 'true' THEN 1 END) as successes,
-            COUNT(CASE WHEN validation_result->>'isValid' = 'false' THEN 1 END) as failures
+            COUNT(CASE WHEN validation_result->>'isValid'= 'true'THEN 1 END) as successes,
+            COUNT(CASE WHEN validation_result->>'isValid'= 'false'THEN 1 END) as failures
           FROM validation_logs 
           WHERE timestamp >= NOW() - INTERVAL '24 hours'
           GROUP BY source_module
@@ -611,7 +589,7 @@ class DatabaseService {
             results[key] = parseInt(result.rows[0].count);
           }
         } catch (error) {
-          console.error(`❌ Failed to fetch ${key}:`, error);
+          console.error(`Failed to fetch ${key}:`, error);
           results[key] = null;
         }
       }
@@ -619,7 +597,7 @@ class DatabaseService {
       return results;
       
     } catch (error) {
-      console.error('❌ Failed to fetch system health metrics:', error);
+      console.error('Failed to fetch system health metrics:', error);
       throw error;
     }
   }
@@ -639,11 +617,11 @@ class DatabaseService {
       `;
       
       const result = await this.pool.query(query);
-      console.log(`🧹 Cleaned up ${result.rowCount} old validation logs`);
+      console.log(`Cleaned up ${result.rowCount} old validation logs`);
       return result.rowCount;
       
     } catch (error) {
-      console.error('❌ Failed to cleanup validation logs:', error);
+      console.error('Failed to cleanup validation logs:', error);
       throw error;
     }
   }

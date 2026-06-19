@@ -29,10 +29,10 @@ interface ClaimerModule {
 interface ClaimResult {
   eightBallPoolId: string;
   websiteUserId: string;
-  status: 'success' | 'failed' | 'duplicate' | 'module_error';
+  status: 'success'| 'failed'| 'duplicate'| 'module_error';
   itemsClaimed?: string[];
   error?: string;
-  errorType?: 'module_load' | 'claim_execution' | 'duplicate' | 'unknown';
+  errorType?: 'module_load'| 'claim_execution'| 'duplicate'| 'unknown';
 }
 
 interface SchedulerSummary {
@@ -81,7 +81,7 @@ class SchedulerService {
     // Calculate next run time
     this.calculateNextRun();
     
-    logger.info('Scheduler initialized', {
+    logger.info('Scheduler initialised', {
       action: 'scheduler_init',
       schedule: '00:00, 06:00, 12:00, 18:00 UTC',
       screenshotCleanup: '02:00 UTC daily',
@@ -264,7 +264,7 @@ class SchedulerService {
 
       // Create summary with enhanced error context
       // Only count legitimate successes and failures (exclude duplicates and module errors)
-      const legitimateResults = results.filter(r => r.status === 'success' || r.status === 'failed');
+      const legitimateResults = results.filter(r => r.status === 'success'|| r.status === 'failed');
       const summary: SchedulerSummary = {
         timestampUTC: this.lastRun.toISOString(),
         totalAttempted: legitimateResults.length,
@@ -430,14 +430,19 @@ class SchedulerService {
         claimedAt: { $gte: today }
       });
 
-      // If user already has successful claim today, return early as duplicate (not failure)
-      if (existingClaims.length > 0) {
+      // Optional skip: when true (default), avoid re-running the claimer if a success record exists
+      // today. Set SCHEDULER_SKIP_DUPLICATE_PRECHECK=false so runs still execute (e.g. first run
+      // claimed daily rewards but missed Free Daily Cue Piece - DB duplicate save still blocks
+      // double-counting).
+      const skipDuplicatePrecheck = process.env.SCHEDULER_SKIP_DUPLICATE_PRECHECK !== 'false';
+
+      if (skipDuplicatePrecheck && existingClaims.length > 0) {
         logger.info('Scheduler skipping duplicate claim - user already claimed successfully today', {
           action: 'scheduler_skip_duplicate_pre_check',
           eightBallPoolId: registration.eightBallPoolId,
           existingClaimTime: existingClaims[0].claimedAt
         });
-        
+
         return {
           eightBallPoolId: registration.eightBallPoolId,
           websiteUserId: registration.username,
@@ -471,7 +476,7 @@ class SchedulerService {
       return {
         eightBallPoolId: registration.eightBallPoolId,
         websiteUserId: registration.username,
-        status: result.success ? 'success' : 'failed',
+        status: result.success ? 'success': 'failed',
         itemsClaimed: result.success ? result.claimedItems : undefined,
         error: result.success ? undefined : result.error,
         errorType: result.success ? undefined : 'claim_execution'
@@ -509,13 +514,13 @@ class SchedulerService {
       const uniqueErrors = new Set(errorResults.map(r => r.error).filter(Boolean));
       const errorDetails = Array.from(uniqueErrors).slice(0, 3).join('; ');
       
-      const alertMessage = `🚨 Scheduler Module Error Alert\n\n` +
-        `Module load errors detected: ${errorCount}\n` +
-        `This indicates an infrastructure issue (module not found or cannot be loaded).\n` +
-        `Errors: ${errorDetails}${uniqueErrors.size > 3 ? '...' : ''}\n\n` +
-        `Please check:\n` +
-        `- Module file exists at expected location\n` +
-        `- File permissions are correct\n` +
+      const alertMessage = `Scheduler Module Error Alert\n\n`+
+        `Module load errors detected: ${errorCount}\n`+
+        `This indicates an infrastructure issue (module not found or cannot be loaded).\n`+
+        `Errors: ${errorDetails}${uniqueErrors.size > 3 ? '...': ''}\n\n`+
+        `Please check:\n`+
+        `- Module file exists at expected location\n`+
+        `- File permissions are correct\n`+
         `- Build/deployment process completed successfully`;
 
       await this.discordService.sendFailureNotification(alertMessage);
@@ -571,7 +576,7 @@ class SchedulerService {
 
       // If user already has a successful claim today, don't save failed claims or module errors
       // (they already claimed, not a real failure)
-      if (existingClaims.length > 0 && (result.status === 'failed' || result.status === 'module_error')) {
+      if (existingClaims.length > 0 && (result.status === 'failed'|| result.status === 'module_error')) {
         logger.info('Scheduler skipping failed/module error claim - user already has successful claim today', {
           action: 'scheduler_skip_failed_already_claimed',
           eightBallPoolId: registration.eightBallPoolId,
@@ -595,8 +600,8 @@ class SchedulerService {
       }
 
       // Only log legitimate success or failure claims (not duplicates, not module errors)
-      // Map status to database-compatible status ('success' or 'failed')
-      const dbStatus = result.status === 'success' ? 'success' : 'failed';
+      // Map status to database-compatible status ('success'or 'failed')
+      const dbStatus = result.status === 'success'? 'success': 'failed';
       
       const claimData = {
         eightBallPoolId: registration.eightBallPoolId,

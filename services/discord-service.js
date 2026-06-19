@@ -43,12 +43,12 @@ class DiscordService {
 
   setupEventHandlers() {
     this.client.once('clientReady', async () => {
-      console.log('🤖 Discord bot is ready!');
-      console.log(`📋 Logged in as: ${this.client.user.tag}`);
+      console.log('Discord bot is ready!');
+      console.log(`Logged in as: ${this.client.user.tag}`);
       this.isReady = true;
       
       // Set bot status and activity (configurable via environment variable)
-      const botStatus = process.env.DISCORD_BOT_STATUS || 'dnd'; // Default to 'dnd' if not set
+      const botStatus = process.env.DISCORD_BOT_STATUS || 'dnd'; // Default to 'dnd'if not set
       this.client.user.setPresence({
         status: botStatus,
         activities: [{
@@ -56,7 +56,7 @@ class DiscordService {
           type: ActivityType.Watching
         }]
       });
-      console.log(`👁️ Bot status set to ${botStatus.toUpperCase()} - Watching https://8ballpool.website/8bp-rewards/home`);
+      console.log(`Bot status set to ${botStatus.toUpperCase()} - Watching https://8ballpool.website/8bp-rewards/home`);
       
       // Register slash commands
       await this.registerSlashCommands();
@@ -71,10 +71,10 @@ class DiscordService {
       // Commands that are available to all users (not just admins)
       // Public commands: Anyone can use these
       const publicCommands = [
-        'register',      // Anyone can register their account
-        'link-account',  // Anyone can link their Discord to existing account
-        'my-accounts',   // Users can view their own linked accounts
-        'help'           // Everyone should see help
+        'register', // Anyone can register their account
+        'link-account', // Anyone can link their Discord to existing account
+        'my-accounts', // Users can view their own linked accounts
+        'help'// Everyone should see help
       ];
       const isPublicCommand = publicCommands.includes(interaction.commandName);
 
@@ -84,7 +84,7 @@ class DiscordService {
       
       // Only enforce admin check for non-public commands
       if (!isPublicCommand && !isAdmin) {
-        const errorMessage = '❌ Access denied! Only administrators can use this command.';
+        const errorMessage = 'Access denied! Only administrators can use this command.';
         
         if (interaction.inGuild()) {
           return interaction.reply({
@@ -109,26 +109,26 @@ class DiscordService {
           timeoutPromise
         ]);
       } catch (error) {
-        console.error(`❌ Error executing command ${interaction.commandName}:`, error);
-        console.error(`   User: ${interaction.user.tag} (${interaction.user.id})`);
-        console.error(`   Guild: ${interaction.guild?.name || 'DM'} (${interaction.guildId || 'N/A'})`);
-        console.error(`   Error details:`, error.stack || error.message);
+        console.error(`Error executing command ${interaction.commandName}:`, error);
+        console.error(`User: ${interaction.user.tag} (${interaction.user.id})`);
+        console.error(`Guild: ${interaction.guild?.name || 'DM'} (${interaction.guildId || 'N/A'})`);
+        console.error(`Error details:`, error.stack || error.message);
         
         // Check interaction state and respond appropriately
         try {
           if (interaction.replied) {
             // Already replied, cannot send another message
-            console.error('   Interaction already replied to, cannot send error message');
+            console.error('Interaction already replied to, cannot send error message');
           } else if (interaction.deferred) {
             // Deferred but not replied, use editReply or followUp
             await interaction.followUp({ 
-              content: '❌ There was an error while executing this command!', 
+              content: 'There was an error while executing this command!', 
               ephemeral: true
             });
           } else {
             // Not yet replied or deferred, send initial reply
             await interaction.reply({ 
-              content: '❌ There was an error while executing this command!', 
+              content: 'There was an error while executing this command!', 
               ephemeral: true
             });
           }
@@ -139,20 +139,20 @@ class DiscordService {
     });
 
     this.client.on('error', (error) => {
-      console.error('❌ Discord bot error:', error);
+      console.error('Discord bot error:', error);
     });
   }
 
   async login() {
     const token = process.env.DISCORD_TOKEN;
     if (!token) {
-      console.log('⚠️ No Discord token provided, Discord features disabled');
+      console.log('No Discord token provided, Discord features disabled');
       return false;
     }
 
     try {
       // Connect to database first
-      console.log('📊 Connecting to database...');
+      console.log('Connecting to database...');
       await this.dbService.connect();
       
       await this.client.login(token);
@@ -160,7 +160,7 @@ class DiscordService {
       await this.waitForReady();
       return true;
     } catch (error) {
-      console.error('❌ Failed to login to Discord:', error.message);
+      console.error('Failed to login to Discord:', error.message);
       return false;
     }
   }
@@ -207,7 +207,7 @@ class DiscordService {
           
           if (!result.success) {
             return interaction.reply({
-              content: `❌ Failed to register account: ${result.error}`,
+              content: `Failed to register account: ${result.error}`,
               ephemeral: interaction.inGuild()
             });
           }
@@ -222,25 +222,25 @@ class DiscordService {
             const projectRoot = path.join(__dirname);
             const claimScript = path.join(projectRoot, 'first-time-claim.js');
             
-            console.log(`🎁 Triggering first-time claim for ${username} (${eightBallPoolId})`);
+            console.log(`Triggering first-time claim for ${username} (${eightBallPoolId})`);
             
             exec(`cd ${projectRoot} && node ${claimScript} ${eightBallPoolId} "${username}"`, (error, stdout, stderr) => {
               if (error) {
-                console.error(`❌ First-time claim failed for ${username}:`, error.message);
+                console.error(`First-time claim failed for ${username}:`, error.message);
               } else {
-                console.log(`✅ First-time claim completed for ${username}`);
+                console.log(`First-time claim completed for ${username}`);
                 console.log(stdout);
               }
             });
           }
 
           const embed = new EmbedBuilder()
-            .setTitle(result.isNew ? '✅ Account Registered' : '✅ Account Updated')
-            .setDescription(`Successfully ${result.isNew ? 'registered' : 'updated'} your 8 Ball Pool account!${result.isNew ? '\n\n🎁 **First claim triggered!** Your rewards are being claimed now...' : ''}`)
+            .setTitle(result.isNew ? 'Account Registered': 'Account Updated')
+            .setDescription(`Successfully ${result.isNew ? 'registered': 'updated'} your 8 Ball Pool account!${result.isNew ? '\n\n **First claim triggered!** Your rewards are being claimed now...': ''}`)
             .addFields(
-              { name: '🎱 8BP Account ID', value: eightBallPoolId, inline: true },
-              { name: '👤 Username', value: username, inline: true },
-              { name: '📋 Total Registrations', value: `${totalUsers}`, inline: true }
+              { name: '8BP Account ID', value: eightBallPoolId, inline: true },
+              { name: 'Username', value: username, inline: true },
+              { name: 'Total Registrations', value: `${totalUsers}`, inline: true }
             )
             .setColor(0x00FF00)
             .setTimestamp();
@@ -254,14 +254,14 @@ class DiscordService {
               const channel = service.client.channels.cache.get(channelId);
               if (channel && channel.isTextBased()) {
                 const notificationEmbed = new EmbedBuilder()
-                  .setTitle('✅ Account Registered via Discord')
+                  .setTitle('Account Registered via Discord')
                   .setDescription(`A new account has been registered`)
                   .addFields(
-                    { name: '🎱 8BP Account ID', value: eightBallPoolId, inline: true },
-                    { name: '👤 Username', value: username, inline: true },
-                    { name: '👤 Discord User', value: interaction.user.tag, inline: true },
-                    { name: '📋 Total Registrations', value: `${totalUsers}`, inline: true },
-                    { name: '🆕 Status', value: result.isNew ? 'New Registration' : 'Account Updated', inline: true }
+                    { name: '8BP Account ID', value: eightBallPoolId, inline: true },
+                    { name: 'Username', value: username, inline: true },
+                    { name: 'Discord User', value: interaction.user.tag, inline: true },
+                    { name: 'Total Registrations', value: `${totalUsers}`, inline: true },
+                    { name: 'Status', value: result.isNew ? 'New Registration': 'Account Updated', inline: true }
                   )
                   .setColor(0x00FF00)
                   .setTimestamp();
@@ -270,13 +270,13 @@ class DiscordService {
               }
             }
           } catch (notifError) {
-            console.log('⚠️ Failed to send registration notification:', notifError.message);
+            console.log('Failed to send registration notification:', notifError.message);
           }
 
         } catch (error) {
-          console.error('❌ Error in /register command:', error);
+          console.error('Error in /register command:', error);
           await interaction.reply({
-            content: '❌ An error occurred while registering your account. Please try again.',
+            content: 'An error occurred while registering your account. Please try again.',
             ephemeral: interaction.inGuild()
           });
         }
@@ -293,29 +293,29 @@ class DiscordService {
         try {
           await interaction.deferReply({ ephemeral: interaction.inGuild() });
           
-          console.log('📋 /list-accounts command executed');
+          console.log('/list-accounts command executed');
           
           // Check database connection first
           const healthCheck = await service.dbService.healthCheck();
-          console.log('📊 Database health check:', healthCheck);
+          console.log('Database health check:', healthCheck);
           
           if (!healthCheck.connected) {
-            console.log('❌ Database not connected, attempting to reconnect...');
+            console.log('Database not connected, attempting to reconnect...');
             await service.dbService.connect();
           }
           
           const users = await service.dbService.getAllUsers();
-          console.log(`📋 Retrieved ${users.length} users from database`);
+          console.log(`Retrieved ${users.length} users from database`);
           
           if (users.length === 0) {
             return interaction.followUp({
-              content: '📋 No registered accounts found.',
+              content: 'No registered accounts found.',
               ephemeral: interaction.inGuild()
             });
           }
 
           const embed = new EmbedBuilder()
-            .setTitle('📋 Registered Accounts')
+            .setTitle('Registered Accounts')
             .setDescription(`Total registrations: **${users.length}**`)
             .setColor(0x0099FF)
             .setTimestamp();
@@ -325,22 +325,22 @@ class DiscordService {
           displayUsers.forEach((user, index) => {
             embed.addFields({
               name: `${index + 1}. ${user.username}`,
-              value: `🎱 **8BP ID:** ${user.eightBallPoolId}\n📅 **Registered:** ${new Date(user.createdAt).toLocaleDateString()}`,
+              value: `**8BP ID:** ${user.eightBallPoolId}\n **Registered:** ${new Date(user.createdAt).toLocaleDateString()}`,
               inline: true
             });
           });
 
           if (users.length > 25) {
-            embed.setFooter({ text: `Showing first 25 of ${users.length} accounts` });
+            embed.setFooter({ text: `Showing first 25 of ${users.length} accounts`});
           }
 
           await interaction.followUp({ embeds: [embed] });
 
         } catch (error) {
-          console.error('❌ Error in /list-accounts command:', error);
+          console.error('Error in /list-accounts command:', error);
           const errorMessage = interaction.replied || interaction.deferred 
-            ? { content: '❌ An error occurred while fetching accounts. Please try again.', ephemeral: interaction.inGuild() }
-            : { content: '❌ An error occurred while fetching accounts. Please try again.', ephemeral: interaction.inGuild() };
+            ? { content: 'An error occurred while fetching accounts. Please try again.', ephemeral: interaction.inGuild() }
+            : { content: 'An error occurred while fetching accounts. Please try again.', ephemeral: interaction.inGuild() };
           
           if (interaction.replied || interaction.deferred) {
             await interaction.followUp(errorMessage);
@@ -365,13 +365,13 @@ class DiscordService {
           
           if (users.length === 0) {
             return interaction.followUp({
-              content: '📋 No registered accounts found.',
+              content: 'No registered accounts found.',
               ephemeral: interaction.inGuild()
             });
           }
 
           const embed = new EmbedBuilder()
-            .setTitle('🔍 Account Status Check')
+            .setTitle('Account Status Check')
             .setDescription(`Checking status of **${users.length}** accounts...`)
             .setColor(0x0099FF)
             .setTimestamp();
@@ -383,7 +383,7 @@ class DiscordService {
               : 'Never';
             
             statusText += `${index + 1}. **${user.username}** (${user.eightBallPoolId})\n`;
-            statusText += `   📅 Registered: ${new Date(user.createdAt).toLocaleDateString()}\n\n`;
+            statusText += `Registered: ${new Date(user.createdAt).toLocaleDateString()}\n\n`;
           });
 
           embed.setDescription(statusText);
@@ -391,9 +391,9 @@ class DiscordService {
           await interaction.followUp({ embeds: [embed] });
 
         } catch (error) {
-          console.error('❌ Error in /check-accounts command:', error);
+          console.error('Error in /check-accounts command:', error);
           await interaction.followUp({
-            content: '❌ An error occurred while checking accounts. Please try again.',
+            content: 'An error occurred while checking accounts. Please try again.',
             ephemeral: interaction.inGuild()
           });
         }
@@ -437,7 +437,7 @@ class DiscordService {
           // If account doesn't exist, return error with registration options
           if (!existingRegistration) {
             return interaction.followUp({
-              content: `❌ **Account not found**\n\nThe 8 Ball Pool account ID **${eightBallPoolId}** is not registered in our system.\n\n**Please register your account first:**\n• Use \`/register\` command in Discord\n• Or register via website: https://8ballpool.website/8bp-rewards/register\n\nOnce registered, you can use \`/link-account\` to link your Discord account.`,
+              content: `**Account not found**\n\nThe 8 Ball Pool account ID **${eightBallPoolId}** is not registered in our system.\n\n**Please register your account first:**\n• Use \`/register\`command in Discord\n• Or register via website: https://8ballpool.website/8bp-rewards/register\n\nOnce registered, you can use \`/link-account\`to link your Discord account.`,
               ephemeral: interaction.inGuild()
             });
           }
@@ -445,7 +445,7 @@ class DiscordService {
           // Check if account is already linked to a different Discord account
           if (existingRegistration.discord_id && existingRegistration.discord_id !== discordId) {
             return interaction.followUp({
-              content: `❌ **Account already linked**\n\nThis 8 Ball Pool account is already linked to a different Discord account.\n\nIf this is your account, please contact an administrator.`,
+              content: `**Account already linked**\n\nThis 8 Ball Pool account is already linked to a different Discord account.\n\nIf this is your account, please contact an administrator.`,
               ephemeral: interaction.inGuild()
             });
           }
@@ -453,7 +453,7 @@ class DiscordService {
           // Check if already linked to this Discord account
           if (existingRegistration.discord_id === discordId) {
             return interaction.followUp({
-              content: `✅ **Already linked**\n\nYour Discord account is already linked to this 8 Ball Pool account!`,
+              content: `**Already linked**\n\nYour Discord account is already linked to this 8 Ball Pool account!`,
               ephemeral: interaction.inGuild()
             });
           }
@@ -470,11 +470,11 @@ class DiscordService {
           }
 
           const embed = new EmbedBuilder()
-            .setTitle('✅ Account Linked')
+            .setTitle('Account Linked')
             .setDescription(`Successfully linked your Discord account to your 8 Ball Pool account!`)
             .addFields(
-              { name: '🎱 8BP Account ID', value: eightBallPoolId, inline: true },
-              { name: '👤 Username', value: existingRegistration.username || 'Unknown', inline: true }
+              { name: '8BP Account ID', value: eightBallPoolId, inline: true },
+              { name: 'Username', value: existingRegistration.username || 'Unknown', inline: true }
             )
             .setColor(0x00FF00)
             .setTimestamp();
@@ -491,7 +491,7 @@ class DiscordService {
                 await dmChannel.send({ embeds: [embed] });
               }
             } catch (dmError) {
-              console.log('⚠️ Failed to send DM notification (user may have DMs disabled):', dmError.message);
+              console.log('Failed to send DM notification (user may have DMs disabled):', dmError.message);
             }
           } else {
             // Already in DMs, just send the followUp
@@ -499,10 +499,10 @@ class DiscordService {
           }
 
         } catch (error) {
-          console.error('❌ Error in /link-account command:', error);
+          console.error('Error in /link-account command:', error);
           const errorMessage = interaction.replied || interaction.deferred 
-            ? { content: '❌ An error occurred while linking your account. Please try again.', ephemeral: interaction.inGuild() }
-            : { content: '❌ An error occurred while linking your account. Please try again.', ephemeral: interaction.inGuild() };
+            ? { content: 'An error occurred while linking your account. Please try again.', ephemeral: interaction.inGuild() }
+            : { content: 'An error occurred while linking your account. Please try again.', ephemeral: interaction.inGuild() };
           
           if (interaction.replied || interaction.deferred) {
             await interaction.followUp(errorMessage);
@@ -542,14 +542,14 @@ class DiscordService {
 
           if (linkedAccounts.length === 0) {
             return interaction.followUp({
-              content: `❌ **No accounts linked**\n\nYou don't have any 8 Ball Pool accounts linked to your Discord account yet.\n\nUse \`/link-account\` to link an existing account, or \`/register\` to register a new one.`,
+              content: `**No accounts linked**\n\nYou don't have any 8 Ball Pool accounts linked to your Discord account yet.\n\nUse \`/link-account\`to link an existing account, or \`/register\`to register a new one.`,
               ephemeral: interaction.inGuild()
             });
           }
 
           // Create embed with all linked accounts
           const embed = new EmbedBuilder()
-            .setTitle('📋 Your Linked Accounts')
+            .setTitle('Your Linked Accounts')
             .setDescription(`You have **${linkedAccounts.length}** account(s) linked to your Discord account`)
             .setColor(0x0099FF)
             .setTimestamp();
@@ -562,23 +562,23 @@ class DiscordService {
             
             embed.addFields({
               name: `${index + 1}. ${account.username || 'Unknown'}`,
-              value: `🎱 **8BP ID:** ${account.eight_ball_pool_id}\n📅 **Linked:** ${linkedDate}\n✅ **Status:** ${account.is_active ? 'Active' : 'Inactive'}`,
+              value: `**8BP ID:** ${account.eight_ball_pool_id}\n **Linked:** ${linkedDate}\n **Status:** ${account.is_active ? 'Active': 'Inactive'}`,
               inline: false
             });
           });
 
           // Add footer if there are many accounts
           if (linkedAccounts.length > 10) {
-            embed.setFooter({ text: `Showing ${linkedAccounts.length} linked accounts` });
+            embed.setFooter({ text: `Showing ${linkedAccounts.length} linked accounts`});
           }
 
           await interaction.followUp({ embeds: [embed] });
 
         } catch (error) {
-          console.error('❌ Error in /my-accounts command:', error);
+          console.error('Error in /my-accounts command:', error);
           const errorMessage = interaction.replied || interaction.deferred 
-            ? { content: '❌ An error occurred while fetching your accounts. Please try again.', ephemeral: interaction.inGuild() }
-            : { content: '❌ An error occurred while fetching your accounts. Please try again.', ephemeral: interaction.inGuild() };
+            ? { content: 'An error occurred while fetching your accounts. Please try again.', ephemeral: interaction.inGuild() }
+            : { content: 'An error occurred while fetching your accounts. Please try again.', ephemeral: interaction.inGuild() };
           
           if (interaction.replied || interaction.deferred) {
             await interaction.followUp(errorMessage);
@@ -608,17 +608,17 @@ class DiscordService {
           
           if (!result.success) {
             return interaction.reply({
-              content: `❌ Failed to remove registration: ${result.error || 'Registration not found'}`,
+              content: `Failed to remove registration: ${result.error || 'Registration not found'}`,
               ephemeral: interaction.inGuild()
             });
           }
 
           const embed = new EmbedBuilder()
-            .setTitle('🗑️ Registration Removed')
+            .setTitle('Registration Removed')
             .setDescription(`Successfully removed the registration`)
             .addFields(
-              { name: '🎱 8BP Account ID', value: result.user.eightBallPoolId, inline: true },
-              { name: '👤 Username', value: result.user.username, inline: true }
+              { name: '8BP Account ID', value: result.user.eightBallPoolId, inline: true },
+              { name: 'Username', value: result.user.username, inline: true }
             )
             .setColor(0xFF0000)
             .setTimestamp();
@@ -626,9 +626,9 @@ class DiscordService {
           await interaction.reply({ embeds: [embed], ephemeral: interaction.inGuild() });
 
         } catch (error) {
-          console.error('❌ Error in /deregister command:', error);
+          console.error('Error in /deregister command:', error);
           await interaction.reply({
-            content: '❌ An error occurred while removing the registration. Please try again.',
+            content: 'An error occurred while removing the registration. Please try again.',
             ephemeral: interaction.inGuild()
           });
         }
@@ -643,15 +643,15 @@ class DiscordService {
         .setDefaultMemberPermissions(null), // Public command - no permissions required
       async execute(interaction, service) {
         const embed = new EmbedBuilder()
-          .setTitle('🤖 8BP Rewards Bot - Help')
+          .setTitle('8BP Rewards Bot - Help')
           .setDescription('Available commands:')
           .addFields(
-            { name: '📝 Public Commands (Everyone)', value: 'These commands are available to all users:', inline: false },
+            { name: 'Public Commands (Everyone)', value: 'These commands are available to all users:', inline: false },
             { name: '/register', value: 'Register your 8 Ball Pool account for automated rewards', inline: false },
             { name: '/link-account', value: 'Link your Discord account to an existing 8 Ball Pool account', inline: false },
             { name: '/my-accounts', value: 'View all 8 Ball Pool accounts linked to your Discord account', inline: false },
             { name: '/help', value: 'Show this help message', inline: false },
-            { name: '🔧 Admin Commands', value: 'These commands require administrator privileges:', inline: false },
+            { name: 'Admin Commands', value: 'These commands require administrator privileges:', inline: false },
             { name: '/deregister', value: 'Remove an account from the rewards system (Admin only)', inline: false },
             { name: '/list-accounts', value: 'List all registered accounts (Admin only)', inline: false },
             { name: '/check-accounts', value: 'Check the status of all registered accounts (Admin only)', inline: false },
@@ -677,8 +677,8 @@ class DiscordService {
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator), // Admin only
       async execute(interaction, service) {
         const embed = new EmbedBuilder()
-          .setTitle('📚 8BP Rewards System Documentation')
-          .setDescription('## Overview\n\nThe 8 Ball Pool Rewards System automatically claims daily rewards for registered users.\n\n## Features\n\n- 🎯 **Automated Claiming**: Claims rewards every 6 hours (00:00, 06:00, 12:00, 18:00 UTC)\n- 🆔 **Multiple User Support**: Supports multiple registered accounts\n- 📝 **Comprehensive Logging**: All activities are logged\n- 🤖 **Discord Integration**: Notifications and admin commands\n- 🌐 **Web Interface**: Full admin dashboard and user registration\n\n## Registration\n\n1. Visit the website: https://8ballpool.website/8bp-rewards/register\n2. Enter your 8 Ball Pool User ID and username\n3. Your account will be automatically included in the reward claiming schedule\n\n## Admin Commands\n\nAll commands require administrator privileges.\n\n- `/register` - Register a new account\n- `/list-accounts` - List all registered accounts\n- `/check-accounts` - Check account statuses\n- `/deregister` - Remove an account\n- `/help` - Show help information\n- `/server-status` - Check bot server status\n- `/website-status` - Check website status\n\n## Support\n\nFor support, visit: https://8ballpool.website/8bp-rewards/contact')
+          .setTitle('8BP Rewards System Documentation')
+          .setDescription('## Overview\n\nThe 8 Ball Pool Rewards System automatically claims daily rewards for registered users.\n\n## Features\n\n- **Automated Claiming**: Claims rewards every 6 hours (00:00, 06:00, 12:00, 18:00 UTC)\n-  **Multiple User Support**: Supports multiple registered accounts\n- **Comprehensive Logging**: All activities are logged\n- **Discord Integration**: Notifications and admin commands\n- **Web Interface**: Full admin dashboard and user registration\n\n## Registration\n\n1. Visit the website: https://8ballpool.website/8bp-rewards/register\n2. Enter your 8 Ball Pool User ID and username\n3. Your account will be automatically included in the reward claiming schedule\n\n## Admin Commands\n\nAll commands require administrator privileges.\n\n- `/register`- Register a new account\n- `/list-accounts`- List all registered accounts\n- `/check-accounts`- Check account statuses\n- `/deregister`- Remove an account\n- `/help`- Show help information\n- `/server-status`- Check bot server status\n- `/website-status`- Check website status\n\n## Support\n\nFor support, visit: https://8ballpool.website/8bp-rewards/contact')
           .setColor(0x0099FF)
           .setTimestamp();
 
@@ -698,14 +698,14 @@ class DiscordService {
           const memoryUsage = process.memoryUsage();
           
           const embed = new EmbedBuilder()
-            .setTitle('🖥️ Discord Bot Server Status')
+            .setTitle('Discord Bot Server Status')
             .addFields(
-              { name: '🟢 Status', value: 'Online', inline: true },
-              { name: '⏱️ Uptime', value: `${Math.floor(uptime / 3600)}h ${Math.floor((uptime % 3600) / 60)}m`, inline: true },
-              { name: '💾 Memory', value: `${Math.round(memoryUsage.heapUsed / 1024 / 1024)} MB`, inline: true },
-              { name: '📊 Node.js', value: process.version, inline: true },
-              { name: '🖥️ Platform', value: process.platform, inline: true },
-              { name: '🆔 Bot ID', value: service.client.user.id, inline: true }
+              { name: 'Status', value: 'Online', inline: true },
+              { name: 'Uptime', value: `${Math.floor(uptime / 3600)}h ${Math.floor((uptime % 3600) / 60)}m`, inline: true },
+              { name: 'Memory', value: `${Math.round(memoryUsage.heapUsed / 1024 / 1024)} MB`, inline: true },
+              { name: 'Node.js', value: process.version, inline: true },
+              { name: 'Platform', value: process.platform, inline: true },
+              { name: 'Bot ID', value: service.client.user.id, inline: true }
             )
             .setColor(0x00FF00)
             .setTimestamp();
@@ -713,9 +713,9 @@ class DiscordService {
           await interaction.reply({ embeds: [embed], ephemeral: interaction.inGuild() });
 
         } catch (error) {
-          console.error('❌ Error in /server-status command:', error);
+          console.error('Error in /server-status command:', error);
           await interaction.reply({
-            content: '❌ An error occurred while checking server status.',
+            content: 'An error occurred while checking server status.',
             ephemeral: interaction.inGuild()
           });
         }
@@ -735,7 +735,7 @@ class DiscordService {
           const baseUrl = process.env.PUBLIC_URL || 'https://8ballpool.website/8bp-rewards';
           
           // Check backend health
-          let backendStatus = '❌ Unknown';
+          let backendStatus = 'Unknown';
           let backendResponseTime = 'N/A';
           
           try {
@@ -744,36 +744,36 @@ class DiscordService {
             const responseTime = Date.now() - startTime;
             
             if (response.status === 200) {
-              backendStatus = '✅ Online';
+              backendStatus = 'Online';
               backendResponseTime = `${responseTime}ms`;
             }
           } catch (error) {
-            backendStatus = '❌ Offline';
+            backendStatus = 'Offline';
           }
 
           // Check database
           const dbHealth = await service.dbService.healthCheck();
-          const dbStatus = dbHealth.connected ? '✅ Connected' : '❌ Disconnected';
+          const dbStatus = dbHealth.connected ? 'Connected': 'Disconnected';
 
           const embed = new EmbedBuilder()
-            .setTitle('🌐 Website & Backend Status')
+            .setTitle('Website & Backend Status')
             .addFields(
-              { name: '🌐 Website', value: '✅ Online', inline: true },
-              { name: '🔧 Backend API', value: backendStatus, inline: true },
-              { name: '📊 Database', value: dbStatus, inline: true },
-              { name: '⏱️ Response Time', value: backendResponseTime, inline: true },
-              { name: '👥 Registered Users', value: `${dbHealth.userCount || 0}`, inline: true },
-              { name: '🔗 Website URL', value: baseUrl, inline: false }
+              { name: 'Website', value: 'Online', inline: true },
+              { name: 'Backend API', value: backendStatus, inline: true },
+              { name: 'Database', value: dbStatus, inline: true },
+              { name: 'Response Time', value: backendResponseTime, inline: true },
+              { name: 'Registered Users', value: `${dbHealth.userCount || 0}`, inline: true },
+              { name: 'Website URL', value: baseUrl, inline: false }
             )
-            .setColor(backendStatus.includes('✅') ? 0x00FF00 : 0xFF0000)
+            .setColor(backendStatus.includes('') ? 0x00FF00 : 0xFF0000)
             .setTimestamp();
 
           await interaction.followUp({ embeds: [embed] });
 
         } catch (error) {
-          console.error('❌ Error in /website-status command:', error);
+          console.error('Error in /website-status command:', error);
           await interaction.followUp({
-            content: '❌ An error occurred while checking website status.',
+            content: 'An error occurred while checking website status.',
             ephemeral: interaction.inGuild()
           });
         }
@@ -788,7 +788,7 @@ class DiscordService {
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator), // Admin only
       async execute(interaction, service) {
         const sent = await interaction.reply({ 
-          content: '🏓 Pinging...', 
+          content: 'Pinging...', 
           fetchReply: true,
           ephemeral: interaction.inGuild()
         });
@@ -797,10 +797,10 @@ class DiscordService {
         const apiLatency = Math.round(service.client.ws.ping);
 
         const embed = new EmbedBuilder()
-          .setTitle('🏓 Discord Bot Ping')
+          .setTitle('Discord Bot Ping')
           .addFields(
-            { name: '📡 Bot Latency', value: `${latency}ms`, inline: true },
-            { name: '🌐 API Latency', value: `${apiLatency}ms`, inline: true }
+            { name: 'Bot Latency', value: `${latency}ms`, inline: true },
+            { name: 'API Latency', value: `${apiLatency}ms`, inline: true }
           )
           .setColor(0x00FF00)
           .setTimestamp();
@@ -826,12 +826,12 @@ class DiscordService {
           const responseTime = Date.now() - startTime;
 
           const embed = new EmbedBuilder()
-            .setTitle('🏓 Website Ping')
+            .setTitle('Website Ping')
             .addFields(
-              { name: '🌐 Website', value: baseUrl, inline: false },
-              { name: '⏱️ Response Time', value: `${responseTime}ms`, inline: true },
-              { name: '📊 Status Code', value: `${response.status}`, inline: true },
-              { name: '🟢 Status', value: 'Online', inline: true }
+              { name: 'Website', value: baseUrl, inline: false },
+              { name: 'Response Time', value: `${responseTime}ms`, inline: true },
+              { name: 'Status Code', value: `${response.status}`, inline: true },
+              { name: 'Status', value: 'Online', inline: true }
             )
             .setColor(0x00FF00)
             .setTimestamp();
@@ -840,11 +840,11 @@ class DiscordService {
 
         } catch (error) {
           const embed = new EmbedBuilder()
-            .setTitle('🏓 Website Ping')
+            .setTitle('Website Ping')
             .addFields(
-              { name: '🌐 Website', value: process.env.PUBLIC_URL || 'https://8ballpool.website/8bp-rewards', inline: false },
-              { name: '⏱️ Response Time', value: 'Timeout', inline: true },
-              { name: '📊 Status', value: '❌ Offline', inline: true }
+              { name: 'Website', value: process.env.PUBLIC_URL || 'https://8ballpool.website/8bp-rewards', inline: false },
+              { name: 'Response Time', value: 'Timeout', inline: true },
+              { name: 'Status', value: 'Offline', inline: true }
             )
             .setColor(0xFF0000)
             .setTimestamp();
@@ -863,7 +863,7 @@ class DiscordService {
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator) // Admin only
         .addStringOption(option =>
           option.setName('amount')
-            .setDescription('Messages to delete (1-100) or "all"/"ALL" for all. Default: 100.')
+            .setDescription('Messages to delete (1-100) or "all"/"ALL"for all. Default: 100.')
             .setRequired(false))
         .addUserOption(option =>
           option.setName('user')
@@ -891,7 +891,7 @@ class DiscordService {
         }
         
         try {
-          console.log(`🗑️ /clear command executed by ${interaction.user.tag} in ${interaction.inGuild() ? 'guild' : 'DM'}`);
+          console.log(`/clear command executed by ${interaction.user.tag} in ${interaction.inGuild() ? 'guild': 'DM'}`);
           
           // Defer reply first to prevent timeout
           await interaction.deferReply({ 
@@ -901,12 +901,12 @@ class DiscordService {
           // If executed in DMs, show limitation message
           if (!interaction.inGuild()) {
             return interaction.followUp({
-              content: `❌ **Discord Bot Limitation**\n\n` +
-                      `Bots cannot delete messages in Direct Messages due to Discord's API restrictions.\n\n` +
-                      `**Solutions:**\n` +
-                      `• Use \`/clear\` in a server channel (requires "Manage Messages" permission)\n` +
-                      `• Manually delete bot messages in this DM\n` +
-                      `• Use \`/clear user:@username\` in a server channel to clear someone's DMs\n\n` +
+              content: `**Discord Bot Limitation**\n\n`+
+                      `Bots cannot delete messages in Direct Messages due to Discord's API restrictions.\n\n`+
+                      `**Solutions:**\n`+
+                      `• Use \`/clear\`in a server channel (requires "Manage Messages"permission)\n`+
+                      `• Manually delete bot messages in this DM\n`+
+                      `• Use \`/clear user:@username\`in a server channel to clear someone's DMs\n\n`+
                       `*This is a Discord platform limitation, not a bot issue.*`,
               flags: 64 // EPHEMERAL
             });
@@ -915,7 +915,7 @@ class DiscordService {
           // Check permissions for server channels
           if (!interaction.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
             return interaction.followUp({
-              content: '❌ You need the "Manage Messages" permission to use this command.',
+              content: 'You need the "Manage Messages"permission to use this command.',
               flags: 64 // EPHEMERAL
             });
           }
@@ -924,14 +924,14 @@ class DiscordService {
           const channel = interaction.channel;
           if (!channel) {
             return interaction.followUp({
-              content: '❌ Unable to access channel. Please try again.',
+              content: 'Unable to access channel. Please try again.',
               flags: 64 // EPHEMERAL
             });
           }
           
           if (!channel.messages) {
             return interaction.followUp({
-              content: '❌ Unable to access message history in this channel.',
+              content: 'Unable to access message history in this channel.',
               flags: 64 // EPHEMERAL
             });
           }
@@ -939,14 +939,14 @@ class DiscordService {
           if (targetUser) {
             // Clear specified user's DMs
             try {
-              console.log(`🗑️ Clearing DMs for user: ${targetUser.tag}${clearAll ? ' (ALL messages)' : ` (${amount} messages)`}`);
+              console.log(`Clearing DMs for user: ${targetUser.tag}${clearAll ? '(ALL messages)': `(${amount} messages)`}`);
               
               // Get the target user's DM channel
               const dmChannel = await targetUser.createDM();
               
               if (!dmChannel) {
                 return interaction.followUp({
-                  content: `❌ Unable to access ${targetUser.tag}'s DM channel.`,
+                  content: `Unable to access ${targetUser.tag}'s DM channel.`,
                   flags: 64 // EPHEMERAL
                 });
               }
@@ -1002,26 +1002,26 @@ class DiscordService {
               
               if (totalDeleted === 0) {
                 return interaction.followUp({
-                  content: `❌ No bot messages found in ${targetUser.tag}'s DMs.`,
+                  content: `No bot messages found in ${targetUser.tag}'s DMs.`,
                   flags: 64 // EPHEMERAL
                 });
               }
               
               await interaction.followUp({
-                content: `✅ Deleted ${totalDeleted} bot message${totalDeleted !== 1 ? 's' : ''} from ${targetUser.tag}'s DMs.`,
+                content: `Deleted ${totalDeleted} bot message${totalDeleted !== 1 ? 's': ''} from ${targetUser.tag}'s DMs.`,
                 flags: 64 // EPHEMERAL
               });
               
             } catch (dmError) {
               console.error('DM clearing error:', dmError);
               return interaction.followUp({
-                content: `❌ Unable to clear ${targetUser.tag}'s DMs. Please try again later.`,
+                content: `Unable to clear ${targetUser.tag}'s DMs. Please try again later.`,
                 flags: 64 // EPHEMERAL
               });
             }
           } else {
             // Clear current channel
-            console.log(`🗑️ Clearing current channel: ${channel.name}${clearAll ? ' (ALL messages)' : ` (${amount} messages)`}`);
+            console.log(`Clearing current channel: ${channel.name}${clearAll ? '(ALL messages)': `(${amount} messages)`}`);
             
             let totalDeleted = 0;
             let hasMore = true;
@@ -1074,34 +1074,34 @@ class DiscordService {
             
             if (totalDeleted === 0) {
               return interaction.followUp({
-                content: '❌ No bot messages found to delete in this channel.',
+                content: 'No bot messages found to delete in this channel.',
                 flags: 64 // EPHEMERAL
               });
             }
             
             await interaction.followUp({
-              content: `✅ Deleted ${totalDeleted} bot message${totalDeleted !== 1 ? 's' : ''} in this channel.`,
+              content: `Deleted ${totalDeleted} bot message${totalDeleted !== 1 ? 's': ''} in this channel.`,
               flags: 64 // EPHEMERAL
             });
           }
           
         } catch (error) {
-          console.error('❌ Error in /clear command:', error);
+          console.error('Error in /clear command:', error);
           
           try {
             if (interaction.replied || interaction.deferred) {
               await interaction.followUp({
-                content: '❌ An error occurred while deleting messages.',
+                content: 'An error occurred while deleting messages.',
                 flags: 64 // EPHEMERAL
               });
             } else {
               await interaction.reply({
-                content: '❌ An error occurred while deleting messages.',
+                content: 'An error occurred while deleting messages.',
                 ephemeral: interaction.inGuild()
               });
             }
           } catch (replyError) {
-            console.error('❌ Failed to send error message:', replyError);
+            console.error('Failed to send error message:', replyError);
           }
         }
       }
@@ -1119,7 +1119,7 @@ class DiscordService {
         
         if (!isAdmin) {
           return interaction.reply({
-            content: '❌ Only administrators can use this command.',
+            content: 'Only administrators can use this command.',
             ephemeral: interaction.inGuild()
           });
         }
@@ -1127,14 +1127,14 @@ class DiscordService {
         try {
           await interaction.deferReply({ ephemeral: interaction.inGuild() });
           
-          console.log(`🗑️ /dm-rm-rf command executed by ${interaction.user.tag}`);
+          console.log(`/dm-rm-rf command executed by ${interaction.user.tag}`);
           
           // Get all DM channels the bot has access to
           const dmChannels = service.client.channels.cache.filter(channel => channel.isDMBased());
           
           if (dmChannels.size === 0) {
             return interaction.followUp({
-              content: '✅ No DM channels found. All DMs are already clean.',
+              content: 'No DM channels found. All DMs are already clean.',
               ephemeral: interaction.inGuild()
             });
           }
@@ -1202,7 +1202,7 @@ class DiscordService {
           }
           
           const embed = new EmbedBuilder()
-            .setTitle('✅ DM Cleanup Complete')
+            .setTitle('DM Cleanup Complete')
             .setDescription(`Deleted all bot messages from all DM channels`)
             .addFields(
               { name: 'DM Channels Processed', value: `${totalChannels}`, inline: true },
@@ -1215,22 +1215,22 @@ class DiscordService {
           await interaction.followUp({ embeds: [embed], ephemeral: interaction.inGuild() });
           
         } catch (error) {
-          console.error('❌ Error in /dm-rm-rf command:', error);
+          console.error('Error in /dm-rm-rf command:', error);
           
           try {
             if (interaction.replied || interaction.deferred) {
               await interaction.followUp({
-                content: '❌ An error occurred while deleting DM messages.',
+                content: 'An error occurred while deleting DM messages.',
                 ephemeral: interaction.inGuild()
               });
             } else {
               await interaction.reply({
-                content: '❌ An error occurred while deleting DM messages.',
+                content: 'An error occurred while deleting DM messages.',
                 ephemeral: interaction.inGuild()
               });
             }
           } catch (replyError) {
-            console.error('❌ Failed to send error message:', replyError);
+            console.error('Failed to send error message:', replyError);
           }
         }
       }
@@ -1257,8 +1257,8 @@ class DiscordService {
     try {
       const commands = Array.from(this.commands.values()).map(cmd => cmd.data.toJSON());
       
-      console.log(`📝 Registering ${commands.length} slash commands...`);
-      console.log(`   Commands: ${commands.map(c => c.name).join(', ')}`);
+      console.log(`Registering ${commands.length} slash commands...`);
+      console.log(`Commands: ${commands.map(c => c.name).join(', ')}`);
       
       // Register to specific guild if DISCORD_GUILD_ID is set (appears immediately)
       const guildId = process.env.DISCORD_GUILD_ID;
@@ -1271,41 +1271,41 @@ class DiscordService {
           let guild = this.client.guilds.cache.get(guildId);
           
           if (!guild) {
-            console.log(`🔍 Guild ${guildId} not in cache, fetching...`);
+            console.log(`Guild ${guildId} not in cache, fetching...`);
             // Try fetching the guild
             try {
               guild = await this.client.guilds.fetch(guildId);
             } catch (fetchError) {
-              console.log(`⚠️ Could not fetch guild ${guildId}: ${fetchError.message}`);
+              console.log(`Could not fetch guild ${guildId}: ${fetchError.message}`);
               guild = null;
             }
           }
           
           if (guild) {
             // Use set() which intelligently updates commands without full deletion
-            console.log(`🔄 Updating guild commands for: ${guild.name} (${guildId})`);
+            console.log(`Updating guild commands for: ${guild.name} (${guildId})`);
             await guild.commands.set(commands);
-            console.log(`✅ Registered ${commands.length} slash commands to guild instantly`);
+            console.log(`Registered ${commands.length} slash commands to guild instantly`);
           } else {
-            console.log(`⚠️ Guild ${guildId} not found or bot is not a member`);
+            console.log(`Guild ${guildId} not found or bot is not a member`);
             const availableGuilds = Array.from(this.client.guilds.cache.values());
             if (availableGuilds.length > 0) {
-              console.log(`📋 Bot is a member of these guilds:`);
+              console.log(`Bot is a member of these guilds:`);
               availableGuilds.forEach(g => {
-                console.log(`   - ${g.name} (${g.id})`);
+                console.log(`- ${g.name} (${g.id})`);
               });
             } else {
-              console.log(`📋 Bot is not a member of any guilds`);
+              console.log(`Bot is not a member of any guilds`);
             }
-            console.log(`💡 Tip: Make sure the bot is invited to the guild with ID ${guildId}`);
+            console.log(`Tip: Make sure the bot is invited to the guild with ID ${guildId}`);
           }
         } catch (guildError) {
-          console.error(`❌ Failed to register commands to guild: ${guildError.message}`);
+          console.error(`Failed to register commands to guild: ${guildError.message}`);
           const availableGuilds = Array.from(this.client.guilds.cache.values());
           if (availableGuilds.length > 0) {
-            console.log(`📋 Bot is a member of these guilds:`);
+            console.log(`Bot is a member of these guilds:`);
             availableGuilds.forEach(g => {
-              console.log(`   - ${g.name} (${g.id})`);
+              console.log(`- ${g.name} (${g.id})`);
             });
           }
         }
@@ -1313,17 +1313,17 @@ class DiscordService {
       
       // Register commands globally (takes up to 1 hour to appear)
       // Use set() which intelligently updates commands
-      console.log(`🌐 Registering commands globally (may take up to 1 hour to propagate)...`);
+      console.log(`Registering commands globally (may take up to 1 hour to propagate)...`);
       await this.client.application.commands.set(commands);
-      console.log(`✅ Registered ${commands.length} slash commands globally`);
+      console.log(`Registered ${commands.length} slash commands globally`);
       
       if (!guildId) {
-        console.log(`⚠️ DISCORD_GUILD_ID not set, commands will only be registered globally (may take up to 1 hour to appear)`);
+        console.log(`DISCORD_GUILD_ID not set, commands will only be registered globally (may take up to 1 hour to appear)`);
       }
       
-      console.log(`✅ Command registration complete!`);
+      console.log(`Command registration complete!`);
     } catch (error) {
-      console.error('❌ Failed to register slash commands:', error);
+      console.error('Failed to register slash commands:', error);
       throw error;
     }
   }
@@ -1331,21 +1331,21 @@ class DiscordService {
   // Change bot status (called from website API)
   async changeBotStatus(status) {
     if (!this.isReady) {
-      console.log('⚠️ Discord bot not ready, cannot change status');
-      return { success: false, error: 'Bot not ready' };
+      console.log('Discord bot not ready, cannot change status');
+      return { success: false, error: 'Bot not ready'};
     }
 
     try {
       // Validate status
       const validStatuses = ['online', 'idle', 'dnd', 'invisible'];
       if (!validStatuses.includes(status)) {
-        return { success: false, error: 'Invalid status. Must be: online, idle, dnd, or invisible' };
+        return { success: false, error: 'Invalid status. Must be: online, idle, dnd, or invisible'};
       }
 
       // Convert invisible to dnd since Discord doesn't allow invisible for bots
-      const actualStatus = status === 'invisible' ? 'dnd' : status;
+      const actualStatus = status === 'invisible'? 'dnd': status;
       
-      console.log(`🔄 Changing bot status to: ${actualStatus} (requested: ${status})`);
+      console.log(`Changing bot status to: ${actualStatus} (requested: ${status})`);
       
       // Update environment variable
       process.env.DISCORD_BOT_STATUS = actualStatus;
@@ -1359,7 +1359,7 @@ class DiscordService {
         }]
       });
       
-      console.log(`✅ Bot status changed to: ${actualStatus}`);
+      console.log(`Bot status changed to: ${actualStatus}`);
       
       return { 
         success: true, 
@@ -1369,7 +1369,7 @@ class DiscordService {
       };
       
     } catch (error) {
-      console.error('❌ Error changing bot status:', error);
+      console.error('Error changing bot status:', error);
       return { 
         success: false, 
         error: error.message 
@@ -1383,17 +1383,17 @@ class DiscordService {
       if (enabled) {
         // Enable bot - try to login if not already connected
         if (!this.isReady) {
-          console.log('🔄 Bot is disabled, attempting to enable...');
+          console.log('Bot is disabled, attempting to enable...');
           const loginResult = await this.login();
           if (loginResult) {
-            console.log('✅ Bot enabled successfully');
+            console.log('Bot enabled successfully');
             return { 
               success: true, 
               enabled: true,
               message: 'Bot enabled successfully'
             };
           } else {
-            console.log('⚠️ Discord login failed - likely rate limited');
+            console.log('Discord login failed - likely rate limited');
             return { 
               success: false, 
               error: 'Discord API rate limit reached. Bot will auto-retry when limit resets.',
@@ -1401,7 +1401,7 @@ class DiscordService {
             };
           }
         } else {
-          console.log('✅ Bot is already enabled');
+          console.log('Bot is already enabled');
           return { 
             success: true, 
             enabled: true,
@@ -1411,16 +1411,16 @@ class DiscordService {
       } else {
         // Disable bot - logout from Discord
         if (this.isReady) {
-          console.log('🔄 Disabling bot...');
+          console.log('Disabling bot...');
           await this.logout();
-          console.log('✅ Bot disabled successfully');
+          console.log('Bot disabled successfully');
           return { 
             success: true, 
             enabled: false,
             message: 'Bot disabled successfully'
           };
         } else {
-          console.log('✅ Bot is already disabled');
+          console.log('Bot is already disabled');
           return { 
             success: true, 
             enabled: false,
@@ -1429,7 +1429,7 @@ class DiscordService {
         }
       }
     } catch (error) {
-      console.error('❌ Error toggling bot:', error);
+      console.error('Error toggling bot:', error);
       return { 
         success: false, 
         error: error.message 
@@ -1464,7 +1464,7 @@ class DiscordService {
         message: 'Bot is online and ready'
       };
     } catch (error) {
-      console.error('❌ Error getting bot status:', error);
+      console.error('Error getting bot status:', error);
       return { 
         success: true, 
         currentStatus: 'offline',
@@ -1514,18 +1514,18 @@ class DiscordService {
             // Tiny delay to avoid hitting rate limits
             await new Promise(resolve => setTimeout(resolve, 200));
           } catch (deleteError) {
-            console.log(`⚠️ Failed to delete old DM message for ${bpAccountId}: ${deleteError.message}`);
+            console.log(`Failed to delete old DM message for ${bpAccountId}: ${deleteError.message}`);
           }
         }
       }
 
       if (deletedCount > 0) {
-        console.log(`🧹 Tidied ${deletedCount} old DM screenshot message(s) for account ${bpAccountId}`);
+        console.log(`Tidied ${deletedCount} old DM screenshot message(s) for account ${bpAccountId}`);
       }
 
       return deletedCount;
     } catch (error) {
-      console.log(`⚠️ Could not tidy DM screenshots for ${bpAccountId}: ${error.message}`);
+      console.log(`Could not tidy DM screenshots for ${bpAccountId}: ${error.message}`);
       return 0;
     }
   }
@@ -1533,7 +1533,7 @@ class DiscordService {
   // Send confirmation message with screenshot to Discord
   async sendConfirmation(bpAccountId, imagePath, claimedItems = []) {
     if (!this.isReady) {
-      console.log('⚠️ Discord bot not ready, skipping confirmation');
+      console.log('Discord bot not ready, skipping confirmation');
       return false;
     }
 
@@ -1541,7 +1541,7 @@ class DiscordService {
       // Rate limiting check
       const now = Date.now();
       if (now - this.lastMessageTime < this.minMessageInterval) {
-        console.log(`⏳ Rate limiting: waiting ${this.minMessageInterval - (now - this.lastMessageTime)}ms before sending next message`);
+        console.log(`Rate limiting: waiting ${this.minMessageInterval - (now - this.lastMessageTime)}ms before sending next message`);
         await new Promise(resolve => setTimeout(resolve, this.minMessageInterval - (now - this.lastMessageTime)));
       }
 
@@ -1562,7 +1562,7 @@ class DiscordService {
         const lastSentTime = this.sentMessages.get(messageKey);
         if (lastSentTime > twoMinutesAgo) {
           const secondsAgo = Math.floor((Date.now() - lastSentTime) / 1000);
-          console.log(`⏭️ Duplicate message prevented (memory check) for user ${bpAccountId} - message sent ${secondsAgo}s ago`);
+          console.log(`Duplicate message prevented (memory check) for user ${bpAccountId} - message sent ${secondsAgo}s ago`);
           return false;
         } else {
           // Clear old entry if it's been more than 2 minutes (allow new claims)
@@ -1575,7 +1575,7 @@ class DiscordService {
       const user = users.find(u => u.eightBallPoolId === bpAccountId);
       
       if (!user) {
-        console.log(`⚠️ No user found for 8BP account: ${bpAccountId}`);
+        console.log(`No user found for 8BP account: ${bpAccountId}`);
         return false;
       }
 
@@ -1592,14 +1592,14 @@ class DiscordService {
       
       // Create confirmation message with embedded image
       const embed = new EmbedBuilder()
-        .setTitle('🎱 8 BALL POOL REWARD CLAIMED')
+        .setTitle('8 BALL POOL REWARD CLAIMED')
         .setDescription(`**${username}** has successfully claimed their rewards!`)
         .addFields(
-          { name: '🎱 Account ID', value: bpAccountId, inline: true },
-          { name: '👤 User', value: username, inline: true },
-          { name: '📦 Items Claimed', value: claimedItems.length > 0 ? claimedItems.join(', ') : 'Various rewards', inline: false },
-          { name: '⏰ Claimed At', value: new Date().toLocaleString(), inline: true },
-          { name: '📊 Status', value: 'Successfully claimed', inline: true }
+          { name: 'Account ID', value: bpAccountId, inline: true },
+          { name: 'User', value: username, inline: true },
+          { name: 'Items Claimed', value: claimedItems.length > 0 ? claimedItems.join(', ') : 'Various rewards', inline: false },
+          { name: 'Claimed At', value: new Date().toLocaleString(), inline: true },
+          { name: 'Status', value: 'Successfully claimed', inline: true }
         )
         .setColor(0xFFD700) // Gold color to match the banner
         .setTimestamp();
@@ -1620,12 +1620,12 @@ class DiscordService {
           }
           
           await channel.send(messageOptions);
-          console.log(`✅ Confirmation sent to rewards channel for ${username} (${bpAccountId})`);
+          console.log(`Confirmation sent to rewards channel for ${username} (${bpAccountId})`);
           
           // Mark message as sent and update timestamp
           this.sentMessages.set(messageKey, now);
           this.lastMessageTime = now;
-          console.log(`✅ Discord message sent and marked as sent for user ${bpAccountId}`);
+          console.log(`Discord message sent and marked as sent for user ${bpAccountId}`);
         }
       }
 
@@ -1645,22 +1645,22 @@ class DiscordService {
             }
             
             await userObj.send(dmOptions);
-            console.log(`📩 DM sent to admin: ${username}`);
+            console.log(`DM sent to admin: ${username}`);
           }
         } catch (dmError) {
-          console.log(`⚠️ Could not send DM to ${username}: ${dmError.message}`);
+          console.log(`Could not send DM to ${username}: ${dmError.message}`);
         }
       }
 
       // Keep screenshots for website display - don't clean up automatically
       if (imagePath && require('fs').existsSync(imagePath)) {
-        console.log(`📸 Screenshot saved for website: ${imagePath}`);
+        console.log(`Screenshot saved for website: ${imagePath}`);
       }
 
       return true;
 
     } catch (error) {
-      console.error('❌ Error sending Discord confirmation:', error.message);
+      console.error('Error sending Discord confirmation:', error.message);
       return false;
     }
   }
@@ -1679,15 +1679,8 @@ class DiscordService {
     }
     
     if (cleanedCount > 0) {
-      console.log(`🧹 Cleaned up ${cleanedCount} old Discord message records`);
+      console.log(`Cleaned up ${cleanedCount} old Discord message records`);
     }
-  }
-
-  // Clear all sent message records (useful for testing or manual reset)
-  clearSentMessages() {
-    const count = this.sentMessages.size;
-    this.sentMessages.clear();
-    console.log(`🧹 Cleared ${count} Discord message records`);
   }
 
   /**
@@ -1699,17 +1692,17 @@ class DiscordService {
       // Use REWARDS_CHANNEL_ID from environment variables
       const channelId = process.env.REWARDS_CHANNEL_ID;
       if (!channelId) {
-        console.log('⚠️ REWARDS_CHANNEL_ID not configured in .env, skipping message cleanup');
+        console.log('REWARDS_CHANNEL_ID not configured in .env, skipping message cleanup');
         return;
       }
 
       const channel = this.client.channels.cache.get(channelId);
       if (!channel || !channel.isTextBased()) {
-        console.log(`⚠️ Channel ${channelId} not found or not a text channel`);
+        console.log(`Channel ${channelId} not found or not a text channel`);
         return;
       }
 
-      console.log(`🧹 Starting cleanup of old bot messages in rewards channel...`);
+      console.log(`Starting cleanup of old bot messages in rewards channel...`);
       
       // Get the bot's user ID
       const botUserId = this.client.user.id;
@@ -1752,16 +1745,16 @@ class DiscordService {
             try {
               await channel.bulkDelete(recentMessages.map(msg => msg.id));
               deletedCount += recentMessages.length;
-              console.log(`✅ Bulk deleted ${recentMessages.length} recent bot messages`);
+              console.log(`Bulk deleted ${recentMessages.length} recent bot messages`);
             } catch (bulkError) {
-              console.log(`⚠️ Bulk delete failed, trying individual deletes: ${bulkError.message}`);
+              console.log(`Bulk delete failed, trying individual deletes: ${bulkError.message}`);
               // Fall back to individual deletes
               for (const msg of recentMessages) {
                 try {
                   await msg.delete();
                   deletedCount++;
                 } catch (deleteError) {
-                  console.log(`⚠️ Failed to delete message ${msg.id}: ${deleteError.message}`);
+                  console.log(`Failed to delete message ${msg.id}: ${deleteError.message}`);
                 }
               }
             }
@@ -1771,7 +1764,7 @@ class DiscordService {
               await recentMessages[0].delete();
               deletedCount++;
             } catch (deleteError) {
-              console.log(`⚠️ Failed to delete message ${recentMessages[0].id}: ${deleteError.message}`);
+              console.log(`Failed to delete message ${recentMessages[0].id}: ${deleteError.message}`);
             }
           }
 
@@ -1781,7 +1774,7 @@ class DiscordService {
               await msg.delete();
               deletedCount++;
             } catch (deleteError) {
-              console.log(`⚠️ Failed to delete old message ${msg.id}: ${deleteError.message}`);
+              console.log(`Failed to delete old message ${msg.id}: ${deleteError.message}`);
             }
           }
         }
@@ -1794,28 +1787,18 @@ class DiscordService {
         await new Promise(resolve => setTimeout(resolve, 1000));
       }
 
-      console.log(`✅ Cleaned up ${deletedCount} old bot messages from rewards channel`);
+      console.log(`Cleaned up ${deletedCount} old bot messages from rewards channel`);
       return deletedCount;
     } catch (error) {
-      console.error('❌ Error clearing old rewards channel messages:', error.message);
+      console.error('Error clearing old rewards channel messages:', error.message);
       return 0;
     }
-  }
-
-  // Get duplicate protection status for debugging
-  getDuplicateProtectionStatus() {
-    return {
-      totalTrackedMessages: this.sentMessages.size,
-      lastMessageTime: this.lastMessageTime,
-      minMessageInterval: this.minMessageInterval,
-      cleanupInterval: this.cleanupInterval ? 'active' : 'inactive'
-    };
   }
 
   async logout() {
     if (this.client) {
       await this.client.destroy();
-      console.log('🔒 Discord bot logged out');
+      console.log('Discord bot logged out');
     }
     
     if (this.dbService) {
@@ -1829,34 +1812,6 @@ class DiscordService {
     }
   }
 
-  // Send notification to rewards channel
-  async sendRewardsNotification(eightBallPoolId, websiteUserId, timestampUTC) {
-    try {
-      const channelId = process.env.REWARDS_CHANNEL_ID;
-      if (!channelId) return false;
-
-      const channel = this.client.channels.cache.get(channelId);
-      if (!channel || !channel.isTextBased()) return false;
-
-      const embed = new EmbedBuilder()
-        .setTitle('🎁 New Registration')
-        .setDescription('A new user has registered for automated rewards!')
-        .addFields(
-          { name: '🎱 8BP Account ID', value: eightBallPoolId, inline: true },
-          { name: '👤 Website User ID', value: websiteUserId, inline: true },
-          { name: '⏰ Registered At', value: timestampUTC, inline: true }
-        )
-        .setColor(0x00FF00)
-        .setTimestamp();
-
-      await channel.send({ embeds: [embed] });
-      return true;
-    } catch (error) {
-      console.error('❌ Failed to send rewards notification:', error);
-      return false;
-    }
-  }
-
   // Send scheduler summary to scheduler channel
   async sendSchedulerSummary(summary) {
     try {
@@ -1867,13 +1822,13 @@ class DiscordService {
       if (!channel || !channel.isTextBased()) return false;
 
       const embed = new EmbedBuilder()
-        .setTitle('⏰ Scheduler Run Summary')
+        .setTitle('Scheduler Run Summary')
         .setDescription(`Automated reward claiming completed`)
         .addFields(
-          { name: '📊 Total Attempted', value: summary.totalAttempted.toString(), inline: true },
-          { name: '✅ Successful', value: summary.totalSucceeded.toString(), inline: true },
-          { name: '❌ Failed', value: summary.totalFailed.toString(), inline: true },
-          { name: '⏰ UTC Timestamp', value: summary.timestampUTC, inline: false }
+          { name: 'Total Attempted', value: summary.totalAttempted.toString(), inline: true },
+          { name: 'Successful', value: summary.totalSucceeded.toString(), inline: true },
+          { name: 'Failed', value: summary.totalFailed.toString(), inline: true },
+          { name: 'UTC Timestamp', value: summary.timestampUTC, inline: false }
         )
         .setColor(summary.totalFailed > 0 ? 0xFFA500 : 0x00FF00)
         .setTimestamp();
@@ -1883,7 +1838,7 @@ class DiscordService {
         let userDetails = '';
         summary.perUser.forEach((user, index) => {
           if (index < 10) { // Limit to first 10 users to avoid embed limits
-            const status = user.status === 'success' ? '✅' : '❌';
+            const status = user.status === 'success'? '': '';
             const items = user.itemsClaimed ? user.itemsClaimed.join(', ') : user.error || 'No items';
             userDetails += `${status} **${user.eightBallPoolId}** (${user.websiteUserId}): ${items}\n`;
           }
@@ -1893,13 +1848,13 @@ class DiscordService {
           userDetails += `... and ${summary.perUser.length - 10} more users`;
         }
         
-        embed.addFields({ name: '👥 Per-User Results', value: userDetails, inline: false });
+        embed.addFields({ name: 'Per-User Results', value: userDetails, inline: false });
       }
 
       await channel.send({ embeds: [embed] });
       return true;
     } catch (error) {
-      console.error('❌ Failed to send scheduler summary:', error);
+      console.error('Failed to send scheduler summary:', error);
       return false;
     }
   }
@@ -1912,11 +1867,11 @@ class DiscordService {
           const user = await this.client.users.fetch(adminId);
           if (user) {
             const embed = new EmbedBuilder()
-              .setTitle('🚨 System Failure Alert')
+              .setTitle('System Failure Alert')
               .setDescription('A critical error has occurred in the 8BP Rewards system')
               .addFields(
-                { name: '❌ Error', value: errorMessage, inline: false },
-                { name: '⏰ Timestamp', value: new Date().toISOString(), inline: false }
+                { name: 'Error', value: errorMessage, inline: false },
+                { name: 'Timestamp', value: new Date().toISOString(), inline: false }
               )
               .setColor(0xFF0000)
               .setTimestamp();
@@ -1924,12 +1879,12 @@ class DiscordService {
             await user.send({ embeds: [embed] });
           }
         } catch (userError) {
-          console.error(`❌ Failed to send DM to admin ${adminId}:`, userError);
+          console.error(`Failed to send DM to admin ${adminId}:`, userError);
         }
       }
       return true;
     } catch (error) {
-      console.error('❌ Failed to send failure notifications:', error);
+      console.error('Failed to send failure notifications:', error);
       return false;
     }
   }

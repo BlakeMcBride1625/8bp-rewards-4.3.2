@@ -13,11 +13,11 @@ async function checkUserCount() {
     database: process.env.POSTGRES_DB || '8bp_rewards',
     user: process.env.POSTGRES_USER || 'admin',
     password: process.env.POSTGRES_PASSWORD,
-    ssl: process.env.POSTGRES_SSL === 'true' ? { rejectUnauthorized: false } : false
+    ssl: process.env.POSTGRES_SSL === 'true'? { rejectUnauthorized: false } : false
   });
 
   try {
-    console.log('🔍 Checking user count in PostgreSQL...\n');
+    console.log('Checking user count in PostgreSQL...\n');
 
     // Count all users (active and inactive)
     const countResult = await pool.query('SELECT COUNT(*) as total FROM registrations');
@@ -27,7 +27,7 @@ async function checkUserCount() {
     const activeResult = await pool.query(`
       SELECT COUNT(*) as total 
       FROM registrations 
-      WHERE status = 'active' OR status IS NULL
+      WHERE status = 'active'OR status IS NULL
     `);
     const activeUsers = parseInt(activeResult.rows[0].total);
 
@@ -35,7 +35,7 @@ async function checkUserCount() {
     const inactiveResult = await pool.query(`
       SELECT COUNT(*) as total 
       FROM registrations 
-      WHERE status != 'active' AND status IS NOT NULL
+      WHERE status != 'active'AND status IS NOT NULL
     `);
     const inactiveUsers = parseInt(inactiveResult.rows[0].total);
 
@@ -43,18 +43,18 @@ async function checkUserCount() {
     const invalidResult = await pool.query('SELECT COUNT(*) as total FROM invalid_users');
     const invalidUsers = parseInt(invalidResult.rows[0].total);
 
-    console.log('📊 User Count Summary:');
-    console.log(`   Total Users: ${totalUsers}`);
-    console.log(`   Active Users: ${activeUsers}`);
-    console.log(`   Inactive Users: ${inactiveUsers}`);
-    console.log(`   Invalid Users: ${invalidUsers}`);
+    console.log('User Count Summary:');
+    console.log(`Total Users: ${totalUsers}`);
+    console.log(`Active Users: ${activeUsers}`);
+    console.log(`Inactive Users: ${inactiveUsers}`);
+    console.log(`Invalid Users: ${invalidUsers}`);
     console.log('');
 
     if (totalUsers === 63) {
-      console.log('✅ Expected 63 users found!');
+      console.log('Expected 63 users found!');
     } else {
-      console.log(`⚠️  Expected 63 users, but found ${totalUsers}`);
-      console.log(`   Difference: ${Math.abs(63 - totalUsers)}`);
+      console.log(`Expected 63 users, but found ${totalUsers}`);
+      console.log(`Difference: ${Math.abs(63 - totalUsers)}`);
     }
 
     // List all user IDs for verification
@@ -64,15 +64,15 @@ async function checkUserCount() {
       ORDER BY created_at ASC
     `);
 
-    console.log(`\n📋 All ${totalUsers} Users:`);
+    console.log(`\n All ${totalUsers} Users:`);
     usersResult.rows.forEach((user, index) => {
-      console.log(`   ${index + 1}. ID: ${user.eight_ball_pool_id}, Username: ${user.username || 'N/A'}, Status: ${user.status || 'active'}`);
+      console.log(`${index + 1}. ID: ${user.eight_ball_pool_id}, Username: ${user.username || 'N/A'}, Status: ${user.status || 'active'}`);
     });
 
     await pool.end();
     process.exit(totalUsers === 63 ? 0 : 1);
   } catch (error) {
-    console.error('❌ Error checking user count:', error);
+    console.error('Error checking user count:', error);
     await pool.end();
     process.exit(1);
   }

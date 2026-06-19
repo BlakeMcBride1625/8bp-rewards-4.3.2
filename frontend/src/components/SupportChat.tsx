@@ -61,7 +61,6 @@ const SupportChat: React.FC = () => {
 		fetchTickets();
 	}, []);
 
-	// WebSocket for real-time updates
 	const { newMessage: wsNewMessage, consumeNewMessage } = useTicketMessages(selectedTicket?.id || null);
 
 	useEffect(() => {
@@ -70,7 +69,6 @@ const SupportChat: React.FC = () => {
 		}
 	}, [selectedTicket]);
 
-	// Handle new WebSocket messages
 	useEffect(() => {
 		if (wsNewMessage && selectedTicket) {
 			setMessages((prev) => [...prev, wsNewMessage]);
@@ -94,7 +92,6 @@ const SupportChat: React.FC = () => {
 			});
 			setTickets(response.data.tickets || []);
 			
-			// Auto-select first open ticket or most recent
 			if (response.data.tickets && response.data.tickets.length > 0) {
 				const openTicket = response.data.tickets.find((t: Ticket) => t.status === 'open');
 				setSelectedTicket(openTicket || response.data.tickets[0]);
@@ -156,7 +153,6 @@ const SupportChat: React.FC = () => {
 			);
 			
 			setMessageInput('');
-			// Refresh messages
 			await fetchMessages(selectedTicket.id);
 		} catch (error: any) {
 			console.error('Failed to send message:', error);
@@ -180,7 +176,7 @@ const SupportChat: React.FC = () => {
 	if (isLoading) {
 		return (
 			<div className="flex items-center justify-center h-64">
-				<Loader className="w-8 h-8 animate-spin text-primary-500" />
+				<Loader className="w-8 h-8 animate-spin text-content-tertiary" />
 			</div>
 		);
 	}
@@ -194,7 +190,7 @@ const SupportChat: React.FC = () => {
 					animate={{ opacity: 1, y: 0 }}
 					className="card"
 				>
-					<h3 className="text-lg font-semibold text-text-primary mb-4">
+					<h3 className="text-lg font-semibold text-content-primary mb-4">
 						Select Issue Category
 					</h3>
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -203,7 +199,7 @@ const SupportChat: React.FC = () => {
 								key={category}
 								onClick={() => createTicket(category)}
 								disabled={isCreatingTicket}
-								className="p-3 text-left border border-gray-200 dark:border-white/10 rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 transition-colors disabled:opacity-50"
+								className="p-3 text-left border border-border rounded-lg hover:bg-surface-hover transition-colors disabled:opacity-50"
 							>
 								{category}
 							</button>
@@ -214,7 +210,7 @@ const SupportChat: React.FC = () => {
 							setShowCategorySelect(false);
 							setSelectedCategory('');
 						}}
-						className="mt-4 text-sm text-text-secondary hover:text-text-primary"
+						className="mt-4 text-sm text-content-secondary hover:text-content-primary"
 					>
 						Cancel
 					</button>
@@ -227,7 +223,7 @@ const SupportChat: React.FC = () => {
 				<div className="lg:col-span-1">
 					<div className="card">
 						<div className="flex items-center justify-between mb-4">
-							<h3 className="text-lg font-semibold text-text-primary">
+							<h3 className="text-lg font-semibold text-content-primary">
 								Your Tickets
 							</h3>
 							<button
@@ -241,8 +237,8 @@ const SupportChat: React.FC = () => {
 
 						{tickets.length === 0 ? (
 							<div className="text-center py-8">
-								<MessageCircle className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
-								<p className="text-text-secondary text-sm">
+								<MessageCircle className="w-12 h-12 text-content-tertiary mx-auto mb-3" />
+								<p className="text-content-secondary text-sm">
 									No tickets yet. Create one to get started!
 								</p>
 							</div>
@@ -254,28 +250,28 @@ const SupportChat: React.FC = () => {
 										onClick={() => setSelectedTicket(ticket)}
 										className={`w-full text-left p-3 rounded-lg border transition-colors ${
 											selectedTicket?.id === ticket.id
-												? 'bg-primary-50 dark:bg-primary-900/20 border-primary-500 dark:border-primary-400'
-												: 'border-gray-200 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/5'
+												? 'bg-surface-elevated border-white/20 shadow-glow-sm'
+												: 'border-border hover:bg-surface-hover'
 										}`}
 									>
 										<div className="flex items-start justify-between mb-1">
-											<span className="text-sm font-medium text-text-primary">
+											<span className="text-sm font-medium text-content-primary">
 												{ticket.ticket_number}
 											</span>
 											{ticket.status === 'open' ? (
-												<span className="px-2 py-0.5 text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">
+												<span className="px-2 py-0.5 text-xs bg-green-500/10 text-green-400 rounded">
 													Open
 												</span>
 											) : (
-												<span className="px-2 py-0.5 text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded">
+												<span className="px-2 py-0.5 text-xs bg-surface-secondary text-content-secondary rounded">
 													Closed
 												</span>
 											)}
 										</div>
-										<p className="text-xs text-text-secondary truncate">
+										<p className="text-xs text-content-secondary truncate">
 											{ticket.category || 'No category'}
 										</p>
-										<p className="text-xs text-text-secondary mt-1">
+										<p className="text-xs text-content-secondary mt-1">
 											{formatDate(ticket.created_at)}
 										</p>
 									</button>
@@ -290,29 +286,29 @@ const SupportChat: React.FC = () => {
 					{selectedTicket ? (
 						<div className="card flex flex-col h-[600px]">
 							{/* Chat Header */}
-							<div className="border-b border-gray-200 dark:border-white/10 pb-4 mb-4">
+							<div className="border-b border-border pb-4 mb-4">
 								<div className="flex items-center justify-between">
 									<div>
-										<h3 className="text-lg font-semibold text-text-primary">
+										<h3 className="text-lg font-semibold text-content-primary">
 											{selectedTicket.ticket_number}
 										</h3>
-										<p className="text-sm text-text-secondary">
+										<p className="text-sm text-content-secondary">
 											{selectedTicket.category} • {formatDate(selectedTicket.created_at)}
 										</p>
 									</div>
 									{selectedTicket.status === 'closed' && (
-										<div className="flex items-center space-x-2 text-sm text-gray-500">
+										<div className="flex items-center space-x-2 text-sm text-content-tertiary">
 											<XCircle className="w-4 h-4" />
 											<span>Closed</span>
 										</div>
 									)}
 								</div>
 								{selectedTicket.close_reason && (
-									<div className="mt-3 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
-										<p className="text-sm font-medium text-yellow-800 dark:text-yellow-200 mb-1">
+									<div className="mt-3 p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
+										<p className="text-sm font-medium text-yellow-400 mb-1">
 											Close Reason:
 										</p>
-										<p className="text-sm text-yellow-700 dark:text-yellow-300">
+										<p className="text-sm text-yellow-300">
 											{selectedTicket.close_reason}
 										</p>
 									</div>
@@ -322,8 +318,8 @@ const SupportChat: React.FC = () => {
 							{/* Messages */}
 							<div className="flex-1 overflow-y-auto space-y-4 mb-4">
 								{messages.length === 0 ? (
-									<div className="text-center py-8 text-text-secondary">
-										<MessageCircle className="w-12 h-12 mx-auto mb-3 text-gray-300 dark:text-gray-600" />
+									<div className="text-center py-8 text-content-secondary">
+										<MessageCircle className="w-12 h-12 mx-auto mb-3 text-content-tertiary" />
 										<p>No messages yet. Start the conversation!</p>
 									</div>
 								) : (
@@ -337,10 +333,10 @@ const SupportChat: React.FC = () => {
 											<div
 												className={`max-w-[80%] rounded-lg p-3 ${
 													msg.sender_type === 'user'
-														? 'bg-primary-500 text-white'
+														? 'bg-surface-elevated text-content-primary'
 														: msg.sender_type === 'admin'
-														? 'bg-blue-500 text-white'
-														: 'bg-gray-100 dark:bg-white/5 text-text-secondary'
+														? 'bg-surface-hover text-content-primary'
+														: 'bg-surface-secondary text-content-secondary'
 												}`}
 											>
 												<p className="text-sm whitespace-pre-wrap">{msg.message}</p>
@@ -348,7 +344,7 @@ const SupportChat: React.FC = () => {
 													className={`text-xs mt-1 ${
 														msg.sender_type === 'user' || msg.sender_type === 'admin'
 															? 'text-white/70'
-															: 'text-text-secondary'
+															: 'text-content-secondary'
 													}`}
 												>
 													{formatDate(msg.created_at)}
@@ -390,7 +386,7 @@ const SupportChat: React.FC = () => {
 									</button>
 								</div>
 							) : (
-								<div className="p-3 bg-gray-50 dark:bg-white/5 rounded-lg text-center text-sm text-text-secondary">
+								<div className="p-3 bg-surface-secondary rounded-lg text-center text-sm text-content-secondary">
 									This ticket is closed. You cannot send new messages.
 								</div>
 							)}
@@ -398,8 +394,8 @@ const SupportChat: React.FC = () => {
 					) : (
 						<div className="card flex items-center justify-center h-[600px]">
 							<div className="text-center">
-								<MessageCircle className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-								<p className="text-text-secondary">
+								<MessageCircle className="w-16 h-16 text-content-tertiary mx-auto mb-4" />
+								<p className="text-content-secondary">
 									{showCategorySelect
 										? 'Select a category to create a new ticket'
 										: 'Select a ticket to view messages or create a new one'}
@@ -414,4 +410,3 @@ const SupportChat: React.FC = () => {
 };
 
 export default SupportChat;
-

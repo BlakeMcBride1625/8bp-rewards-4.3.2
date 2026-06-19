@@ -22,7 +22,7 @@ const faqItems: FAQItem[] = [
 	{
 		question: "Can I register multiple accounts?",
 		answer:
-			"Multiple accounts are supported, but each must comply with Miniclip’s fair play rules. If you manage multiple accounts, register each one separately so claims stay isolated.",
+			"Multiple accounts are supported, but each must comply with Miniclip's fair play rules. If you manage multiple accounts, register each one separately so claims stay isolated.",
 	},
 	{
 		question: "How do I find my 8 Ball Pool User ID?",
@@ -32,7 +32,7 @@ const faqItems: FAQItem[] = [
 	{
 		question: "What happens if a claim fails?",
 		answer:
-			"We retry failed claims automatically and surface the failure reason in your dashboard. If we cannot resolve it, you’ll receive an alert with recommended next steps.",
+			"We retry failed claims automatically and surface the failure reason in your dashboard. If we cannot resolve it, you'll receive an alert with recommended next steps.",
 	},
 	{
 		question: "How are leaderboard rankings calculated?",
@@ -52,17 +52,16 @@ const faqItems: FAQItem[] = [
 	{
 		question: "How do I cancel my registration?",
 		answer:
-			"Go to your user dashboard, open Account Settings, and click “Cancel Registration.” We immediately stop all automated claims and purge stored credentials.",
+			"Go to your user dashboard, open Account Settings, and click \"Cancel Registration.\" We immediately stop all automated claims and purge stored credentials.",
 	},
 	{
 		question: "Do I need to be online for claims to work?",
 		answer:
-			"No. The claimer runs on our infrastructure. As long as your registration is active, claims continue even when you’re offline.",
+			"No. The claimer runs on our infrastructure. As long as your registration is active, claims continue even when you're offline.",
 	},
 ];
 
 const FAQPage: React.FC = () => {
-	// Start with all FAQ items collapsed (null = none open)
 	const [openIndex, setOpenIndex] = useState<number | null>(null);
 
 	const handleToggle = (index: number) => {
@@ -77,7 +76,7 @@ const FAQPage: React.FC = () => {
 						initial={{ opacity: 0, y: 20 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.6 }}
-						className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-primary-100 to-secondary-100 dark:from-dark-accent-navy/40 dark:to-dark-accent-ocean/30 text-primary-600 dark:text-text-dark-highlight shadow-lg dark:shadow-dark-accent-navy/20 mb-6"
+						className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-surface-elevated text-content-primary shadow-glow-sm mb-6"
 					>
 						<MessageCircle className="w-7 h-7" />
 					</motion.div>
@@ -85,7 +84,7 @@ const FAQPage: React.FC = () => {
 						initial={{ opacity: 0, y: 20 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.6, delay: 0.1 }}
-						className="text-4xl md:text-5xl font-bold text-text-primary dark:text-text-dark-primary mb-4"
+						className="text-4xl md:text-5xl font-bold text-content-primary mb-4"
 					>
 						Frequently Asked Questions
 					</motion.h1>
@@ -93,7 +92,7 @@ const FAQPage: React.FC = () => {
 						initial={{ opacity: 0, y: 20 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.6, delay: 0.2 }}
-						className="text-lg text-text-secondary dark:text-text-dark-secondary max-w-2xl mx-auto"
+						className="text-lg text-content-secondary max-w-2xl mx-auto"
 					>
 						Find clear answers to the most common questions about 8 Ball Pool Rewards, from automated claims to leaderboard rankings.
 					</motion.p>
@@ -113,25 +112,25 @@ const FAQPage: React.FC = () => {
 									whileInView={{ opacity: 1, y: 0 }}
 									viewport={{ once: true }}
 									transition={{ duration: 0.35, delay: index * 0.03 }}
-									className="bg-white/80 dark:bg-background-dark-secondary/80 backdrop-blur-subtle border border-gray-200 dark:border-dark-accent-navy rounded-3xl shadow-lg dark:shadow-dark-accent-navy/20 overflow-hidden"
+									className="bg-surface-secondary backdrop-blur-subtle border border-border rounded-3xl shadow-glow-sm overflow-hidden"
 								>
 									<button
 										type="button"
 										onClick={() => handleToggle(index)}
-										className="w-full flex items-center justify-between text-left px-6 py-5 md:px-8 md:py-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-300 dark:focus-visible:ring-dark-accent-ocean/60 transition-colors"
+										className="w-full flex items-center justify-between text-left px-6 py-5 md:px-8 md:py-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20 transition-colors"
 									>
-										<span className="text-base md:text-lg font-semibold text-text-primary dark:text-text-dark-primary">
+										<span className="text-base md:text-lg font-semibold text-content-primary">
 											{item.question}
 										</span>
 										<ChevronDown
-											className={`w-5 h-5 text-text-secondary dark:text-text-dark-secondary transform transition-transform duration-200 ${
+											className={`w-5 h-5 text-content-secondary transform transition-transform duration-200 ${
 												isOpen ? "rotate-180" : ""
 											}`}
 										/>
 									</button>
 									{isOpen && (
 										<div className="px-6 pb-6 md:px-8 md:pb-7 -mt-2">
-											<p className="text-sm md:text-base leading-relaxed text-text-secondary dark:text-text-dark-secondary">
+											<p className="text-sm md:text-base leading-relaxed text-content-secondary">
 												{item.answer}
 											</p>
 										</div>
@@ -146,17 +145,17 @@ const FAQPage: React.FC = () => {
 						whileInView={{ opacity: 1, y: 0 }}
 						viewport={{ once: true }}
 						transition={{ duration: 0.4, delay: 0.1 }}
-						className="mt-20 rounded-3xl bg-gradient-to-r from-primary-50 via-secondary-50 to-primary-100 dark:from-dark-accent-navy/30 dark:via-dark-accent-ocean/30 dark:to-dark-accent-purple/30 border border-primary-100/60 dark:border-dark-accent-navy/40 shadow-xl dark:shadow-dark-accent-navy/20 p-10 lg:p-12 text-center"
+						className="mt-20 rounded-3xl bg-surface-elevated border border-border shadow-glow-md p-10 lg:p-12 text-center"
 					>
-						<h2 className="text-2xl md:text-3xl font-semibold text-text-primary dark:text-text-dark-primary mb-4">
+						<h2 className="text-2xl md:text-3xl font-semibold text-content-primary mb-4">
 							Still have questions?
 						</h2>
-						<p className="text-base md:text-lg text-text-secondary dark:text-text-dark-secondary mb-8 max-w-2xl mx-auto">
-							Can’t find what you’re looking for? Our support team is online and ready to help with onboarding, troubleshooting, and advanced setup.
+						<p className="text-base md:text-lg text-content-secondary mb-8 max-w-2xl mx-auto">
+							Can't find what you're looking for? Our support team is online and ready to help with onboarding, troubleshooting, and advanced setup.
 						</p>
 						<Link
 							to="/contact"
-							className="inline-flex items-center justify-center px-6 py-3 text-base font-medium text-white bg-blue-600 dark:bg-dark-accent-navy rounded-2xl hover:bg-blue-700 dark:hover:bg-dark-accent-blue transition-all duration-200 shadow-lg dark:shadow-dark-accent-navy/40"
+							className="inline-flex items-center justify-center px-6 py-3 text-base font-medium text-white bg-surface-elevated rounded-2xl hover:bg-surface-hover transition-all duration-200 shadow-glow-sm"
 						>
 							Contact Support
 						</Link>
@@ -168,9 +167,3 @@ const FAQPage: React.FC = () => {
 };
 
 export default FAQPage;
-
-
-
-
-
-

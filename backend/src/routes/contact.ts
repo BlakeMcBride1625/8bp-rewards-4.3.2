@@ -172,7 +172,7 @@ router.post('/', upload.array('attachments', 5), validateContactForm, async (req
               Files are stored on the server. Access via admin dashboard.
             </p>
           </div>
-          ` : ''}
+          `: ''}
           
           <div style="margin-top: 20px; padding: 15px; background-color: #e9ecef; border-radius: 5px; font-size: 12px; color: #6c757d;">
             <p>This email was sent from the 8 Ball Pool Rewards contact form.</p>
@@ -193,7 +193,7 @@ router.post('/', upload.array('attachments', 5), validateContactForm, async (req
         Message:
         ${message}
         
-        ${files.length > 0 ? `\nAttachments (${files.length}):\n${files.map(f => `- ${f.originalname} (${(f.size / 1024).toFixed(2)} KB)`).join('\n')}\n` : ''}
+        ${files.length > 0 ? `\nAttachments (${files.length}):\n${files.map(f => `- ${f.originalname} (${(f.size / 1024).toFixed(2)} KB)`).join('\n')}\n`: ''}
         
         ---
         This email was sent from the 8 Ball Pool Rewards contact form.
@@ -225,7 +225,7 @@ router.post('/', upload.array('attachments', 5), validateContactForm, async (req
         <html>
         <head>
           <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <meta name="viewport"content="width=device-width, initial-scale=1.0">
         </head>
         <body style="margin: 0; padding: 0; background-color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
           <div style="max-width: 600px; margin: 0 auto; background-color: #1e293b; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);">
@@ -278,11 +278,11 @@ router.post('/', upload.array('attachments', 5), validateContactForm, async (req
                   ${files.map(f => `<li style="color: #cbd5e1;">${f.originalname} (${(f.size / 1024).toFixed(2)} KB)</li>`).join('')}
                 </ul>
               </div>
-              ` : ''}
+              `: ''}
               
               <div style="background: linear-gradient(135deg, rgba(249, 115, 22, 0.1) 0%, rgba(234, 88, 12, 0.1) 100%); border-left: 4px solid #f97316; border-radius: 8px; padding: 15px; margin: 25px 0;">
                 <p style="color: #cbd5e1; font-size: 14px; line-height: 1.6; margin: 0;">
-                  💬 <strong style="color: #f97316;">Need urgent help?</strong> You can also reach us via Discord or visit our website for more information.
+                   <strong style="color: #f97316;">Need urgent help?</strong> You can also reach us via Discord or visit our website for more information.
                 </p>
               </div>
             </div>
@@ -293,7 +293,7 @@ router.post('/', upload.array('attachments', 5), validateContactForm, async (req
                 <strong style="color: #f97316;">8 Ball Pool Rewards System</strong>
               </p>
               <p style="margin: 0;">
-                <a href="${process.env.PUBLIC_URL || 'https://8ballpool.website/8bp-rewards'}" style="color: #f97316; text-decoration: none; font-size: 14px; font-weight: 500;">
+                <a href="${process.env.PUBLIC_URL || 'https://8ballpool.website/8bp-rewards'}"style="color: #f97316; text-decoration: none; font-size: 14px; font-weight: 500;">
                   ${process.env.PUBLIC_URL || 'https://8ballpool.website/8bp-rewards'}
                 </a>
               </p>
@@ -405,7 +405,7 @@ router.post('/test', async (req, res) => {
       subject: '8BP Rewards - Email Configuration Test',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #28a745;">✅ Email Configuration Test Successful</h2>
+          <h2 style="color: #28a745;"> Email Configuration Test Successful</h2>
           <p>This is a test email to verify that the email configuration is working correctly.</p>
           <p><strong>Timestamp:</strong> ${new Date().toLocaleString()}</p>
           <p><strong>Environment:</strong> ${process.env.NODE_ENV || 'development'}</p>

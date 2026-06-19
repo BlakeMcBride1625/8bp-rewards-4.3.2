@@ -211,22 +211,22 @@ class DiscordNotificationService {
 
     try {
       const embed = {
-        title: '🎉 New User Registration',
+        title: 'New User Registration',
         description: `A new user has registered for the 8BP Rewards system!`,
         color: 0x00ff00, // Green color
         fields: [
           {
-            name: '👤 Username',
+            name: 'Username',
             value: username,
             inline: true
           },
           {
-            name: '🎱 8BP Account ID',
+            name: '8BP Account ID',
             value: eightBallPoolId,
             inline: true
           },
           {
-            name: '📅 Registered At',
+            name: 'Registered At',
             value: new Date().toLocaleString(),
             inline: false
           }
@@ -286,37 +286,37 @@ class DiscordNotificationService {
 
     try {
       const embed = {
-        title: '✅ Account Verified via Discord',
+        title: 'Account Verified via Discord',
         description: `An account has been verified through the Discord verification bot`,
         color: 0x00ff00, // Green color
         fields: [
           {
-            name: '👤 Account Username',
+            name: 'Account Username',
             value: username,
             inline: true
           },
           {
-            name: '🎱 8BP Account ID',
+            name: '8BP Account ID',
             value: eightBallPoolId,
             inline: true
           },
           {
-            name: '👤 Discord User',
+            name: 'Discord User',
             value: `<@${discordId}> (${discordUsername})`,
             inline: true
           },
           {
-            name: '📊 Level',
+            name: 'Level',
             value: String(level),
             inline: true
           },
           {
-            name: '🏆 Rank',
+            name: 'Rank',
             value: rankName,
             inline: true
           },
           {
-            name: '📅 Verified At',
+            name: 'Verified At',
             value: new Date().toLocaleString(),
             inline: false
           }
@@ -464,22 +464,22 @@ class DiscordNotificationService {
 
     try {
       const embed: any = {
-        title: '📝 Deregistration Request',
+        title: 'Deregistration Request',
         description: `Your request to unlink your 8 Ball Pool account has been received and is pending admin review.`,
         color: 0xffa500, // Orange color
         fields: [
           {
-            name: '🎱 8BP Account ID',
+            name: '8BP Account ID',
             value: eightBallPoolId,
             inline: true
           },
           {
-            name: '📛 Username',
+            name: 'Username',
             value: username,
             inline: true
           },
           {
-            name: '📅 Requested At',
+            name: 'Requested At',
             value: new Date().toLocaleString(),
             inline: true
           }
@@ -509,7 +509,7 @@ class DiscordNotificationService {
    * Send a deregistration approval/denial embed via DM to the user
    */
   async sendDeregistrationReviewEmbed(
-    action: 'approved' | 'denied',
+    action: 'approved'| 'denied',
     discordId: string,
     discordTag: string,
     eightBallPoolId: string,
@@ -523,24 +523,24 @@ class DiscordNotificationService {
 
     try {
       const embed = {
-        title: action === 'approved' ? '✅ Deregistration Approved' : '❌ Deregistration Denied',
-        description: action === 'approved' 
+        title: action === 'approved'? 'Deregistration Approved': 'Deregistration Denied',
+        description: action === 'approved'
           ? `Your deregistration request has been approved. Your 8 Ball Pool account has been unlinked from your Discord account.`
           : `Your deregistration request has been denied.`,
-        color: action === 'approved' ? 0x00ff00 : 0xff0000,
+        color: action === 'approved'? 0x00ff00 : 0xff0000,
         fields: [
           {
-            name: '🎱 8BP Account ID',
+            name: '8BP Account ID',
             value: eightBallPoolId,
             inline: true
           },
           {
-            name: '👨‍💼 Reviewed By',
+            name: 'Reviewed By',
             value: reviewedBy,
             inline: true
           },
           {
-            name: '📅 Reviewed At',
+            name: 'Reviewed At',
             value: new Date().toLocaleString(),
             inline: true
           }
@@ -553,7 +553,7 @@ class DiscordNotificationService {
 
       if (reviewNotes) {
         embed.fields.push({
-          name: '📝 Notes',
+          name: 'Notes',
           value: reviewNotes,
           inline: false
         });
@@ -574,7 +574,7 @@ class DiscordNotificationService {
    */
   async sendTicketNotification(
     ticketNumber: string,
-    ticketType: 'email' | 'website',
+    ticketType: 'email'| 'website',
     subject: string,
     category?: string,
     userName?: string,
@@ -597,22 +597,22 @@ class DiscordNotificationService {
 
     try {
       const embed = {
-        title: `🎫 New Support Ticket: ${ticketNumber}`,
-        description: `A new ${ticketType === 'email' ? 'email' : 'website'} support ticket has been created.`,
-        color: ticketType === 'email' ? 0x3498db : 0xf97316, // Blue for email, orange for website
+        title: `New Support Ticket: ${ticketNumber}`,
+        description: `A new ${ticketType === 'email'? 'email': 'website'} support ticket has been created.`,
+        color: ticketType === 'email'? 0x3498db : 0xf97316, // Blue for email, orange for website
         fields: [
           {
-            name: '🎫 Ticket Number',
+            name: 'Ticket Number',
             value: `\`${ticketNumber}\``,
             inline: true
           },
           {
-            name: '📋 Type',
-            value: ticketType === 'email' ? '📧 Email' : '🌐 Website',
+            name: 'Type',
+            value: ticketType === 'email'? 'Email': 'Website',
             inline: true
           },
           {
-            name: '📝 Subject',
+            name: 'Subject',
             value: subject || 'No subject',
             inline: false
           }
@@ -625,7 +625,7 @@ class DiscordNotificationService {
 
       if (category) {
         embed.fields.push({
-          name: '🏷️ Category',
+          name: 'Category',
           value: category,
           inline: true
         });
@@ -633,7 +633,7 @@ class DiscordNotificationService {
 
       if (userName) {
         embed.fields.push({
-          name: '👤 User',
+          name: 'User',
           value: userName,
           inline: true
         });
@@ -641,7 +641,7 @@ class DiscordNotificationService {
 
       if (userEmail) {
         embed.fields.push({
-          name: '📧 Email',
+          name: 'Email',
           value: userEmail,
           inline: true
         });
@@ -649,7 +649,7 @@ class DiscordNotificationService {
 
       if (discordId) {
         embed.fields.push({
-          name: '🆔 Discord ID',
+          name: 'Discord ID',
           value: `<@${discordId}>`,
           inline: true
         });
@@ -657,7 +657,7 @@ class DiscordNotificationService {
 
       if (hasAttachments) {
         embed.fields.push({
-          name: '📎 Attachments',
+          name: 'Attachments',
           value: 'Yes',
           inline: true
         });

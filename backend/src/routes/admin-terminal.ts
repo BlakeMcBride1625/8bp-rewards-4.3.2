@@ -13,7 +13,7 @@ import { isValid6DigitPin, isValidHexCode } from '../utils/validation';
 import { AdminRequest } from '../types/auth';
 
 // Extend session type for MFA verification
-declare module 'express-session' {
+declare module 'express-session'{
   interface SessionData {
     mfaVerified?: boolean;
     mfaVerifiedAt?: Date;
@@ -30,11 +30,11 @@ const router = express.Router();
 const execAsync = promisify(exec);
 const dbService = DatabaseService.getInstance();
 
-// Initialize Discord client for sending DMs
+// Initialise Discord client for sending DMs
 let discordClient: Client | null = null;
 const telegramService = new TelegramNotificationService();
 
-// Initialize Discord client
+// Initialise Discord client
 const initDiscordClient = () => {
   if (discordClient) return discordClient;
   
@@ -172,9 +172,9 @@ const verifyMFA = async (discordCode: string, telegramCode: string, emailCode: s
       action: 'mfa_verification_success',
       userId,
       method: verificationMethod,
-      discordCode: discordCode ? discordCode.substring(0, 4) + '****' : 'N/A',
-      telegramCode: telegramCode ? telegramCode.substring(0, 4) + '****' : 'N/A',
-      emailCode: emailCode ? emailCode.substring(0, 2) + '****' : 'N/A'
+      discordCode: discordCode ? discordCode.substring(0, 4) + '****': 'N/A',
+      telegramCode: telegramCode ? telegramCode.substring(0, 4) + '****': 'N/A',
+      emailCode: emailCode ? emailCode.substring(0, 2) + '****': 'N/A'
     });
     
     return true;
@@ -202,7 +202,7 @@ const clearFailedClaimsCommand = async (): Promise<{ success: boolean; output: s
     if (failedClaimsCount === 0) {
       return {
         success: true,
-        output: '✅ No failed claims found in the database\n📊 Database is already clean'
+        output: 'No failed claims found in the database\n Database is already clean'
       };
     }
     
@@ -216,18 +216,18 @@ const clearFailedClaimsCommand = async (): Promise<{ success: boolean; output: s
     const remainingFailed = updatedClaims.filter(claim => claim.status === 'failed').length;
     
     const output = [
-      '🗑️  Failed Claims Cleanup Complete',
+      'Failed Claims Cleanup Complete',
       '================================',
-      `✅ Removed ${cleanupResult.removedClaimRecords} failed claim records`,
-      `🧹 Removed ${cleanupResult.removedLogEntries} related log entries`,
-      `🧾 Removed ${cleanupResult.removedValidationLogs} validation log entries`,
+      `Removed ${cleanupResult.removedClaimRecords} failed claim records`,
+      `Removed ${cleanupResult.removedLogEntries} related log entries`,
+      `Removed ${cleanupResult.removedValidationLogs} validation log entries`,
       '',
-      '📊 Updated Database Statistics:',
-      `   Total claims: ${totalClaims}`,
-      `   Successful claims: ${successfulClaims}`,
-      `   Failed claims: ${remainingFailed}`,
+      'Updated Database Statistics:',
+      `Total claims: ${totalClaims}`,
+      `Successful claims: ${successfulClaims}`,
+      `Failed claims: ${remainingFailed}`,
       '',
-      '🎯 Database is now clean!'
+      'Database is now clean!'
     ].join('\n');
     
     logger.info('Failed claims cleared via terminal', {
@@ -261,16 +261,16 @@ const clearFailedClaimsCommand = async (): Promise<{ success: boolean; output: s
 
 // Security: Dangerous command patterns that should never be allowed
 const DANGEROUS_PATTERNS = [
-  /[;&|`$(){}]/g,           // Command chaining/injection
-  />|</g,                    // Redirection
+  /[;&|`$(){}]/g, // Command chaining/injection
+  />|</g, // Redirection
   /rm\s+-rf|rm\s+-r|rm\s+-f/g, // Dangerous rm flags
   /\/etc\/|\/root\/|\/boot\/|\/sys\//g, // Protected directories
-  /mkfs|fdisk|dd\s+if=/g,    // Disk operations
+  /mkfs|fdisk|dd\s+if=/g, // Disk operations
   /shutdown|reboot|halt|poweroff/g, // System shutdown
-  /chmod\s+[0-7]{3,4}/g,     // chmod with dangerous permissions
+  /chmod\s+[0-7]{3,4}/g, // chmod with dangerous permissions
   /chown\s+root|chgrp\s+root/g, // Ownership changes to root
   /passwd|useradd|userdel|groupadd|groupdel/g, // User management
-  /su\s+|sudo\s+/g,          // Privilege escalation
+  /su\s+|sudo\s+/g, // Privilege escalation
 ];
 
 // Allowed commands with optional argument validation
@@ -312,19 +312,19 @@ function validateCommand(command: string, baseCommand: string): { valid: boolean
   // Check for dangerous patterns
   for (const pattern of DANGEROUS_PATTERNS) {
     if (pattern.test(command)) {
-      return { valid: false, error: 'Command contains dangerous patterns' };
+      return { valid: false, error: 'Command contains dangerous patterns'};
     }
   }
   
   // Check command exists in whitelist
   const commandConfig = ALLOWED_COMMANDS[baseCommand];
   if (!commandConfig) {
-    return { valid: false, error: `Command '${baseCommand}' is not allowed` };
+    return { valid: false, error: `Command '${baseCommand}'is not allowed`};
   }
   
   // Check argument count
   if (commandParts.length > commandConfig.maxArgs + 1) {
-    return { valid: false, error: `Too many arguments for '${baseCommand}'` };
+    return { valid: false, error: `Too many arguments for '${baseCommand}'`};
   }
   
   // Validate paths if required
@@ -337,12 +337,12 @@ function validateCommand(command: string, baseCommand: string): { valid: boolean
       // For allowProjectPaths, ensure paths are within project directory
       if (commandConfig.allowProjectPaths) {
         if (arg.includes('..') || arg.startsWith('/')) {
-          return { valid: false, error: 'Paths must be relative to project directory' };
+          return { valid: false, error: 'Paths must be relative to project directory'};
         }
       } else {
         // For readonly paths, ensure no writes
         if (arg.includes('>') || arg.includes('>>')) {
-          return { valid: false, error: 'Write operations not allowed' };
+          return { valid: false, error: 'Write operations not allowed'};
         }
       }
     }
@@ -352,7 +352,7 @@ function validateCommand(command: string, baseCommand: string): { valid: boolean
   if (commandConfig.subcommands) {
     const subcommand = commandParts[1];
     if (!subcommand || !commandConfig.subcommands.includes(subcommand)) {
-      return { valid: false, error: `Invalid subcommand. Allowed: ${commandConfig.subcommands.join(', ')}` };
+      return { valid: false, error: `Invalid subcommand. Allowed: ${commandConfig.subcommands.join(', ')}`};
     }
   }
   
@@ -480,7 +480,7 @@ router.post('/request-codes', async (req, res) => {
           const user = await discordClient.users.fetch(userId);
           if (user) {
             const embed = new EmbedBuilder()
-              .setTitle('🔐 Admin Terminal MFA Code')
+              .setTitle('Admin Terminal MFA Code')
               .setDescription(`Your Admin Terminal verification code is:\n\n**${discordCode}**\n\nThis code expires in 5 minutes.`)
               .setColor(0x00FF00)
               .setTimestamp();
@@ -524,7 +524,7 @@ router.post('/request-codes', async (req, res) => {
           const telegramUserId = userMapping[userId];
         
         if (telegramUserId) {
-          const message = `🔐 *Admin Terminal MFA Code*\n\nYour verification code is:\n\n*${telegramCode}*\n\nThis code expires in 5 minutes.`;
+          const message = `*Admin Terminal MFA Code*\n\nYour verification code is:\n\n*${telegramCode}*\n\nThis code expires in 5 minutes.`;
           
           await telegramService.sendDirectMessage(telegramUserId, message);
           telegramSent = true;
@@ -663,7 +663,7 @@ router.get('/check-access', async (req, res) => {
     return res.json({
       success: true,
       hasAccess,
-      message: hasAccess ? 'Access granted' : 'Access denied'
+      message: hasAccess ? 'Access granted': 'Access denied'
     });
     
   } catch (error) {
@@ -718,7 +718,7 @@ router.post('/verify-mfa', async (req, res) => {
       req.session.mfaVerified = true;
       req.session.mfaVerifiedAt = new Date();
       
-      const verificationMethod = hasEmail ? 'email' : 'discord+telegram';
+      const verificationMethod = hasEmail ? 'email': 'discord+telegram';
       const successMessage = hasEmail 
         ? 'Email code verified successfully. MFA verification complete.'
         : 'Discord and Telegram codes verified successfully. MFA verification complete.';

@@ -168,38 +168,38 @@ const PostgreSQLDBManager: React.FC = () => {
     <div className="space-y-6">
       {stats && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+          <div className="bg-surface-elevated border border-border rounded-lg p-4">
             <div className="flex items-center space-x-2">
-              <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              <span className="text-sm font-medium text-blue-800 dark:text-blue-200">
+              <Users className="w-5 h-5 text-blue-400" />
+              <span className="text-sm font-medium text-content-secondary">
                 Total Users
               </span>
             </div>
-            <div className="text-2xl font-bold text-blue-900 dark:text-blue-100 mt-1">
+            <div className="text-2xl font-bold text-content-primary mt-1">
               {stats.database.userCount}
             </div>
           </div>
           
-          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
+          <div className="bg-surface-elevated border border-border rounded-lg p-4">
             <div className="flex items-center space-x-2">
-              <Database className="w-5 h-5 text-green-600 dark:text-green-400" />
-              <span className="text-sm font-medium text-green-800 dark:text-green-200">
+              <Database className="w-5 h-5 text-green-400" />
+              <span className="text-sm font-medium text-content-secondary">
                 Database Status
               </span>
             </div>
-            <div className="text-sm font-bold text-green-900 dark:text-green-100 mt-1">
+            <div className="text-sm font-bold text-content-primary mt-1">
               {stats.database.status}
             </div>
           </div>
           
-          <div className="bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-lg p-4">
+          <div className="bg-surface-elevated border border-border rounded-lg p-4">
             <div className="flex items-center space-x-2">
-              <FileText className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-              <span className="text-sm font-medium text-purple-800 dark:text-purple-200">
+              <FileText className="w-5 h-5 text-purple-400" />
+              <span className="text-sm font-medium text-content-secondary">
                 Last Updated
               </span>
             </div>
-            <div className="text-sm font-bold text-purple-900 dark:text-purple-100 mt-1">
+            <div className="text-sm font-bold text-content-primary mt-1">
               {formatDate(stats.database.timestamp)}
             </div>
           </div>
@@ -208,7 +208,7 @@ const PostgreSQLDBManager: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="card">
-          <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4">
+          <h3 className="text-lg font-semibold text-content-primary mb-4">
             Quick Actions
           </h3>
           <div className="space-y-3">
@@ -239,21 +239,21 @@ const PostgreSQLDBManager: React.FC = () => {
         </div>
         
         <div className="card">
-          <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary mb-4">
+          <h3 className="text-lg font-semibold text-content-primary mb-4">
             Database Information
           </h3>
           <div className="space-y-2">
             <div className="flex justify-between">
-              <span className="text-text-secondary dark:text-text-dark-secondary">Type:</span>
-              <span className="text-text-primary dark:text-text-dark-primary">PostgreSQL 15</span>
+              <span className="text-content-secondary">Type:</span>
+              <span className="text-content-primary">PostgreSQL 15</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-text-secondary dark:text-text-dark-secondary">Host:</span>
-              <span className="text-text-primary dark:text-text-dark-primary">localhost:5432</span>
+              <span className="text-content-secondary">Host:</span>
+              <span className="text-content-primary">localhost:5432</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-text-secondary dark:text-text-dark-secondary">Database:</span>
-              <span className="text-text-primary dark:text-text-dark-primary">8bp_rewards</span>
+              <span className="text-content-secondary">Database:</span>
+              <span className="text-content-primary">8bp_rewards</span>
             </div>
           </div>
         </div>
@@ -264,11 +264,11 @@ const PostgreSQLDBManager: React.FC = () => {
   const renderUsers = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary">
+        <h3 className="text-lg font-semibold text-content-primary">
           Users ({users.length})
         </h3>
         <div className="flex items-center space-x-2">
-          <Search className="w-4 h-4 text-text-secondary dark:text-text-dark-secondary" />
+          <Search className="w-4 h-4 text-content-secondary" />
           <input
             type="text"
             placeholder="Search users..."
@@ -282,34 +282,34 @@ const PostgreSQLDBManager: React.FC = () => {
       <div className="overflow-x-auto">
         <table className="w-full table-auto">
           <thead>
-            <tr className="border-b border-gray-200 dark:border-gray-700">
-              <th className="text-left py-2 px-3 text-text-secondary dark:text-text-dark-secondary">ID</th>
-              <th className="text-left py-2 px-3 text-text-secondary dark:text-text-dark-secondary">Username</th>
-              <th className="text-left py-2 px-3 text-text-secondary dark:text-text-dark-secondary">8BP ID</th>
-              <th className="text-left py-2 px-3 text-text-secondary dark:text-text-dark-secondary">Created</th>
-              <th className="text-left py-2 px-3 text-text-secondary dark:text-text-dark-secondary">Status</th>
+            <tr className="border-b border-border">
+              <th className="text-left py-2 px-3 text-content-secondary">ID</th>
+              <th className="text-left py-2 px-3 text-content-secondary">Username</th>
+              <th className="text-left py-2 px-3 text-content-secondary">8BP ID</th>
+              <th className="text-left py-2 px-3 text-content-secondary">Created</th>
+              <th className="text-left py-2 px-3 text-content-secondary">Status</th>
             </tr>
           </thead>
           <tbody>
             {filteredUsers.map((user) => (
-              <tr key={user.id} className="border-b border-gray-100 dark:border-gray-800">
-                <td className="py-2 px-3 text-text-primary dark:text-text-dark-primary font-mono text-xs">
+              <tr key={user.id} className="border-b border-border">
+                <td className="py-2 px-3 text-content-primary font-mono text-xs">
                   {user.id.substring(0, 8)}...
                 </td>
-                <td className="py-2 px-3 text-text-primary dark:text-text-dark-primary">
+                <td className="py-2 px-3 text-content-primary">
                   {user.username}
                 </td>
-                <td className="py-2 px-3 text-text-primary dark:text-text-dark-primary font-mono">
+                <td className="py-2 px-3 text-content-primary font-mono">
                   {user.eight_ball_pool_id}
                 </td>
-                <td className="py-2 px-3 text-text-secondary dark:text-text-dark-secondary text-sm">
+                <td className="py-2 px-3 text-content-secondary text-sm">
                   {formatDate(user.created_at)}
                 </td>
                 <td className="py-2 px-3">
                   <span className={`px-2 py-1 rounded-full text-xs ${
                     user.is_active 
-                      ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' 
-                      : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                      ? 'bg-green-500/10 text-green-400' 
+                      : 'bg-red-500/10 text-red-400'
                   }`}>
                     {user.is_active ? 'Active' : 'Inactive'}
                   </span>
@@ -329,7 +329,7 @@ const PostgreSQLDBManager: React.FC = () => {
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-text-secondary dark:text-text-dark-secondary">
+          <span className="text-content-secondary">
             Page {currentPage} of {totalPages}
           </span>
           <button
@@ -347,11 +347,11 @@ const PostgreSQLDBManager: React.FC = () => {
   const renderClaims = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary">
+        <h3 className="text-lg font-semibold text-content-primary">
           Claim Records ({claims.length})
         </h3>
         <div className="flex items-center space-x-2">
-          <Search className="w-4 h-4 text-text-secondary dark:text-text-dark-secondary" />
+          <Search className="w-4 h-4 text-content-secondary" />
           <input
             type="text"
             placeholder="Search claims..."
@@ -365,36 +365,36 @@ const PostgreSQLDBManager: React.FC = () => {
       <div className="overflow-x-auto">
         <table className="w-full table-auto">
           <thead>
-            <tr className="border-b border-gray-200 dark:border-gray-700">
-              <th className="text-left py-2 px-3 text-text-secondary dark:text-text-dark-secondary">8BP ID</th>
-              <th className="text-left py-2 px-3 text-text-secondary dark:text-text-dark-secondary">Status</th>
-              <th className="text-left py-2 px-3 text-text-secondary dark:text-text-dark-secondary">Items</th>
-              <th className="text-left py-2 px-3 text-text-secondary dark:text-text-dark-secondary">Claimed At</th>
-              <th className="text-left py-2 px-3 text-text-secondary dark:text-text-dark-secondary">Error</th>
+            <tr className="border-b border-border">
+              <th className="text-left py-2 px-3 text-content-secondary">8BP ID</th>
+              <th className="text-left py-2 px-3 text-content-secondary">Status</th>
+              <th className="text-left py-2 px-3 text-content-secondary">Items</th>
+              <th className="text-left py-2 px-3 text-content-secondary">Claimed At</th>
+              <th className="text-left py-2 px-3 text-content-secondary">Error</th>
             </tr>
           </thead>
           <tbody>
             {filteredClaims.map((claim) => (
-              <tr key={claim.id} className="border-b border-gray-100 dark:border-gray-800">
-                <td className="py-2 px-3 text-text-primary dark:text-text-dark-primary font-mono">
+              <tr key={claim.id} className="border-b border-border">
+                <td className="py-2 px-3 text-content-primary font-mono">
                   {claim.eight_ball_pool_id}
                 </td>
                 <td className="py-2 px-3">
                   <span className={`px-2 py-1 rounded-full text-xs ${
                     claim.status === 'success' 
-                      ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' 
-                      : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                      ? 'bg-green-500/10 text-green-400' 
+                      : 'bg-red-500/10 text-red-400'
                   }`}>
                     {claim.status}
                   </span>
                 </td>
-                <td className="py-2 px-3 text-text-primary dark:text-text-dark-primary">
+                <td className="py-2 px-3 text-content-primary">
                   {claim.items_claimed?.join(', ') || 'N/A'}
                 </td>
-                <td className="py-2 px-3 text-text-secondary dark:text-text-dark-secondary text-sm">
+                <td className="py-2 px-3 text-content-secondary text-sm">
                   {formatDate(claim.claimed_at)}
                 </td>
-                <td className="py-2 px-3 text-text-secondary dark:text-text-dark-secondary text-sm">
+                <td className="py-2 px-3 text-content-secondary text-sm">
                   {claim.error_message || '-'}
                 </td>
               </tr>
@@ -412,7 +412,7 @@ const PostgreSQLDBManager: React.FC = () => {
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-text-secondary dark:text-text-dark-secondary">
+          <span className="text-content-secondary">
             Page {currentPage} of {totalPages}
           </span>
           <button
@@ -429,7 +429,7 @@ const PostgreSQLDBManager: React.FC = () => {
 
   const renderTables = () => (
     <div className="space-y-4">
-      <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary">
+      <h3 className="text-lg font-semibold text-content-primary">
         Database Tables
       </h3>
       
@@ -437,14 +437,14 @@ const PostgreSQLDBManager: React.FC = () => {
         {tables.map((table) => (
           <div key={table.table_name} className="card">
             <div className="flex items-center justify-between">
-              <h4 className="font-medium text-text-primary dark:text-text-dark-primary">
+              <h4 className="font-medium text-content-primary">
                 {table.table_name}
               </h4>
-              <span className="text-xs text-text-secondary dark:text-text-dark-secondary">
+              <span className="text-xs text-content-secondary">
                 {table.table_type}
               </span>
             </div>
-            <p className="text-sm text-text-secondary dark:text-text-dark-secondary mt-1">
+            <p className="text-sm text-content-secondary mt-1">
               Schema: {table.table_schema}
             </p>
           </div>
@@ -456,7 +456,7 @@ const PostgreSQLDBManager: React.FC = () => {
   const renderQuery = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-text-primary dark:text-text-dark-primary">
+        <h3 className="text-lg font-semibold text-content-primary">
           SQL Query Interface
         </h3>
         <button
@@ -471,7 +471,7 @@ const PostgreSQLDBManager: React.FC = () => {
       {showQuery && (
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-text-secondary dark:text-text-dark-secondary mb-2">
+            <label className="block text-sm font-medium text-content-secondary mb-2">
               SQL Query (SELECT only)
             </label>
             <textarea
@@ -495,11 +495,11 @@ const PostgreSQLDBManager: React.FC = () => {
 
       {queryResult && (
         <div className="card">
-          <h4 className="font-medium text-text-primary dark:text-text-dark-primary mb-2">
+          <h4 className="font-medium text-content-primary mb-2">
             Query Result
           </h4>
           <div className="overflow-x-auto">
-            <pre className="text-sm text-text-secondary dark:text-text-dark-secondary">
+            <pre className="text-sm text-content-secondary">
               {JSON.stringify(queryResult, null, 2)}
             </pre>
           </div>
@@ -512,12 +512,12 @@ const PostgreSQLDBManager: React.FC = () => {
     <div className="space-y-6">
       <div className="card">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-semibold text-text-primary dark:text-text-dark-primary">
+          <h2 className="text-xl font-semibold text-content-primary">
             PostgreSQL Database Management
           </h2>
           <div className="flex items-center space-x-3">
-            <Database className="w-6 h-6 text-primary-500" />
-            <span className="text-sm text-text-secondary dark:text-text-dark-secondary">
+            <Database className="w-6 h-6 text-content-primary" />
+            <span className="text-sm text-content-secondary">
               Database: PostgreSQL
             </span>
           </div>
@@ -543,8 +543,8 @@ const PostgreSQLDBManager: React.FC = () => {
                 }}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   activeView === tab.id
-                    ? 'bg-primary-500 text-white'
-                    : 'bg-gray-100 dark:bg-gray-800 text-text-secondary dark:text-text-dark-secondary hover:bg-gray-200 dark:hover:bg-gray-700'
+                    ? 'bg-surface-elevated text-white'
+                    : 'bg-surface-secondary text-content-secondary hover:bg-surface-hover'
                 }`}
               >
                 <Icon className="w-4 h-4 inline mr-2" />
@@ -557,14 +557,14 @@ const PostgreSQLDBManager: React.FC = () => {
         {/* Content */}
         {loading && (
           <div className="flex items-center justify-center py-8">
-            <RefreshCw className="w-6 h-6 animate-spin text-primary-500" />
-            <span className="ml-2 text-text-secondary dark:text-text-dark-secondary">Loading...</span>
+            <RefreshCw className="w-6 h-6 animate-spin text-content-tertiary" />
+            <span className="ml-2 text-content-secondary">Loading...</span>
           </div>
         )}
 
         {error && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
-            <p className="text-red-800 dark:text-red-200">{error}</p>
+          <div className="bg-status-error/10 border border-red-500/20 rounded-lg p-4">
+            <p className="text-red-400">{error}</p>
           </div>
         )}
 

@@ -31,7 +31,7 @@ export class DatabaseService {
   public async connect(): Promise<boolean> {
     try {
       if (this.isConnected) {
-        logger.info('📊 Database already connected');
+        logger.info('Database already connected');
         return true;
       }
 
@@ -40,14 +40,14 @@ export class DatabaseService {
       this.isConnected = true;
       return true;
     } catch (error) {
-      logger.error('❌ Database connection error:', { error: error instanceof Error ? error.message : 'Unknown error' });
+      logger.error('Database connection error:', { error: error instanceof Error ? error.message : 'Unknown error'});
       this.isConnected = false;
       return false;
     }
   }
 
   private async connectPostgreSQL(): Promise<void> {
-    logger.info('🔗 Connecting to PostgreSQL...', {
+    logger.info('Connecting to PostgreSQL...', {
       host: process.env.POSTGRES_HOST || 'localhost',
       port: process.env.POSTGRES_PORT || '5432',
       database: process.env.POSTGRES_DB || '8bp_rewards',
@@ -62,10 +62,10 @@ export class DatabaseService {
       database: process.env.POSTGRES_DB || '8bp_rewards',
       user: process.env.POSTGRES_USER || 'admin',
       password: process.env.POSTGRES_PASSWORD,
-      ssl: process.env.POSTGRES_SSL === 'true' ? { rejectUnauthorized: false } : false,
+      ssl: process.env.POSTGRES_SSL === 'true'? { rejectUnauthorized: false } : false,
       // Connection pool settings - aggressively reduced to prevent connection exhaustion
       max: parseInt(process.env.POSTGRES_POOL_MAX || '5'), // Maximum number of clients in the pool (reduced from 10)
-      min: parseInt(process.env.POSTGRES_POOL_MIN || '1'),   // Minimum number of clients to maintain (reduced from 2)
+      min: parseInt(process.env.POSTGRES_POOL_MIN || '1'), // Minimum number of clients to maintain (reduced from 2)
       // Connection lifecycle
       idleTimeoutMillis: parseInt(process.env.POSTGRES_IDLE_TIMEOUT || '30000'), // Close idle clients after 30s
       connectionTimeoutMillis: parseInt(process.env.POSTGRES_CONNECTION_TIMEOUT || '20000'), // Wait 20s for connection
@@ -103,14 +103,14 @@ export class DatabaseService {
       throw lastError || new Error('Failed to connect to PostgreSQL after 3 attempts');
     }
     
-    logger.info('✅ Connected to PostgreSQL successfully');
+    logger.info('Connected to PostgreSQL successfully');
   }
 
 
   public async disconnect(): Promise<void> {
     if (this.postgresPool) {
       await this.postgresPool.end();
-      logger.info('🔌 Disconnected from PostgreSQL');
+      logger.info('Disconnected from PostgreSQL');
     }
     this.isConnected = false;
   }
@@ -151,20 +151,20 @@ export class DatabaseService {
     const pgQuery: any = {};
 
     for (const [key, value] of Object.entries(query)) {
-      if (key === 'createdAt' && value && typeof value === 'object') {
+      if (key === 'createdAt'&& value && typeof value === 'object') {
         // Handle MongoDB date operators like { $gte: date }
-        if ('$gte' in value) {
+        if ('$gte'in value) {
           pgQuery.createdAt = { $gte: value.$gte };
-        } else if ('$lte' in value) {
+        } else if ('$lte'in value) {
           pgQuery.createdAt = { $lte: value.$lte };
         } else {
           pgQuery[key] = value;
         }
-      } else if (key === 'claimedAt' && value && typeof value === 'object') {
+      } else if (key === 'claimedAt'&& value && typeof value === 'object') {
         // Handle MongoDB date operators for claim records
-        if ('$gte' in value) {
+        if ('$gte'in value) {
           pgQuery.claimedAt = { $gte: value.$gte };
-        } else if ('$lte' in value) {
+        } else if ('$lte'in value) {
           pgQuery.claimedAt = { $lte: value.$lte };
         } else {
           pgQuery[key] = value;
@@ -356,7 +356,7 @@ export class DatabaseService {
   }> {
     await this.ensureConnection();
     if (!this.postgresPool) {
-      throw new Error('PostgreSQL pool not initialized');
+      throw new Error('PostgreSQL pool not initialised');
     }
 
     const client = await this.postgresPool.connect();
@@ -375,10 +375,10 @@ export class DatabaseService {
       const logResult = await client.query(
         `
           DELETE FROM log_entries
-          WHERE metadata->>'action' IN ('claim_failed', 'failed_claim')
+          WHERE metadata->>'action'IN ('claim_failed', 'failed_claim')
              OR (
-               metadata->>'action' = 'claim'
-               AND metadata->>'success' = 'false'
+               metadata->>'action'= 'claim'
+               AND metadata->>'success'= 'false'
              )
         `
       );
@@ -390,8 +390,8 @@ export class DatabaseService {
             DELETE FROM validation_logs
             WHERE source_module IN ('claimer', 'scheduler', 'first-time-claim')
               AND (
-                validation_result->>'isValid' = 'false'
-                OR validation_result->>'status' = 'failed'
+                validation_result->>'isValid'= 'false'
+                OR validation_result->>'status'= 'failed'
               )
           `
         );
@@ -405,7 +405,7 @@ export class DatabaseService {
 
       await client.query('COMMIT');
 
-      logger.info('🧹 Failed claims cleanup complete', {
+      logger.info('Failed claims cleanup complete', {
         action: 'cleanup_failed_claims_success',
         removedClaimRecords: claimResultCount,
         removedLogEntries: logResultCount,
@@ -420,7 +420,7 @@ export class DatabaseService {
     } catch (error) {
       await client.query('ROLLBACK');
 
-      logger.error('❌ Failed to cleanup failed claims', {
+      logger.error('Failed to cleanup failed claims', {
         action: 'cleanup_failed_claims_error',
         error: error instanceof Error ? error.message : 'Unknown error'
       });
@@ -466,11 +466,11 @@ export class DatabaseService {
       ];
       
       const result = await this.executeQuery(query, values);
-      logger.info(`📝 Invalid user record created: ${invalidUserData.eightBallPoolId}`);
+      logger.info(`Invalid user record created: ${invalidUserData.eightBallPoolId}`);
       return result.rows[0];
       
     } catch (error) {
-      logger.error('❌ Failed to create invalid user record:', { error: error instanceof Error ? error.message : 'Unknown error' });
+      logger.error('Failed to create invalid user record:', { error: error instanceof Error ? error.message : 'Unknown error'});
       throw error;
     }
   }
@@ -501,7 +501,7 @@ export class DatabaseService {
       return result.rows;
       
     } catch (error) {
-      logger.error('❌ Failed to fetch invalid users:', { error: error instanceof Error ? error.message : 'Unknown error' });
+      logger.error('Failed to fetch invalid users:', { error: error instanceof Error ? error.message : 'Unknown error'});
       throw error;
     }
   }
@@ -540,7 +540,7 @@ export class DatabaseService {
       return result.rows[0];
       
     } catch (error) {
-      logger.error('❌ Failed to create validation log:', { error: error instanceof Error ? error.message : 'Unknown error' });
+      logger.error('Failed to create validation log:', { error: error instanceof Error ? error.message : 'Unknown error'});
       throw error;
     }
   }
@@ -571,33 +571,33 @@ export class DatabaseService {
       
       if (filters.uniqueId) {
         paramCount++;
-        query += ` AND unique_id = $${paramCount}`;
+        query += `AND unique_id = $${paramCount}`;
         values.push(filters.uniqueId);
       }
       
       if (filters.sourceModule) {
         paramCount++;
-        query += ` AND source_module = $${paramCount}`;
+        query += `AND source_module = $${paramCount}`;
         values.push(filters.sourceModule);
       }
       
       if (filters.startDate) {
         paramCount++;
-        query += ` AND timestamp >= $${paramCount}`;
+        query += `AND timestamp >= $${paramCount}`;
         values.push(filters.startDate);
       }
       
       if (filters.endDate) {
         paramCount++;
-        query += ` AND timestamp <= $${paramCount}`;
+        query += `AND timestamp <= $${paramCount}`;
         values.push(filters.endDate);
       }
       
-      query += ` ORDER BY timestamp DESC`;
+      query += `ORDER BY timestamp DESC`;
       
       if (filters.limit) {
         paramCount++;
-        query += ` LIMIT $${paramCount}`;
+        query += `LIMIT $${paramCount}`;
         values.push(filters.limit);
       }
       
@@ -605,7 +605,7 @@ export class DatabaseService {
       return result.rows;
       
     } catch (error) {
-      logger.error('❌ Failed to fetch validation logs:', { error: error instanceof Error ? error.message : 'Unknown error' });
+      logger.error('Failed to fetch validation logs:', { error: error instanceof Error ? error.message : 'Unknown error'});
       throw error;
     }
   }
@@ -632,14 +632,14 @@ export class DatabaseService {
           SELECT COUNT(*) as count 
           FROM validation_logs 
           WHERE timestamp >= NOW() - INTERVAL '1 hour'
-          AND validation_result->>'isValid' = 'false'
+          AND validation_result->>'isValid'= 'false'
         `,
         moduleStats: `
           SELECT 
             source_module,
             COUNT(*) as total_attempts,
-            COUNT(CASE WHEN validation_result->>'isValid' = 'true' THEN 1 END) as successes,
-            COUNT(CASE WHEN validation_result->>'isValid' = 'false' THEN 1 END) as failures
+            COUNT(CASE WHEN validation_result->>'isValid'= 'true'THEN 1 END) as successes,
+            COUNT(CASE WHEN validation_result->>'isValid'= 'false'THEN 1 END) as failures
           FROM validation_logs 
           WHERE timestamp >= NOW() - INTERVAL '24 hours'
           GROUP BY source_module
@@ -657,7 +657,7 @@ export class DatabaseService {
             results[key] = parseInt(result.rows[0].count);
           }
         } catch (error) {
-          logger.error(`❌ Failed to fetch ${key}:`, { error: error instanceof Error ? error.message : 'Unknown error' });
+          logger.error(`Failed to fetch ${key}:`, { error: error instanceof Error ? error.message : 'Unknown error'});
           results[key] = null;
         }
       }
@@ -665,7 +665,7 @@ export class DatabaseService {
       return results;
       
     } catch (error) {
-      logger.error('❌ Failed to fetch system health metrics:', { error: error instanceof Error ? error.message : 'Unknown error' });
+      logger.error('Failed to fetch system health metrics:', { error: error instanceof Error ? error.message : 'Unknown error'});
       throw error;
     }
   }
@@ -685,11 +685,11 @@ export class DatabaseService {
       `;
       
       const result = await this.executeQuery(query);
-      logger.info(`🧹 Cleaned up ${result.rowCount} old validation logs`);
+      logger.info(`Cleaned up ${result.rowCount} old validation logs`);
       return result.rowCount;
       
     } catch (error) {
-      logger.error('❌ Failed to cleanup validation logs:', { error: error instanceof Error ? error.message : 'Unknown error' });
+      logger.error('Failed to cleanup validation logs:', { error: error instanceof Error ? error.message : 'Unknown error'});
       throw error;
     }
   }
@@ -706,7 +706,7 @@ export class DatabaseService {
         status: reg.status || 'active'
       }));
     } catch (error) {
-      logger.error('❌ Failed to get all users:', { error: error instanceof Error ? error.message : 'Unknown error' });
+      logger.error('Failed to get all users:', { error: error instanceof Error ? error.message : 'Unknown error'});
       throw error;
     }
   }
@@ -718,7 +718,7 @@ export class DatabaseService {
     try {
       const registrations = await PostgresRegistration.find({ eightBallPoolId });
       if (registrations.length === 0) {
-        return { success: false, error: 'User not found' };
+        return { success: false, error: 'User not found'};
       }
       
       // Delete all matching registrations
@@ -731,11 +731,11 @@ export class DatabaseService {
       if (deletedCount > 0) {
         return { success: true };
       } else {
-        return { success: false, error: 'User not found' };
+        return { success: false, error: 'User not found'};
       }
     } catch (error) {
-      logger.error('❌ Failed to remove user:', { error: error instanceof Error ? error.message : 'Unknown error' });
-      return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
+      logger.error('Failed to remove user:', { error: error instanceof Error ? error.message : 'Unknown error'});
+      return { success: false, error: error instanceof Error ? error.message : 'Unknown error'};
     }
   }
 

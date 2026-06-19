@@ -31,7 +31,7 @@ router.get('/active-services', authenticateAdmin, async (req, res) => {
       const user = parts[0];
       const cpu = parseFloat(parts[2]) || 0;
       const memory = parseFloat(parts[3]) || 0;
-      const command = parts.slice(10).join(' ');
+      const command = parts.slice(10).join('');
       const filename = command.split('/').pop() || command;
       
       let name = filename;
@@ -141,7 +141,7 @@ router.get('/active-services', authenticateAdmin, async (req, res) => {
 
     // Also try docker ps as fallback (might work if Docker socket is mounted)
     try {
-      const { stdout: dockerOutput } = await execAsync('docker ps --format "{{.Names}}\t{{.Status}}\t{{.Image}}" 2>/dev/null');
+      const { stdout: dockerOutput } = await execAsync('docker ps --format "{{.Names}}\t{{.Status}}\t{{.Image}}"2>/dev/null');
       const dockerContainers = dockerOutput.trim().split('\n').filter((line: string) => line.trim() && line.includes('8bp'));
       
       dockerContainers.forEach((line: string) => {
@@ -207,7 +207,7 @@ router.get('/active-services', authenticateAdmin, async (req, res) => {
             description: `Docker container: ${containerName} (${image})`,
             type,
             category,
-            status: isRunning ? 'running' : 'not_running',
+            status: isRunning ? 'running': 'not_running',
             uptime: statusText,
             lastRun: new Date().toISOString(),
             containerName,
@@ -240,11 +240,11 @@ router.get('/active-services', authenticateAdmin, async (req, res) => {
             displayName = 'Backend API Server';
             serviceType = 'backend';
             category = 'Website';
-          } else if (rec.service === 'claimer' || rec.service.includes('claimer')) {
+          } else if (rec.service === 'claimer'|| rec.service.includes('claimer')) {
             displayName = 'Claimer Service';
             serviceType = 'claimer';
             category = 'Claimers';
-          } else if (rec.service === 'discord' || rec.service.includes('discord')) {
+          } else if (rec.service === 'discord'|| rec.service.includes('discord')) {
             displayName = 'Discord Service';
             serviceType = 'discord';
             category = 'Discord Services';
@@ -290,8 +290,8 @@ router.get('/active-services', authenticateAdmin, async (req, res) => {
         }
         // Same type and similar name (for backend/backend-api variations)
         if (ds.type === service.type && 
-            (ds.name.toLowerCase().includes(service.name.toLowerCase().split(' ')[0]) ||
-             service.name.toLowerCase().includes(ds.name.toLowerCase().split(' ')[0]))) {
+            (ds.name.toLowerCase().includes(service.name.toLowerCase().split('')[0]) ||
+             service.name.toLowerCase().includes(ds.name.toLowerCase().split('')[0]))) {
           // Update status to running if heartbeat shows it's active
           ds.status = 'running';
           ds.lastRun = service.lastRun;
@@ -316,11 +316,11 @@ router.get('/active-services', authenticateAdmin, async (req, res) => {
     // Add expected Docker services LAST (after all other processing)
     // This ensures they always appear and aren't removed by duplicate detection
     const dockerServices = [
-      { name: 'Backend API', hostname: 'backend', type: 'backend', category: 'Website', status: 'running' },
-      { name: 'Discord API Service', hostname: 'discord-api', type: 'discord', category: 'Discord Services', status: 'running' },
-      { name: 'PostgreSQL Database', hostname: 'postgres', type: 'database', category: 'Other / System', status: 'running' },
-      { name: 'Claimer Service', hostname: 'claimer', type: 'claimer', category: 'Claimers', status: 'unknown' },
-      { name: 'Discord Status Bot', hostname: 'status-bot', type: 'discord', category: 'Discord Services', status: 'unknown' }
+      { name: 'Backend API', hostname: 'backend', type: 'backend', category: 'Website', status: 'running'},
+      { name: 'Discord API Service', hostname: 'discord-api', type: 'discord', category: 'Discord Services', status: 'running'},
+      { name: 'PostgreSQL Database', hostname: 'postgres', type: 'database', category: 'Other / System', status: 'running'},
+      { name: 'Claimer Service', hostname: 'claimer', type: 'claimer', category: 'Claimers', status: 'unknown'},
+      { name: 'Discord Status Bot', hostname: 'status-bot', type: 'discord', category: 'Discord Services', status: 'unknown'}
     ];
     
     // Add services that don't already exist (avoid duplicates)
@@ -328,7 +328,7 @@ router.get('/active-services', authenticateAdmin, async (req, res) => {
       const exists = detectedServices.some(ds => 
         ds.name === svc.name || 
         (ds.containerName === svc.hostname) ||
-        (ds.type === svc.type && ds.name.toLowerCase().includes(svc.name.toLowerCase().split(' ')[0]))
+        (ds.type === svc.type && ds.name.toLowerCase().includes(svc.name.toLowerCase().split('')[0]))
       );
       if (!exists) {
         detectedServices.push({
@@ -343,24 +343,24 @@ router.get('/active-services', authenticateAdmin, async (req, res) => {
           type: svc.type,
           category: svc.category,
           status: svc.status,
-          uptime: svc.status === 'running' ? 'running' : 'checking...',
+          uptime: svc.status === 'running'? 'running': 'checking...',
           lastRun: new Date().toISOString(),
           containerName: svc.hostname
         });
       }
     });
     
-    logger.info(`✅ Final service count: ${detectedServices.length}`, {
+    logger.info(`Final service count: ${detectedServices.length}`, {
       services: detectedServices.map((s: any) => s.name)
     });
 
     const allServices = detectedServices;
     
-    logger.info(`📊 Total services before categorization: ${allServices.length}`, {
+    logger.info(`Total services before categorisation: ${allServices.length}`, {
       services: allServices.map((s: any) => ({ name: s.name, type: s.type, status: s.status, category: s.category }))
     });
     
-    // Categorize services
+    // Categorise services
     const categorizedServices: { [key: string]: any[] } = {
       'Claimers': [],
       'Discord Services': [],
@@ -369,7 +369,7 @@ router.get('/active-services', authenticateAdmin, async (req, res) => {
     };
     
     allServices.forEach((service: any) => {
-      // Use category if provided (from Docker containers), otherwise fall back to type-based categorization
+      // Use category if provided (from Docker containers), otherwise fall back to type-based categorisation
       if (service.category) {
         if (categorizedServices[service.category]) {
           categorizedServices[service.category].push(service);
@@ -377,7 +377,7 @@ router.get('/active-services', authenticateAdmin, async (req, res) => {
           categorizedServices['Other / System'].push(service);
         }
       } else {
-        // Fallback to type-based categorization for non-Docker services
+        // Fallback to type-based categorisation for non-Docker services
         switch (service.type) {
           case 'claimer':
             categorizedServices['Claimers'].push(service);

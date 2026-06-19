@@ -13,7 +13,6 @@ import {
   Link2, 
   Camera, 
   LogOut,
-  ExternalLink,
   Calendar,
   CheckCircle,
   XCircle,
@@ -159,20 +158,20 @@ const UserDashboardPage: React.FC = () => {
   const fetchEightBallPoolAvatars = useCallback(async () => {
     setIsLoadingAvatars(true);
     try {
-      logger.debug('🔄 Fetching 8BP avatars from:', API_ENDPOINTS.USER_LIST_8BP_AVATARS);
+      logger.debug('[DEBUG] Fetching 8BP avatars from:', API_ENDPOINTS.USER_LIST_8BP_AVATARS);
       const response = await axios.get(API_ENDPOINTS.USER_LIST_8BP_AVATARS, {
         withCredentials: true
       });
-      logger.debug('✅ 8BP avatars response:', response.data);
+      logger.debug('[OK] 8BP avatars response:', response.data);
       if (response.data.success) {
         const avatars = response.data.avatars || [];
-        logger.debug('✅ Setting 8BP avatars:', avatars.length, 'avatars');
+        logger.debug('[OK] Setting 8BP avatars:', avatars.length, 'avatars');
         setEightBallPoolAvatars(avatars);
       } else {
-        logger.error('❌ 8BP avatars API returned success: false');
+        logger.error('[ERROR] 8BP avatars API returned success: false');
       }
     } catch (error) {
-      logger.error('❌ Error fetching 8 Ball Pool avatars:', error);
+      logger.error('[ERROR] Error fetching 8 Ball Pool avatars:', error);
       toast.error('Failed to load avatars');
     } finally {
       setIsLoadingAvatars(false);
@@ -244,7 +243,7 @@ const UserDashboardPage: React.FC = () => {
         
         return accounts;
       } else {
-        logger.error('❌ API returned success=false:', response.data);
+        logger.error('[ERROR] API returned success=false:', response.data);
         return null;
       }
     } catch (error: any) {
@@ -347,13 +346,13 @@ const UserDashboardPage: React.FC = () => {
 
     // Don't auto-refresh if we're currently uploading - trust the API response instead
     if (isUploadingAvatar) {
-      logger.debug('⏸️ Skipping auto-refresh - avatar upload in progress');
+      logger.debug('[SKIP] Skipping auto-refresh - avatar upload in progress');
       return;
     }
 
     // Don't auto-refresh if we're currently toggling - trust the optimistic update
     if (isTogglingAvatar) {
-      logger.debug('⏸️ Skipping auto-refresh - avatar toggle in progress');
+      logger.debug('[SKIP] Skipping auto-refresh - avatar toggle in progress');
       return;
     }
 
@@ -361,12 +360,12 @@ const UserDashboardPage: React.FC = () => {
     // Extended to 5 seconds to match state preservation window and prevent race conditions
     const timeSinceLastUpdate = Date.now() - lastAvatarUpdateTime;
     if (timeSinceLastUpdate < 5000) {
-      logger.debug(`⏸️ Skipping auto-refresh - avatar was just updated ${timeSinceLastUpdate}ms ago`);
+      logger.debug(`[SKIP] Skipping auto-refresh - avatar was just updated ${timeSinceLastUpdate}ms ago`);
       return;
     }
 
     if (shouldRefreshAvatars) {
-      logger.debug('🔄 Auto-refreshing linked accounts from WebSocket event');
+      logger.debug('[DEBUG] Auto-refreshing linked accounts from WebSocket event');
       fetchLinkedAccounts();
       consumeRefreshAvatars();
     }
@@ -375,7 +374,7 @@ const UserDashboardPage: React.FC = () => {
   // Fetch 8 Ball Pool avatars list
   useEffect(() => {
     if (isAuthenticated && !isLoading && activeTab === 'accounts') {
-      logger.debug('🔄 useEffect triggered - fetching 8BP avatars');
+      logger.debug('[DEBUG] useEffect triggered - fetching 8BP avatars');
       fetchEightBallPoolAvatars();
     }
   }, [isAuthenticated, isLoading, activeTab, fetchEightBallPoolAvatars]);
@@ -533,7 +532,7 @@ const UserDashboardPage: React.FC = () => {
         // Update state immediately with API response data
         const { activeAvatarUrl, registration } = response.data;
         
-        logger.debug('✅ Profile image upload response:', {
+        logger.debug('[OK] Profile image upload response:', {
           activeAvatarUrl,
           profile_image_url: registration?.profile_image_url
         });
@@ -548,7 +547,7 @@ const UserDashboardPage: React.FC = () => {
                   profile_image_updated_at: registration.profile_image_updated_at,
                   activeAvatarUrl: activeAvatarUrl || acc.activeAvatarUrl
                 };
-                logger.debug('✅ Updated account state:', {
+                logger.debug('[OK] Updated account state:', {
                   eightBallPoolId,
                   profile_image_url: updatedAccount.profile_image_url,
                   activeAvatarUrl: updatedAccount.activeAvatarUrl
@@ -599,7 +598,7 @@ const UserDashboardPage: React.FC = () => {
         // Update state immediately with API response data
         const { activeAvatarUrl, registration } = response.data;
         
-        logger.debug('✅ Leaderboard image upload response:', {
+        logger.debug('[OK] Leaderboard image upload response:', {
           activeAvatarUrl,
           leaderboard_image_url: registration?.leaderboard_image_url
         });
@@ -614,7 +613,7 @@ const UserDashboardPage: React.FC = () => {
                   leaderboard_image_updated_at: registration.leaderboard_image_updated_at,
                   activeAvatarUrl: activeAvatarUrl || acc.activeAvatarUrl
                 };
-                logger.debug('✅ Updated account state:', {
+                logger.debug('[OK] Updated account state:', {
                   eightBallPoolId,
                   leaderboard_image_url: updatedAccount.leaderboard_image_url,
                   activeAvatarUrl: updatedAccount.activeAvatarUrl
@@ -692,7 +691,7 @@ const UserDashboardPage: React.FC = () => {
     }
     
     if (isSelectingAvatar) {
-      logger.debug('⏳ Avatar selection already in progress, ignoring click');
+      logger.debug('[SKIP] Avatar selection already in progress, ignoring click');
       return;
     }
     
@@ -701,9 +700,9 @@ const UserDashboardPage: React.FC = () => {
     setLastAvatarClickTime(now);
     
     try {
-      logger.debug('🔵 Selecting 8BP avatar:', { eightBallPoolId, avatarFilename });
-      logger.debug('🔵 API Endpoint:', API_ENDPOINTS.USER_SELECT_8BP_AVATAR);
-      logger.debug('🔵 Full URL:', `${window.location.origin}${API_ENDPOINTS.USER_SELECT_8BP_AVATAR}`);
+      logger.debug('[DEBUG] Selecting 8BP avatar:', { eightBallPoolId, avatarFilename });
+      logger.debug('[DEBUG] API Endpoint:', API_ENDPOINTS.USER_SELECT_8BP_AVATAR);
+      logger.debug('[DEBUG] Full URL:', `${window.location.origin}${API_ENDPOINTS.USER_SELECT_8BP_AVATAR}`);
       
       const response = await axios.put(API_ENDPOINTS.USER_SELECT_8BP_AVATAR, {
         eightBallPoolId,
@@ -714,31 +713,31 @@ const UserDashboardPage: React.FC = () => {
           'Content-Type': 'application/json'
         }
       }).catch((error) => {
-        logger.error('❌ Avatar selection error:', error);
-        logger.error('❌ Error response:', error.response?.data);
-        logger.error('❌ Error status:', error.response?.status);
-        logger.error('❌ Error message:', error.message);
+        logger.error('[ERROR] Avatar selection error:', error);
+        logger.error('[ERROR] Error response:', error.response?.data);
+        logger.error('[ERROR] Error status:', error.response?.status);
+        logger.error('[ERROR] Error message:', error.message);
         throw error;
       });
 
-      logger.debug('✅ 8BP avatar selection response:', response.data);
-      logger.debug('✅ 8BP avatar selection - activeAvatarUrl:', response.data.activeAvatarUrl);
-      logger.debug('✅ 8BP avatar selection - hasLeaderboardImage:', response.data.hasLeaderboardImage);
-      logger.debug('✅ 8BP avatar selection - success:', response.data.success);
-      logger.debug('✅ 8BP avatar selection - eight_ball_pool_avatar_filename:', response.data.eight_ball_pool_avatar_filename);
+      logger.debug('[OK] 8BP avatar selection response:', response.data);
+      logger.debug('[OK] 8BP avatar selection - activeAvatarUrl:', response.data.activeAvatarUrl);
+      logger.debug('[OK] 8BP avatar selection - hasLeaderboardImage:', response.data.hasLeaderboardImage);
+      logger.debug('[OK] 8BP avatar selection - success:', response.data.success);
+      logger.debug('[OK] 8BP avatar selection - eight_ball_pool_avatar_filename:', response.data.eight_ball_pool_avatar_filename);
 
       if (response.data.success) {
-        logger.debug('✅ API call successful, updating state immediately');
-        logger.debug('✅ Response data:', response.data);
-        logger.debug('✅ activeAvatarUrl from API:', response.data.activeAvatarUrl);
-        logger.debug('✅ hasLeaderboardImage:', response.data.hasLeaderboardImage);
-        logger.debug('✅ Response avatar filename:', response.data.eight_ball_pool_avatar_filename);
-        logger.debug('✅ Requested avatar filename:', avatarFilename);
-        logger.debug('✅ Filenames match:', response.data.eight_ball_pool_avatar_filename === avatarFilename);
+        logger.debug('[OK] API call successful, updating state immediately');
+        logger.debug('[OK] Response data:', response.data);
+        logger.debug('[OK] activeAvatarUrl from API:', response.data.activeAvatarUrl);
+        logger.debug('[OK] hasLeaderboardImage:', response.data.hasLeaderboardImage);
+        logger.debug('[OK] Response avatar filename:', response.data.eight_ball_pool_avatar_filename);
+        logger.debug('[OK] Requested avatar filename:', avatarFilename);
+        logger.debug('[OK] Filenames match:', response.data.eight_ball_pool_avatar_filename === avatarFilename);
         
         // Verify the response indicates the save was successful
         if (response.data.eight_ball_pool_avatar_filename && response.data.eight_ball_pool_avatar_filename !== avatarFilename) {
-          logger.warn('⚠️ Response avatar filename does not match requested filename', {
+          logger.warn('[WARN] Response avatar filename does not match requested filename', {
             requested: avatarFilename,
             received: response.data.eight_ball_pool_avatar_filename
           });
@@ -757,7 +756,7 @@ const UserDashboardPage: React.FC = () => {
         
         const newRefreshKey = Date.now();
         
-        logger.debug('✅ Updating state with:', {
+        logger.debug('[OK] Updating state with:', {
           eightBallPoolId,
           avatarFilename,
           newActiveAvatarUrl,
@@ -777,7 +776,7 @@ const UserDashboardPage: React.FC = () => {
                 leaderboard_image_url: acc.leaderboard_image_url, // Keep leaderboard image if it exists
                 profile_image_url: acc.profile_image_url // Keep profile image
               };
-              logger.debug('✅ Updated account state (8BP avatar selected):', {
+              logger.debug('[OK] Updated account state (8BP avatar selected):', {
                 eightBallPoolId: updatedAcc.eightBallPoolId,
                 eight_ball_pool_avatar_filename: updatedAcc.eight_ball_pool_avatar_filename,
                 use_discord_avatar: updatedAcc.use_discord_avatar,
@@ -785,14 +784,14 @@ const UserDashboardPage: React.FC = () => {
                 fromResponse: response.data.eight_ball_pool_avatar_filename,
                 auto_toggled_discord_off: true
               });
-              logger.debug('🔄 Auto-toggled use_discord_avatar to false after selecting 8BP avatar');
+              logger.debug('[DEBUG] Auto-toggled use_discord_avatar to false after selecting 8BP avatar');
               return updatedAcc;
             }
             return acc;
           });
           const foundAccount = updated.find(a => a.eightBallPoolId === eightBallPoolId);
-          logger.debug('✅ Updated linkedAccounts state, found account:', foundAccount);
-          logger.debug('✅ All accounts after update:', updated.map(a => ({
+          logger.debug('[OK] Updated linkedAccounts state, found account:', foundAccount);
+          logger.debug('[OK] All accounts after update:', updated.map(a => ({
             id: a.eightBallPoolId,
             avatar: a.eight_ball_pool_avatar_filename,
             use_discord_avatar: a.use_discord_avatar,
@@ -806,12 +805,11 @@ const UserDashboardPage: React.FC = () => {
           
           // Reset loading state immediately so user can click another avatar
           setIsSelectingAvatar(false);
-          logger.debug('✅ Reset isSelectingAvatar to false');
+          logger.debug('[OK] Reset isSelectingAvatar to false');
         
         if (hasLeaderboardImage) {
           toast('8BP avatar selected, but leaderboard image takes priority. Delete leaderboard image to see the 8BP avatar.', {
             duration: 6000,
-            icon: '⚠️'
           });
         } else {
           toast.success('8 Ball Pool avatar selected successfully');
@@ -820,7 +818,7 @@ const UserDashboardPage: React.FC = () => {
         // Wait before allowing auto-refresh to prevent overwriting
         setTimeout(() => {
           setIsUploadingAvatar(false);
-          logger.debug('✅ Reset isUploadingAvatar to false - auto-refresh now allowed');
+          logger.debug('[OK] Reset isUploadingAvatar to false - auto-refresh now allowed');
         }, 2000);
         
         // Don't do background refresh - state is already correct and API confirmed save
@@ -833,16 +831,16 @@ const UserDashboardPage: React.FC = () => {
         // No background refresh - trust the API response
         // The avatar is saved in the database, and our local state is correct
       } else {
-        logger.error('❌ API returned success=false:', response.data);
+        logger.error('[ERROR] API returned success=false:', response.data);
         setIsSelectingAvatar(false);
         setIsUploadingAvatar(false);
         toast.error('Failed to select avatar. Please try again.');
       }
     } catch (error: any) {
-      logger.error('❌ Error selecting 8BP avatar:', error);
+      logger.error('[ERROR] Error selecting 8BP avatar:', error);
       setIsUploadingAvatar(false); // Reset on error
       setIsSelectingAvatar(false);
-      logger.debug('✅ Reset isSelectingAvatar to false (error case)');
+      logger.debug('[OK] Reset isSelectingAvatar to false (error case)');
       toast.error(error.response?.data?.error || 'Failed to select avatar');
     }
   };
@@ -864,10 +862,10 @@ const UserDashboardPage: React.FC = () => {
   };
 
   const handleToggleDiscordAvatar = async (eightBallPoolId: string, useDiscordAvatar: boolean) => {
-    logger.debug('🔄 Toggle button clicked!', { eightBallPoolId, useDiscordAvatar });
+    logger.debug('[DEBUG] Toggle button clicked!', { eightBallPoolId, useDiscordAvatar });
     
     if (isTogglingAvatar) {
-      logger.debug('⏸️ Already toggling, ignoring click');
+      logger.debug('[SKIP] Already toggling, ignoring click');
       return;
     }
 
@@ -875,7 +873,7 @@ const UserDashboardPage: React.FC = () => {
     setIsUploadingAvatar(true); // Block WebSocket auto-refresh (same pattern as 8BP avatar selection)
     
     try {
-      logger.debug('📤 Sending toggle request to:', API_ENDPOINTS.USER_TOGGLE_DISCORD_AVATAR);
+      logger.debug('[DEBUG] Sending toggle request to:', API_ENDPOINTS.USER_TOGGLE_DISCORD_AVATAR);
       const response = await axios.put(API_ENDPOINTS.USER_TOGGLE_DISCORD_AVATAR, {
         eightBallPoolId,
         useDiscordAvatar
@@ -883,19 +881,19 @@ const UserDashboardPage: React.FC = () => {
         withCredentials: true
       });
 
-      logger.debug('✅ Toggle response:', response.data);
+      logger.debug('[OK] Toggle response:', response.data);
 
       if (response.data.success) {
         // Update the local state immediately with the new value (same pattern as 8BP avatar)
         const newValue = response.data.useDiscordAvatar;
         const accountData = response.data.account;
         
-        logger.debug('🔄 Updating local state to:', newValue);
-        logger.debug('📊 Account data from response:', accountData);
-        logger.debug('📊 Response activeAvatarUrl:', accountData?.activeAvatarUrl);
-        logger.debug('📊 Response use_discord_avatar:', accountData?.use_discord_avatar);
-        logger.debug('📊 Response discordId:', accountData?.discordId);
-        logger.debug('📊 Response discord_avatar_hash:', accountData?.discord_avatar_hash);
+        logger.debug('[DEBUG] Updating local state to:', newValue);
+        logger.debug('[INFO] Account data from response:', accountData);
+        logger.debug('[INFO] Response activeAvatarUrl:', accountData?.activeAvatarUrl);
+        logger.debug('[INFO] Response use_discord_avatar:', accountData?.use_discord_avatar);
+        logger.debug('[INFO] Response discordId:', accountData?.discordId);
+        logger.debug('[INFO] Response discord_avatar_hash:', accountData?.discord_avatar_hash);
         
         setLinkedAccounts(prevAccounts => {
           const updated = prevAccounts.map(account => {
@@ -906,10 +904,10 @@ const UserDashboardPage: React.FC = () => {
               if (accountData?.activeAvatarUrl) {
                 // Backend already computed it correctly - use it!
                 activeAvatarUrl = accountData.activeAvatarUrl;
-                logger.debug('✅ Using backend-computed activeAvatarUrl:', activeAvatarUrl);
+                logger.debug('[OK] Using backend-computed activeAvatarUrl:', activeAvatarUrl);
               } else {
                 // Fallback: compute locally if backend didn't provide it
-                logger.warn('⚠️ Backend did not provide activeAvatarUrl, computing locally');
+                logger.warn('[WARN] Backend did not provide activeAvatarUrl, computing locally');
                 
                 // Use response data if available, otherwise compute from current account state
                 const leaderboardUrl = accountData?.leaderboard_image_url || account.leaderboard_image_url;
@@ -922,7 +920,7 @@ const UserDashboardPage: React.FC = () => {
                 // Don't use old account state - the response has the updated values
                 const useDiscordAvatarFromResponse = accountData?.use_discord_avatar ?? newValue;
                 
-                logger.debug('🔍 Computing activeAvatarUrl locally with priority logic', {
+                logger.debug('[DEBUG] Computing activeAvatarUrl locally with priority logic', {
                   hasLeaderboard: !!leaderboardUrl,
                   has8BPAvatar: !!eightBPAvatar,
                   useDiscordAvatar: newValue,
@@ -939,19 +937,19 @@ const UserDashboardPage: React.FC = () => {
                 // Priority: leaderboard > Discord (if enabled) > 8BP > profile
                 if (leaderboardUrl) {
                   activeAvatarUrl = leaderboardUrl;
-                  logger.debug('✅ Computed locally: Using leaderboard_image_url (highest priority)');
+                  logger.debug('[OK] Computed locally: Using leaderboard_image_url (highest priority)');
                 } else if (useDiscordAvatarFromResponse && discordId) {
                   // Use utility function to handle both custom and default Discord avatars
                   activeAvatarUrl = getDiscordAvatarUrl(discordId, discordHash);
                   if (activeAvatarUrl) {
-                    logger.debug('✅ Computed locally: Using Discord avatar (use_discord_avatar=true, priority over 8BP)', {
+                    logger.debug('[OK] Computed locally: Using Discord avatar (use_discord_avatar=true, priority over 8BP)', {
                       avatar_type: discordHash ? 'custom' : 'default',
                       url: activeAvatarUrl,
                       discordId,
                       hasHash: !!discordHash
                     });
                   } else {
-                    logger.error('❌ Failed to generate Discord avatar URL locally!', { 
+                    logger.error('[ERROR] Failed to generate Discord avatar URL locally!', { 
                       discordId, 
                       discordHash,
                       discordIdType: typeof discordId,
@@ -962,21 +960,21 @@ const UserDashboardPage: React.FC = () => {
                 } else if (!useDiscordAvatarFromResponse && eightBPAvatar) {
                   // Only use 8BP avatar if Discord avatar is NOT enabled
                   activeAvatarUrl = `/8bp-rewards/avatars/${eightBPAvatar}`;
-                  logger.debug('✅ Computed locally: Using 8BP avatar (use_discord_avatar=false)', {
+                  logger.debug('[OK] Computed locally: Using 8BP avatar (use_discord_avatar=false)', {
                     useDiscordAvatarFromResponse,
                     newValue,
                     accountData_use_discord_avatar: accountData?.use_discord_avatar
                   });
                 } else if (profileImageUrl) {
                   activeAvatarUrl = profileImageUrl;
-                  logger.debug('✅ Computed locally: Using profile_image_url (lowest priority)');
+                  logger.debug('[OK] Computed locally: Using profile_image_url (lowest priority)');
                 }
                 
                 // Final fallback to account's current activeAvatarUrl
                 activeAvatarUrl = activeAvatarUrl || account.activeAvatarUrl || null;
               }
               
-              logger.debug('🎯 Final activeAvatarUrl decision', {
+              logger.debug('[INFO] Final activeAvatarUrl decision', {
                 fromBackend: accountData?.activeAvatarUrl || null,
                 final: activeAvatarUrl || null,
                 useDiscordAvatar: newValue,
@@ -994,7 +992,7 @@ const UserDashboardPage: React.FC = () => {
                 leaderboard_image_url: accountData?.leaderboard_image_url || account.leaderboard_image_url
               };
               
-              logger.debug('✅ Updated account state:', {
+              logger.debug('[OK] Updated account state:', {
                 eightBallPoolId: updatedAccount.eightBallPoolId,
                 use_discord_avatar: updatedAccount.use_discord_avatar,
                 activeAvatarUrl: updatedAccount.activeAvatarUrl,
@@ -1005,7 +1003,7 @@ const UserDashboardPage: React.FC = () => {
             }
             return account;
           });
-          logger.debug('✅ All accounts after update:', updated.map(a => ({
+          logger.debug('[OK] All accounts after update:', updated.map(a => ({
             id: a.eightBallPoolId,
             use_discord_avatar: a.use_discord_avatar,
             activeAvatarUrl: a.activeAvatarUrl
@@ -1024,20 +1022,20 @@ const UserDashboardPage: React.FC = () => {
         // Wait before allowing auto-refresh to prevent overwriting (same pattern as 8BP avatar)
         setTimeout(() => {
           setIsUploadingAvatar(false);
-          logger.debug('✅ Reset isUploadingAvatar to false - auto-refresh now allowed');
+          logger.debug('[OK] Reset isUploadingAvatar to false - auto-refresh now allowed');
         }, 2000);
         
         // Don't do background refresh - state is already correct and API confirmed save
         // Background refresh was causing the toggle to revert after a few seconds
         // The API response already confirms the save was successful
-        logger.debug('✅ Toggle complete, using optimistic update. No refresh needed.');
+        logger.debug('[OK] Toggle complete, using optimistic update. No refresh needed.');
       } else {
         toast.error(response.data.error || 'Failed to toggle Discord avatar');
         setIsUploadingAvatar(false);
       }
     } catch (error: any) {
-      logger.error('❌ Toggle error:', error);
-      logger.error('❌ Error response:', error.response?.data);
+      logger.error('[ERROR] Toggle error:', error);
+      logger.error('[ERROR] Error response:', error.response?.data);
       toast.error(error.response?.data?.error || 'Failed to toggle Discord avatar');
       setIsUploadingAvatar(false);
     } finally {
@@ -1046,12 +1044,12 @@ const UserDashboardPage: React.FC = () => {
   };
 
   const handleToggleDiscordUsername = async (eightBallPoolId: string, useDiscordUsername: boolean) => {
-    logger.debug('🔄 Username toggle button clicked!', { eightBallPoolId, useDiscordUsername });
+    logger.debug('[DEBUG] Username toggle button clicked!', { eightBallPoolId, useDiscordUsername });
     
     setIsUploadingAvatar(true); // Block WebSocket auto-refresh (same pattern as avatar toggle)
     
     try {
-      logger.debug('📤 Sending username toggle request to:', API_ENDPOINTS.USER_TOGGLE_DISCORD_USERNAME);
+      logger.debug('[DEBUG] Sending username toggle request to:', API_ENDPOINTS.USER_TOGGLE_DISCORD_USERNAME);
       const response = await axios.put(API_ENDPOINTS.USER_TOGGLE_DISCORD_USERNAME, {
         eightBallPoolId,
         useDiscordUsername
@@ -1059,15 +1057,15 @@ const UserDashboardPage: React.FC = () => {
         withCredentials: true
       });
 
-      logger.debug('✅ Username toggle response:', response.data);
+      logger.debug('[OK] Username toggle response:', response.data);
 
       if (response.data.success) {
         // Update the local state immediately with the new value (same pattern as avatar toggle)
         const newValue = response.data.useDiscordUsername;
         const accountData = response.data.account;
         
-        logger.debug('🔄 Updating local state to:', newValue);
-        logger.debug('📊 Account data from response:', accountData);
+        logger.debug('[DEBUG] Updating local state to:', newValue);
+        logger.debug('[INFO] Account data from response:', accountData);
         
         setLinkedAccounts(prevAccounts => {
           const updated = prevAccounts.map(account => {
@@ -1086,7 +1084,7 @@ const UserDashboardPage: React.FC = () => {
                 profile_image_url: accountData?.profile_image_url || account.profile_image_url
               };
               
-              logger.debug('✅ Updated account state (username toggle):', {
+              logger.debug('[OK] Updated account state (username toggle):', {
                 eightBallPoolId: updatedAccount.eightBallPoolId,
                 use_discord_username: updatedAccount.use_discord_username,
                 activeUsername: updatedAccount.activeUsername,
@@ -1096,7 +1094,7 @@ const UserDashboardPage: React.FC = () => {
             }
             return account;
           });
-          logger.debug('✅ All accounts after username toggle update:', updated.map(a => ({
+          logger.debug('[OK] All accounts after username toggle update:', updated.map(a => ({
             id: a.eightBallPoolId,
             use_discord_username: a.use_discord_username,
             activeUsername: a.activeUsername
@@ -1112,19 +1110,19 @@ const UserDashboardPage: React.FC = () => {
         // Wait before allowing auto-refresh to prevent overwriting (same pattern as avatar toggle)
         setTimeout(() => {
           setIsUploadingAvatar(false);
-          logger.debug('✅ Reset isUploadingAvatar to false - auto-refresh now allowed');
+          logger.debug('[OK] Reset isUploadingAvatar to false - auto-refresh now allowed');
         }, 2000);
         
         // Don't do background refresh - state is already correct and API confirmed save
         // The API response already confirms the save was successful
-        logger.debug('✅ Username toggle complete, using optimistic update. No refresh needed.');
+        logger.debug('[OK] Username toggle complete, using optimistic update. No refresh needed.');
       } else {
         toast.error(response.data.error || 'Failed to toggle Discord username');
         setIsUploadingAvatar(false);
       }
     } catch (error: any) {
-      logger.error('❌ Username toggle error:', error);
-      logger.error('❌ Error response:', error.response?.data);
+      logger.error('[ERROR] Username toggle error:', error);
+      logger.error('[ERROR] Error response:', error.response?.data);
       toast.error(error.response?.data?.error || 'Failed to toggle Discord username');
       setIsUploadingAvatar(false);
     }
@@ -1179,7 +1177,7 @@ const UserDashboardPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-text-primary dark:text-text-dark-primary">Loading...</div>
+        <div className="text-content-primary">Loading...</div>
       </div>
     );
   }
@@ -1201,27 +1199,27 @@ const UserDashboardPage: React.FC = () => {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-10">
             <div className="flex items-center space-x-6">
               <div className="relative group">
-                <div className="absolute inset-0 bg-primary-500/30 dark:bg-dark-accent-blue/30 rounded-full blur-lg group-hover:blur-xl transition-all duration-300" />
+                <div className="absolute inset-0 bg-white/10 rounded-full blur-lg group-hover:blur-xl transition-all duration-300" />
                 <img
                   src={getDiscordAvatarUrl(user?.id || '', user?.avatar || null) || undefined}
                   alt={user?.username}
-                  className="relative w-24 h-24 rounded-full border-4 border-white dark:border-background-dark-secondary shadow-xl"
+                  className="relative w-24 h-24 rounded-full border-4 border-border shadow-glow-sm"
                 />
-                <div className="absolute bottom-1 right-1 w-6 h-6 bg-green-500 border-4 border-white dark:border-background-dark-secondary rounded-full" />
+                <div className="absolute bottom-1 right-1 w-6 h-6 bg-green-500 border-4 border-border rounded-full" />
               </div>
               
               <div className="text-center md:text-left">
-                <h1 className="text-4xl font-bold text-text-primary dark:text-white mb-1 bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-300">
+                <h1 className="text-4xl font-bold text-content-primary mb-1 bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-300">
                   {user?.username}
                 </h1>
                 <div className="flex items-center justify-center md:justify-start space-x-2">
                   {user?.discriminator && user.discriminator !== '0' && (
-                    <span className="px-3 py-1 rounded-full bg-primary-100/50 dark:bg-white/10 text-primary-700 dark:text-gray-300 text-sm font-medium backdrop-blur-sm">
+                    <span className="px-3 py-1 rounded-full bg-surface-secondary text-content-secondary text-sm font-medium backdrop-blur-sm">
                       #{user.discriminator}
                     </span>
                   )}
                   {isAdmin && (
-                    <span className="px-3 py-1 rounded-full bg-purple-100/50 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 text-sm font-medium backdrop-blur-sm border border-purple-200/50 dark:border-purple-500/30">
+                    <span className="px-3 py-1 rounded-full bg-surface-secondary text-content-secondary text-sm font-medium backdrop-blur-sm border border-border">
                       Admin
                     </span>
                   )}
@@ -1233,7 +1231,7 @@ const UserDashboardPage: React.FC = () => {
               {isAdmin && (
                 <Link
                   to="/admin-dashboard"
-                  className="btn-secondary flex items-center space-x-2 px-5 py-2.5 shadow-lg shadow-gray-200/50 dark:shadow-none"
+                  className="btn-secondary flex items-center space-x-2 px-5 py-2.5 shadow-glow-sm"
                 >
                   <Shield className="w-4 h-4" />
                   <span>Admin Panel</span>
@@ -1241,7 +1239,7 @@ const UserDashboardPage: React.FC = () => {
               )}
               <button
                 onClick={logout}
-                className="btn-outline flex items-center space-x-2 px-5 py-2.5 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 hover:border-red-200 dark:hover:border-red-500/30 transition-all duration-300"
+                className="btn-outline flex items-center space-x-2 px-5 py-2.5 hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/30 transition-all duration-300"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Logout</span>
@@ -1254,14 +1252,14 @@ const UserDashboardPage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 mb-10">
               <motion.div 
                 whileHover={{ y: -4 }}
-                className="card p-6 flex items-center space-x-4 bg-gradient-to-br from-white/80 to-white/40 dark:from-background-dark-secondary/80 dark:to-background-dark-secondary/40"
+                className="card p-6 flex items-center space-x-4 bg-surface-primary/70 min-w-0"
               >
-                <div className="p-3 rounded-2xl bg-blue-100/50 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400">
+                <div className="p-3 rounded-2xl bg-surface-secondary text-content-secondary flex-shrink-0">
                   <Globe className="w-6 h-6" />
                 </div>
-                <div>
-                  <p className="text-sm font-medium text-text-secondary dark:text-gray-400">Current IP</p>
-                  <p className="text-lg font-bold text-text-primary dark:text-white font-mono">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-content-secondary">Current IP</p>
+                  <p className="text-sm font-bold text-content-primary font-mono truncate" title={userInfo.currentIp}>
                     {userInfo.currentIp}
                   </p>
                 </div>
@@ -1270,9 +1268,9 @@ const UserDashboardPage: React.FC = () => {
               {deviceInfo && (
                 <motion.div 
                   whileHover={{ y: -4 }}
-                  className="card p-6 flex items-center space-x-4 bg-gradient-to-br from-white/80 to-white/40 dark:from-background-dark-secondary/80 dark:to-background-dark-secondary/40"
+                  className="card p-6 flex items-center space-x-4 bg-surface-primary/70"
                 >
-                  <div className="p-3 rounded-2xl bg-purple-100/50 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400">
+                  <div className="p-3 rounded-2xl bg-surface-secondary text-content-secondary">
                     {deviceInfo.type === 'mobile' ? (
                       <Smartphone className="w-6 h-6" />
                     ) : deviceInfo.type === 'tablet' ? (
@@ -1282,11 +1280,11 @@ const UserDashboardPage: React.FC = () => {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-text-secondary dark:text-gray-400">Device</p>
-                    <p className="text-lg font-bold text-text-primary dark:text-white truncate" title={`${deviceInfo.os} • ${deviceInfo.browser}`}>
+                    <p className="text-sm font-medium text-content-secondary">Device</p>
+                    <p className="text-lg font-bold text-content-primary truncate" title={`${deviceInfo.os} • ${deviceInfo.browser}`}>
                       {deviceInfo.os}
                     </p>
-                    <p className="text-xs text-text-muted dark:text-gray-500">
+                    <p className="text-xs text-content-tertiary">
                       {deviceInfo.browser}
                     </p>
                   </div>
@@ -1295,17 +1293,17 @@ const UserDashboardPage: React.FC = () => {
 
               <motion.div 
                 whileHover={{ y: -4 }}
-                className="card p-6 flex items-center space-x-4 bg-gradient-to-br from-white/80 to-white/40 dark:from-background-dark-secondary/80 dark:to-background-dark-secondary/40"
+                className="card p-6 flex items-center space-x-4 bg-surface-primary/70"
               >
-                <div className="p-3 rounded-2xl bg-green-100/50 dark:bg-green-500/20 text-green-600 dark:text-green-400">
+                <div className="p-3 rounded-2xl bg-green-500/10 text-green-400">
                   <Clock className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-text-secondary dark:text-gray-400">Last Login</p>
-                  <p className="text-lg font-bold text-text-primary dark:text-white">
+                  <p className="text-sm font-medium text-content-secondary">Last Login</p>
+                  <p className="text-lg font-bold text-content-primary">
                     {userInfo.lastLoginAt ? new Date(userInfo.lastLoginAt).toLocaleDateString() : 'Never'}
                   </p>
-                  <p className="text-xs text-text-muted dark:text-gray-500">
+                  <p className="text-xs text-content-tertiary">
                     {userInfo.lastLoginAt ? new Date(userInfo.lastLoginAt).toLocaleTimeString() : ''}
                   </p>
                 </div>
@@ -1313,64 +1311,11 @@ const UserDashboardPage: React.FC = () => {
             </div>
           )}
 
-          {/* Link Account Banner */}
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#5865F2] via-[#5865F2] to-[#4752C4] dark:from-[#5865F2] dark:via-[#4752C4] dark:to-[#3C45A5] shadow-2xl shadow-[#5865F2]/30 border border-[#5865F2]/20"
-          >
-            {/* Decorative elements */}
-            <div className="absolute -right-20 -top-20 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
-            <div className="absolute -left-20 -bottom-20 w-64 h-64 bg-white/5 rounded-full blur-3xl" />
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-2xl" />
-            
-            <div className="relative p-8 flex flex-col md:flex-row items-center justify-between gap-6">
-              <div className="flex items-start space-x-4 flex-1">
-                {/* Discord Icon */}
-                <div className="flex-shrink-0">
-                  <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg border border-white/30">
-                    <svg className="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24" aria-label="Discord">
-                      <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
-                    </svg>
-                  </div>
-                </div>
-                
-                {/* Text Content */}
-                <div className="text-white space-y-3 flex-1">
-                  <h3 className="text-2xl md:text-3xl font-bold tracking-tight">Link Your 8 Ball Pool Account</h3>
-                  <p className="text-white/90 text-base md:text-lg leading-relaxed max-w-2xl">
-                    Join our Discord server and use the{' '}
-                    <code className="bg-white/25 backdrop-blur-sm px-3 py-1 rounded-lg text-white font-mono text-sm md:text-base border border-white/30 shadow-sm">
-                      /link-account
-                    </code>{' '}
-                    command to start claiming rewards automatically.
-                  </p>
-                </div>
-              </div>
-              
-              {/* CTA Button */}
-              <a
-                href={process.env.REACT_APP_DISCORD_INVITE_URL || 'https://discord.gg/7EgQJSXY6d'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-shrink-0 group relative overflow-hidden bg-white text-[#5865F2] font-semibold px-6 py-3.5 rounded-xl shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 border-2 border-white/20 hover:border-white/40"
-              >
-                <span className="relative z-10 flex items-center space-x-2">
-                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
-                  </svg>
-                  <span>Join Discord Server</span>
-                  <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                </span>
-                <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              </a>
-            </div>
-          </motion.div>
         </motion.div>
 
         {/* Tabs Navigation */}
         <div className="mb-10">
-          <div className="flex p-1 bg-gray-100/50 dark:bg-background-dark-tertiary/50 backdrop-blur-md rounded-xl border border-white/20 dark:border-white/5 w-fit mx-auto md:mx-0">
+          <div className="flex p-1 bg-surface-secondary/50 backdrop-blur-md rounded-xl border border-border w-fit mx-auto md:mx-0">
             {[
               { id: 'accounts', label: 'Linked Accounts', icon: Link2 },
               { id: 'screenshots', label: 'Screenshots', icon: Camera },
@@ -1386,19 +1331,19 @@ const UserDashboardPage: React.FC = () => {
                   onClick={() => setActiveTab(tab.id as any)}
                   className={`relative flex items-center space-x-2 px-6 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 ${
                     isActive
-                      ? 'text-primary-700 dark:text-white'
-                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+                      ? 'text-content-primary'
+                      : 'text-content-tertiary hover:text-content-primary hover:bg-surface-hover'
                   }`}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="activeTab"
-                      className="absolute inset-0 bg-white dark:bg-background-dark-secondary rounded-lg shadow-sm"
+                      className="absolute inset-0 bg-surface-elevated rounded-lg shadow-glow-sm"
                       transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                     />
                   )}
                   <span className="relative z-10 flex items-center space-x-2">
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-primary-500 dark:text-dark-accent-blue' : ''}`} />
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-content-primary' : ''}`} />
                     <span>{tab.label}</span>
                   </span>
                 </button>
@@ -1431,7 +1376,7 @@ const UserDashboardPage: React.FC = () => {
                       <Skeleton className="h-20 rounded-xl" />
                       <Skeleton className="h-20 rounded-xl" />
                     </div>
-                    <div className="flex justify-between pt-4 border-t border-gray-100 dark:border-white/5">
+                    <div className="flex justify-between pt-4 border-t border-border">
                       <Skeleton className="h-4 w-24" />
                       <Skeleton className="h-4 w-16" />
                     </div>
@@ -1447,11 +1392,11 @@ const UserDashboardPage: React.FC = () => {
                 <div className="space-y-8">
                   {linkedAccounts.length === 0 ? (
                     <div className="card p-12 text-center">
-                      <div className="w-20 h-20 bg-gray-100 dark:bg-background-dark-tertiary rounded-full flex items-center justify-center mx-auto mb-6">
-                        <Link2 className="w-10 h-10 text-gray-400 dark:text-gray-500" />
+                      <div className="w-20 h-20 bg-surface-secondary rounded-full flex items-center justify-center mx-auto mb-6">
+                        <Link2 className="w-10 h-10 text-content-tertiary" />
                       </div>
-                      <h3 className="text-xl font-bold text-text-primary dark:text-white mb-2">No Accounts Linked</h3>
-                      <p className="text-text-secondary dark:text-gray-400 max-w-md mx-auto mb-8">
+                      <h3 className="text-xl font-bold text-content-primary mb-2">No Accounts Linked</h3>
+                      <p className="text-content-secondary max-w-md mx-auto mb-8">
                         Link your 8 Ball Pool account via Discord to start earning automated rewards.
                       </p>
                     </div>
@@ -1460,14 +1405,14 @@ const UserDashboardPage: React.FC = () => {
                       {/* Account Selector Dropdown */}
                       {linkedAccounts.length > 1 && (
                         <div className="card p-4">
-                          <label className="block text-sm font-medium text-text-primary dark:text-white mb-2">
+                          <label className="block text-sm font-medium text-content-primary mb-2">
                             Select Account to View/Edit
                           </label>
                           <div className="relative">
                             <select
                               value={selectedAccountId}
                               onChange={(e) => setSelectedAccountId(e.target.value)}
-                              className="w-full px-4 py-2.5 bg-white dark:bg-background-dark-secondary border border-gray-300 dark:border-gray-600 rounded-lg text-text-primary dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-dark-accent-blue appearance-none pr-10"
+                              className="w-full px-4 py-2.5 bg-surface-secondary border border-border rounded-lg text-content-primary focus:outline-none focus:ring-2 focus:ring-white/20 appearance-none pr-10"
                             >
                               {linkedAccounts
                                 .sort((a, b) => (b.account_level || 0) - (a.account_level || 0))
@@ -1479,7 +1424,7 @@ const UserDashboardPage: React.FC = () => {
                                   </option>
                                 ))}
                             </select>
-                            <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500 pointer-events-none" />
+                            <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-content-tertiary pointer-events-none" />
                           </div>
                         </div>
                       )}
@@ -1490,16 +1435,16 @@ const UserDashboardPage: React.FC = () => {
                         if (!accountToUse) return null;
                         return (
                           <div className="w-full mb-6">
-                            <div className="flex items-center justify-between gap-4 p-5 rounded-xl bg-gradient-to-r from-primary-50/80 to-secondary-50/80 dark:from-dark-accent-navy/30 dark:to-dark-accent-ocean/30 border-2 border-primary-300 dark:border-dark-accent-blue/40 shadow-lg">
+                            <div className="flex items-center justify-between gap-4 p-5 rounded-xl bg-surface-elevated border-2 border-border shadow-glow-sm">
                               <div className="flex items-center gap-4">
-                                <div className="p-2 rounded-lg bg-primary-100 dark:bg-dark-accent-blue/20">
-                                  <User className="w-6 h-6 text-primary-600 dark:text-dark-accent-blue" />
+                                <div className="p-2 rounded-lg bg-surface-secondary">
+                                  <User className="w-6 h-6 text-content-primary" />
                                 </div>
                                 <div>
-                                  <span className="text-lg font-bold text-text-primary dark:text-white block mb-1">
+                                  <span className="text-lg font-bold text-content-primary block mb-1">
                                     Use Discord Profile Picture
                                   </span>
-                                  <span className="text-sm text-text-secondary dark:text-gray-400">
+                                  <span className="text-sm text-content-secondary">
                                     Toggle between your Discord avatar and 8 Ball Pool avatar for the leaderboard
                                   </span>
                                 </div>
@@ -1522,14 +1467,14 @@ const UserDashboardPage: React.FC = () => {
                                   handleToggleDiscordAvatar(account.eightBallPoolId, !account.use_discord_avatar);
                                 }}
                                 disabled={isTogglingAvatar}
-                                className={`relative inline-flex h-8 w-14 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-dark-accent-blue focus:ring-offset-2 ${
-                                  (accountToUse?.use_discord_avatar) ? 'bg-primary-600 dark:bg-dark-accent-blue' : 'bg-gray-300 dark:bg-gray-600'
+                                className={`relative inline-flex h-8 w-14 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-white/20 focus:ring-offset-2 ${
+                                  (accountToUse?.use_discord_avatar) ? 'bg-content-primary' : 'bg-surface-hover'
                                 } ${isTogglingAvatar ? 'opacity-50 cursor-wait' : 'cursor-pointer hover:opacity-90'}`}
                                 title={(accountToUse?.use_discord_avatar) ? 'Switch to 8 Ball Pool avatar' : 'Switch to Discord profile picture'}
                                 aria-label="Toggle between Discord and 8 Ball Pool avatar"
                               >
                                 <span
-                                  className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform shadow-lg pointer-events-none ${
+                                  className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform shadow-glow-sm pointer-events-none ${
                                     (accountToUse?.use_discord_avatar) ? 'translate-x-7' : 'translate-x-1'
                                   }`}
                                 />
@@ -1545,7 +1490,7 @@ const UserDashboardPage: React.FC = () => {
                           initial={{ opacity: 0, scale: 0.95 }}
                           animate={{ opacity: 1, scale: 1 }}
                           key={selectedAccount.eightBallPoolId}
-                          className="card overflow-hidden group hover:border-primary-200 dark:hover:border-dark-accent-blue/30 transition-all duration-300"
+                          className="card overflow-hidden group hover:border-border transition-all duration-300"
                         >
                           <div className="p-6">
                             <div className="flex justify-between items-start mb-4">
@@ -1556,7 +1501,7 @@ const UserDashboardPage: React.FC = () => {
                                       type="text"
                                       value={editUsernameValue}
                                       onChange={(e) => setEditUsernameValue(e.target.value)}
-                                      className="flex-1 px-3 py-1.5 text-xl font-bold bg-white dark:bg-background-dark-secondary border border-primary-300 dark:border-dark-accent-blue rounded-lg text-text-primary dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-dark-accent-blue"
+                                      className="flex-1 px-3 py-1.5 text-xl font-bold bg-surface-secondary border border-border rounded-lg text-content-primary focus:outline-none focus:ring-2 focus:ring-white/20"
                                       disabled={isUpdatingUsername}
                                       maxLength={50}
                                       autoFocus
@@ -1571,7 +1516,7 @@ const UserDashboardPage: React.FC = () => {
                                     <button
                                       onClick={() => handleSaveUsername(selectedAccount.eightBallPoolId)}
                                       disabled={isUpdatingUsername}
-                                      className="p-1.5 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-500/10 rounded transition-colors disabled:opacity-50"
+                                      className="p-1.5 text-green-400 hover:bg-green-500/10 rounded transition-colors disabled:opacity-50"
                                       title="Save username"
                                     >
                                       <Save className="w-5 h-5" />
@@ -1579,7 +1524,7 @@ const UserDashboardPage: React.FC = () => {
                                     <button
                                       onClick={handleCancelEdit}
                                       disabled={isUpdatingUsername}
-                                      className="p-1.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded transition-colors disabled:opacity-50"
+                                      className="p-1.5 text-red-400 hover:bg-red-500/10 rounded transition-colors disabled:opacity-50"
                                       title="Cancel editing"
                                     >
                                       <X className="w-5 h-5" />
@@ -1587,12 +1532,12 @@ const UserDashboardPage: React.FC = () => {
                                   </div>
                                 ) : (
                                   <div className="flex items-center gap-3 mb-1">
-                                    <h3 className="text-xl font-bold text-text-primary dark:text-white truncate flex-1">
+                                    <h3 className="text-xl font-bold text-content-primary truncate flex-1">
                                       {selectedAccount.username || selectedAccount.user_id}
                                     </h3>
                                     <button
                                       onClick={() => handleEditUsername(selectedAccount)}
-                                      className="flex items-center gap-2 p-2 text-primary-600 dark:text-dark-accent-blue hover:text-primary-700 dark:hover:text-dark-accent-blue hover:bg-primary-100 dark:hover:bg-dark-accent-blue/20 rounded-lg transition-all duration-200 border border-primary-200 dark:border-dark-accent-blue/30 hover:border-primary-300 dark:hover:border-dark-accent-blue/50 shadow-sm hover:shadow"
+                                      className="flex items-center gap-2 p-2 text-content-primary hover:text-content-primary hover:bg-surface-hover rounded-lg transition-all duration-200 border border-border hover:border-border shadow-sm hover:shadow"
                                       title="Edit Leaderboard Username"
                                       aria-label="Edit Leaderboard Username"
                                     >
@@ -1601,13 +1546,13 @@ const UserDashboardPage: React.FC = () => {
                                     </button>
                                   </div>
                                 )}
-                                <div className="flex items-center space-x-2 text-sm text-text-secondary dark:text-gray-400 mt-1">
-                                  <span className="font-mono bg-gray-100 dark:bg-background-dark-tertiary px-2 py-0.5 rounded text-xs">
+                                <div className="flex items-center space-x-2 text-sm text-content-secondary mt-1">
+                                  <span className="font-mono bg-surface-secondary px-2 py-0.5 rounded text-xs">
                                     ID: {selectedAccount.eightBallPoolId}
                                   </span>
                                 </div>
                               </div>
-                              <div className="w-10 h-10 rounded-full bg-primary-50 dark:bg-dark-accent-blue/10 flex items-center justify-center text-primary-600 dark:text-dark-accent-blue flex-shrink-0 ml-2">
+                              <div className="w-10 h-10 rounded-full bg-surface-elevated flex items-center justify-center text-content-primary flex-shrink-0 ml-2">
                                 <User className="w-5 h-5" />
                               </div>
                             </div>
@@ -1615,53 +1560,53 @@ const UserDashboardPage: React.FC = () => {
                             {/* Account Level and Rank - Always visible section */}
                             <div className="mb-6 flex items-center gap-2 flex-wrap">
                               {selectedAccount.account_level ? (
-                                <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-bold bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                                <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-bold bg-surface-secondary text-content-secondary border border-border">
                                   Level {selectedAccount.account_level}
                                 </span>
                               ) : null}
                               {selectedAccount.account_rank ? (
                                 <span className={`inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium ${
-                                  selectedAccount.account_rank.toLowerCase().includes('grandmaster') || selectedAccount.account_rank.toLowerCase().includes('master') ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800' :
-                                  selectedAccount.account_rank.toLowerCase().includes('expert') || selectedAccount.account_rank.toLowerCase().includes('professional') ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800' :
-                                  selectedAccount.account_rank.toLowerCase().includes('advanced') || selectedAccount.account_rank.toLowerCase().includes('intermediate') ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 border-green-200 dark:border-green-800' :
-                                  selectedAccount.account_rank.toLowerCase().includes('rookie') || selectedAccount.account_rank.toLowerCase().includes('beginner') ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-800' :
-                                  'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-700'
+                                  selectedAccount.account_rank.toLowerCase().includes('grandmaster') || selectedAccount.account_rank.toLowerCase().includes('master') ? 'bg-surface-secondary text-content-secondary border-border' :
+                                  selectedAccount.account_rank.toLowerCase().includes('expert') || selectedAccount.account_rank.toLowerCase().includes('professional') ? 'bg-surface-secondary text-content-secondary border-border' :
+                                  selectedAccount.account_rank.toLowerCase().includes('advanced') || selectedAccount.account_rank.toLowerCase().includes('intermediate') ? 'bg-green-500/10 text-green-400 border-border' :
+                                  selectedAccount.account_rank.toLowerCase().includes('rookie') || selectedAccount.account_rank.toLowerCase().includes('beginner') ? 'bg-amber-500/10 text-amber-400 border-border' :
+                                  'bg-surface-secondary text-content-secondary border-border'
                                 } border`}>
                                   {selectedAccount.account_rank}
                                 </span>
                               ) : null}
                               {(!selectedAccount.account_level && !selectedAccount.account_rank) && (
-                                <span className="text-xs text-gray-400 dark:text-gray-500 italic">
+                                <span className="text-xs text-content-tertiary italic">
                                   Verify via Discord to show Level & Rank
                                 </span>
                               )}
                             </div>
                             
                             <div className="grid grid-cols-2 gap-4 mb-6">
-                              <div className="p-4 rounded-xl bg-green-50 dark:bg-green-500/5 border border-green-100 dark:border-green-500/10">
-                                <p className="text-xs font-medium text-green-600 dark:text-green-400 uppercase tracking-wider mb-1">Successful Claims</p>
-                                <p className="text-2xl font-bold text-green-700 dark:text-green-300">{selectedAccount.successfulClaims}</p>
+                              <div className="p-4 rounded-xl bg-green-500/10 border border-green-500/10">
+                                <p className="text-xs font-medium text-green-400 uppercase tracking-wider mb-1">Successful Claims</p>
+                                <p className="text-2xl font-bold text-green-400">{selectedAccount.successfulClaims}</p>
                               </div>
-                              <div className="p-4 rounded-xl bg-red-50 dark:bg-red-500/5 border border-red-100 dark:border-red-500/10">
-                                <p className="text-xs font-medium text-red-600 dark:text-red-400 uppercase tracking-wider mb-1">Failed Claims</p>
-                                <p className="text-2xl font-bold text-red-700 dark:text-red-300">{selectedAccount.failedClaims}</p>
+                              <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/10">
+                                <p className="text-xs font-medium text-red-400 uppercase tracking-wider mb-1">Failed Claims</p>
+                                <p className="text-2xl font-bold text-red-400">{selectedAccount.failedClaims}</p>
                               </div>
                             </div>
 
                             {/* Username Toggle */}
                             {selectedAccount.discordId && (
-                              <div className="mb-4 p-4 rounded-xl bg-gray-50 dark:bg-background-dark-tertiary border border-gray-200 dark:border-white/5">
+                              <div className="mb-4 p-4 rounded-xl bg-surface-secondary border border-border">
                                 <div className="flex items-center justify-between">
                                   <div className="flex items-center gap-2">
-                                    <User className="w-4 h-4 text-gray-600 dark:text-gray-400" />
-                                    <span className="text-sm font-medium text-text-primary dark:text-white">
+                                    <User className="w-4 h-4 text-content-secondary" />
+                                    <span className="text-sm font-medium text-content-primary">
                                       Use Discord Username on Leaderboard
                                     </span>
                                   </div>
                                   <button
                                     onClick={() => handleToggleDiscordUsername(selectedAccount.eightBallPoolId, !selectedAccount.use_discord_username)}
                                     className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                                      selectedAccount.use_discord_username ? 'bg-primary-600 dark:bg-dark-accent-blue' : 'bg-gray-300 dark:bg-gray-600'
+                                      selectedAccount.use_discord_username ? 'bg-content-primary' : 'bg-surface-hover'
                                     }`}
                                   >
                                     <span
@@ -1676,14 +1621,14 @@ const UserDashboardPage: React.FC = () => {
 
                             {/* Avatar Management Section */}
                             <div className="mb-6 space-y-4">
-                              <h4 className="text-sm font-semibold text-text-primary dark:text-white flex items-center gap-2">
+                              <h4 className="text-sm font-semibold text-content-primary flex items-center gap-2">
                                 <ImageIcon className="w-4 h-4" />
                                 Leaderboard Avatar Settings
                               </h4>
 
                               {/* Current Avatar Preview */}
-                              <div className="flex items-center gap-4 p-3 rounded-lg bg-gray-50 dark:bg-background-dark-tertiary border border-gray-200 dark:border-white/5">
-                                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-gray-300 dark:border-gray-600 flex-shrink-0">
+                              <div className="flex items-center gap-4 p-3 rounded-lg bg-surface-secondary border border-border">
+                                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-border flex-shrink-0">
                                   {selectedAccount.activeAvatarUrl ? (
                                     <img
                                       key={`avatar-${selectedAccount.eightBallPoolId}-${selectedAccount.eight_ball_pool_avatar_filename || 'default'}-${avatarRefreshKey}-${selectedAccount.leaderboard_image_url ? 'lb' : 'no-lb'}`}
@@ -1702,7 +1647,7 @@ const UserDashboardPage: React.FC = () => {
                                   ) : null}
                                 </div>
                                 <div className="flex-1">
-                                  <p className="text-xs text-text-secondary dark:text-gray-400">
+                                  <p className="text-xs text-content-secondary">
                                     Current leaderboard avatar preview
                                   </p>
                                 </div>
@@ -1710,7 +1655,7 @@ const UserDashboardPage: React.FC = () => {
 
                               {/* Profile Image Upload */}
                               <div className="space-y-2">
-                                <label className="text-xs font-medium text-text-secondary dark:text-gray-400">
+                                <label className="text-xs font-medium text-content-secondary">
                                   Profile Image
                                 </label>
                                 <div className="flex items-center gap-2">
@@ -1727,7 +1672,7 @@ const UserDashboardPage: React.FC = () => {
                                       }}
                                       disabled={uploadingProfileImage === selectedAccount.eightBallPoolId}
                                     />
-                                    <div className="flex items-center justify-center gap-2 px-4 py-2 bg-primary-50 dark:bg-dark-accent-blue/10 text-primary-600 dark:text-dark-accent-blue rounded-lg hover:bg-primary-100 dark:hover:bg-dark-accent-blue/20 transition-colors disabled:opacity-50">
+                                    <div className="flex items-center justify-center gap-2 px-4 py-2 bg-surface-elevated text-content-primary rounded-lg hover:bg-surface-hover transition-colors disabled:opacity-50">
                                       <Upload className="w-4 h-4" />
                                       <span className="text-sm font-medium">
                                         {uploadingProfileImage === selectedAccount.eightBallPoolId ? 'Uploading...' : 'Upload'}
@@ -1737,7 +1682,7 @@ const UserDashboardPage: React.FC = () => {
                                   {selectedAccount.profile_image_url && (
                                     <button
                                       onClick={() => handleDeleteProfileImage(selectedAccount.eightBallPoolId)}
-                                      className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
+                                      className="p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
                                       title="Delete profile image"
                                     >
                                       <Trash2 className="w-4 h-4" />
@@ -1748,7 +1693,7 @@ const UserDashboardPage: React.FC = () => {
 
                               {/* Leaderboard Image Upload */}
                               <div className="space-y-2">
-                                <label className="text-xs font-medium text-text-secondary dark:text-gray-400">
+                                <label className="text-xs font-medium text-content-secondary">
                                   Leaderboard-Specific Image
                                 </label>
                                 <div className="flex items-center gap-2">
@@ -1765,7 +1710,7 @@ const UserDashboardPage: React.FC = () => {
                                       }}
                                       disabled={uploadingLeaderboardImage === selectedAccount.eightBallPoolId}
                                     />
-                                    <div className="flex items-center justify-center gap-2 px-4 py-2 bg-primary-50 dark:bg-dark-accent-blue/10 text-primary-600 dark:text-dark-accent-blue rounded-lg hover:bg-primary-100 dark:hover:bg-dark-accent-blue/20 transition-colors disabled:opacity-50">
+                                    <div className="flex items-center justify-center gap-2 px-4 py-2 bg-surface-elevated text-content-primary rounded-lg hover:bg-surface-hover transition-colors disabled:opacity-50">
                                       <Upload className="w-4 h-4" />
                                       <span className="text-sm font-medium">
                                         {uploadingLeaderboardImage === selectedAccount.eightBallPoolId ? 'Uploading...' : 'Upload'}
@@ -1775,7 +1720,7 @@ const UserDashboardPage: React.FC = () => {
                                   {selectedAccount.leaderboard_image_url && (
                                     <button
                                       onClick={() => handleDeleteLeaderboardImage(selectedAccount.eightBallPoolId)}
-                                      className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
+                                      className="p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
                                       title="Delete leaderboard image"
                                     >
                                       <Trash2 className="w-4 h-4" />
@@ -1787,17 +1732,17 @@ const UserDashboardPage: React.FC = () => {
                               {/* 8 Ball Pool Avatar Selection */}
                               <div className="space-y-2">
                                 <div className="flex items-center justify-between">
-                                  <label className="text-xs font-medium text-text-secondary dark:text-gray-400">
+                                  <label className="text-xs font-medium text-content-secondary">
                                     8 Ball Pool Game Avatars
                                   </label>
                                   {selectedAccount.leaderboard_image_url && (
-                                    <span className="text-xs text-yellow-600 dark:text-yellow-400">
-                                      ⚠️ Leaderboard image takes priority
+                                    <span className="text-xs text-amber-400">
+                                      Leaderboard image takes priority
                                     </span>
                                   )}
                                 </div>
                                 {(() => {
-                                  logger.debug('🔍 Avatar Selection Render:', {
+                                  logger.debug('[DEBUG] Avatar Selection Render:', {
                                     isLoadingAvatars,
                                     avatarCount: eightBallPoolAvatars.length,
                                     selectedAccount: selectedAccount?.eightBallPoolId,
@@ -1806,35 +1751,35 @@ const UserDashboardPage: React.FC = () => {
                                   return null;
                                 })()}
                                 {isLoadingAvatars ? (
-                                  <div className="text-sm text-text-secondary dark:text-gray-400">Loading avatars...</div>
+                                  <div className="text-sm text-content-secondary">Loading avatars...</div>
                                 ) : eightBallPoolAvatars.length === 0 ? (
-                                  <div className="text-sm text-red-600 dark:text-red-400">
-                                    ⚠️ No avatars loaded! Check console for errors.
+                                  <div className="text-sm text-red-400">
+                                    No avatars loaded! Check console for errors.
                                   </div>
                                 ) : (
-                                  <div className="max-h-48 overflow-y-auto p-3 rounded-lg bg-gray-50 dark:bg-background-dark-tertiary border border-gray-200 dark:border-white/5 max-w-3xl mx-auto">
+                                  <div className="max-h-48 overflow-y-auto p-3 rounded-lg bg-surface-secondary border border-border max-w-3xl mx-auto">
                                     <div className="grid grid-cols-6 gap-3">
                                       {eightBallPoolAvatars.map((avatar) => {
                                         const handleClick = async (e: React.MouseEvent) => {
                                           e.preventDefault();
                                           e.stopPropagation();
                                           
-                                          logger.debug('🟢🟢🟢 AVATAR BUTTON CLICKED 🟢🟢🟢');
-                                          logger.debug('🟢 SelectedAccount:', selectedAccount);
-                                          logger.debug('🟢 SelectedAccount eightBallPoolId:', selectedAccount?.eightBallPoolId);
-                                          logger.debug('🟢 Avatar filename:', avatar.filename);
-                                          logger.debug('🟢 SelectedAccount exists:', !!selectedAccount);
-                                          logger.debug('🟢 isSelectingAvatar:', isSelectingAvatar);
-                                          logger.debug('🟢 lastAvatarClickTime:', lastAvatarClickTime);
+                                          logger.debug('[DEBUG] AVATAR BUTTON CLICKED');
+                                          logger.debug('[DEBUG] SelectedAccount:', selectedAccount);
+                                          logger.debug('[DEBUG] SelectedAccount eightBallPoolId:', selectedAccount?.eightBallPoolId);
+                                          logger.debug('[DEBUG] Avatar filename:', avatar.filename);
+                                          logger.debug('[DEBUG] SelectedAccount exists:', !!selectedAccount);
+                                          logger.debug('[DEBUG] isSelectingAvatar:', isSelectingAvatar);
+                                          logger.debug('[DEBUG] lastAvatarClickTime:', lastAvatarClickTime);
                                           
                                           if (!selectedAccount) {
-                                            logger.error('❌ SelectedAccount is null/undefined');
+                                            logger.error('[ERROR] SelectedAccount is null/undefined');
                                             toast.error('Account not found. Please refresh the page.');
                                             return;
                                           }
                                           
                                           if (!selectedAccount.eightBallPoolId) {
-                                            logger.error('❌ SelectedAccount.eightBallPoolId is missing');
+                                            logger.error('[ERROR] SelectedAccount.eightBallPoolId is missing');
                                             toast.error('Account ID not found. Please refresh the page.');
                                             return;
                                           }
@@ -1851,11 +1796,11 @@ const UserDashboardPage: React.FC = () => {
                                           }
                                           
                                           if (isSelectingAvatar) {
-                                            logger.debug('⏳ Already selecting avatar, ignoring click');
+                                            logger.debug('[SKIP] Already selecting avatar, ignoring click');
                                             return;
                                           }
                                           
-                                          logger.debug('🟢 Calling handleSelect8BPAvatar with:', {
+                                          logger.debug('[DEBUG] Calling handleSelect8BPAvatar with:', {
                                             eightBallPoolId: selectedAccount.eightBallPoolId,
                                             avatarFilename: avatar.filename
                                           });
@@ -1875,8 +1820,8 @@ const UserDashboardPage: React.FC = () => {
                                               : 'cursor-pointer'
                                           } ${
                                             selectedAccount?.eight_ball_pool_avatar_filename === avatar.filename
-                                              ? 'border-primary-500 dark:border-dark-accent-blue ring-2 ring-primary-500 dark:ring-dark-accent-blue'
-                                              : 'border-gray-300 dark:border-gray-600 hover:border-primary-300 dark:hover:border-dark-accent-blue/50'
+                                              ? 'border-white ring-2 ring-white/20'
+                                              : 'border-border hover:border-border'
                                           }`}
                                           style={{ pointerEvents: 'auto', zIndex: 10 }}
                                           title=""
@@ -1893,13 +1838,13 @@ const UserDashboardPage: React.FC = () => {
                                             }}
                                           />
                                           {isSelectingAvatar && selectedAccount?.eightBallPoolId && (
-                                            <div className="absolute inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center rounded-lg z-20">
+                                            <div className="absolute inset-0 bg-black/70 flex items-center justify-center rounded-lg z-20">
                                               <div className="text-white text-xs font-medium">Selecting...</div>
                                             </div>
                                           )}
                                           {!isSelectingAvatar && selectedAccount?.eight_ball_pool_avatar_filename === avatar.filename && (
-                                            <div className="absolute inset-0 bg-primary-500/20 dark:bg-dark-accent-blue/20 flex items-center justify-center rounded-lg">
-                                              <CheckCircle className="w-6 h-6 text-primary-600 dark:text-dark-accent-blue" />
+                                            <div className="absolute inset-0 bg-white/20 flex items-center justify-center rounded-lg">
+                                              <CheckCircle className="w-6 h-6 text-content-primary" />
                                             </div>
                                           )}
                                         </button>
@@ -1911,7 +1856,7 @@ const UserDashboardPage: React.FC = () => {
                                 {selectedAccount.eight_ball_pool_avatar_filename && (
                                   <button
                                     onClick={() => handleRemove8BPAvatar(selectedAccount.eightBallPoolId)}
-                                    className="text-xs text-red-600 dark:text-red-400 hover:underline"
+                                    className="text-xs text-red-400 hover:underline"
                                   >
                                     Remove selected avatar
                                   </button>
@@ -1919,9 +1864,9 @@ const UserDashboardPage: React.FC = () => {
                               </div>
                             </div>
 
-                            <div className="pt-4 border-t border-gray-100 dark:border-white/5 flex items-center justify-between text-sm">
-                              <span className="text-text-secondary dark:text-gray-400">Linked on {formatDate(selectedAccount.dateLinked)}</span>
-                              <span className="flex items-center text-primary-600 dark:text-dark-accent-blue font-medium">
+                            <div className="pt-4 border-t border-border flex items-center justify-between text-sm">
+                              <span className="text-content-secondary">Linked on {formatDate(selectedAccount.dateLinked)}</span>
+                              <span className="flex items-center text-content-primary font-medium">
                                 Active <CheckCircle className="w-4 h-4 ml-1.5" />
                               </span>
                             </div>
@@ -1929,7 +1874,7 @@ const UserDashboardPage: React.FC = () => {
                         </motion.div>
                       ) : (
                         <div className="card p-12 text-center">
-                          <p className="text-text-secondary dark:text-gray-400">Select an account from the dropdown to view its details.</p>
+                          <p className="text-content-secondary">Select an account from the dropdown to view its details.</p>
                         </div>
                       )}
                     </div>
@@ -1942,11 +1887,11 @@ const UserDashboardPage: React.FC = () => {
                 <div className="space-y-6">
                   {groupedScreenshots.length === 0 ? (
                     <div className="card p-12 text-center">
-                      <div className="w-20 h-20 bg-gray-100 dark:bg-background-dark-tertiary rounded-full flex items-center justify-center mx-auto mb-6">
-                        <Camera className="w-10 h-10 text-gray-400 dark:text-gray-500" />
+                      <div className="w-20 h-20 bg-surface-secondary rounded-full flex items-center justify-center mx-auto mb-6">
+                        <Camera className="w-10 h-10 text-content-tertiary" />
                       </div>
-                      <h3 className="text-xl font-bold text-text-primary dark:text-white mb-2">No Screenshots Yet</h3>
-                      <p className="text-text-secondary dark:text-gray-400 max-w-md mx-auto">
+                      <h3 className="text-xl font-bold text-content-primary mb-2">No Screenshots Yet</h3>
+                      <p className="text-content-secondary max-w-md mx-auto">
                         Confirmation screenshots will appear here after your rewards are claimed.
                       </p>
                     </div>
@@ -1954,13 +1899,13 @@ const UserDashboardPage: React.FC = () => {
                     <div className="space-y-6">
                       {/* Account Selector Dropdown */}
                       <div className="card p-4">
-                        <label className="block text-sm font-medium text-text-primary dark:text-white mb-2">
+                        <label className="block text-sm font-medium text-content-primary mb-2">
                           Select Account
                         </label>
                         <select
                           value={selectedAccountForScreenshots}
                           onChange={(e) => setSelectedAccountForScreenshots(e.target.value)}
-                          className="w-full px-4 py-2.5 rounded-lg bg-white dark:bg-background-dark-tertiary border border-gray-200 dark:border-white/10 text-text-primary dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-dark-accent-blue focus:border-transparent"
+                          className="w-full px-4 py-2.5 rounded-lg bg-surface-secondary border border-border text-content-primary focus:outline-none focus:ring-2 focus:ring-white/20 focus:border-transparent"
                         >
                           {groupedScreenshots.map((group) => (
                             <option key={group.eightBallPoolId} value={group.eightBallPoolId}>
@@ -1974,10 +1919,10 @@ const UserDashboardPage: React.FC = () => {
                       {selectedAccountScreenshots.length > 0 ? (
                         <div className="space-y-4">
                           <div className="flex items-center space-x-3 px-2">
-                            <h3 className="text-lg font-bold text-text-primary dark:text-white">
+                            <h3 className="text-lg font-bold text-content-primary">
                               {groupedScreenshots.find(g => g.eightBallPoolId === selectedAccountForScreenshots)?.username || 'Account'}
                             </h3>
-                            <span className="px-2.5 py-0.5 rounded-full bg-gray-100 dark:bg-white/10 text-xs font-medium text-gray-600 dark:text-gray-300">
+                            <span className="px-2.5 py-0.5 rounded-full bg-surface-secondary text-xs font-medium text-content-secondary">
                               {selectedAccountScreenshots.length} images
                             </span>
                           </div>
@@ -1988,7 +1933,7 @@ const UserDashboardPage: React.FC = () => {
                                 initial={{ opacity: 0, scale: 0.9 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 key={`${shot.eightBallPoolId}-${shot.filename}`}
-                                className="group relative aspect-[9/16] rounded-2xl overflow-hidden bg-gray-100 dark:bg-background-dark-tertiary shadow-lg border border-white/20 dark:border-white/5"
+                                className="group relative aspect-[9/16] rounded-2xl overflow-hidden bg-surface-secondary shadow-glow-sm border border-border"
                               >
                                 <img
                                   src={`${shot.screenshotUrl}?t=${screenshotRefreshKey}`}
@@ -2007,8 +1952,8 @@ const UserDashboardPage: React.FC = () => {
                                     logger.debug('Screenshot loaded:', shot.filename);
                                   }}
                                 />
-                                <div className="absolute inset-0 w-full h-full flex items-center justify-center bg-gray-100 dark:bg-background-dark-tertiary" style={{ display: 'none' }}>
-                                  <div className="text-center text-gray-500 dark:text-gray-400">
+                                <div className="absolute inset-0 w-full h-full flex items-center justify-center bg-surface-secondary" style={{ display: 'none' }}>
+                                  <div className="text-center text-content-tertiary">
                                     <Camera className="w-8 h-8 mx-auto mb-2" />
                                     <p className="text-sm">Image not found</p>
                                   </div>
@@ -2039,16 +1984,16 @@ const UserDashboardPage: React.FC = () => {
                 <div className="space-y-6">
                   {isLoadingVerificationImages ? (
                     <div className="card p-12 text-center">
-                      <RefreshCw className="w-10 h-10 text-gray-400 dark:text-gray-500 mx-auto mb-4 animate-spin" />
-                      <p className="text-text-secondary dark:text-gray-400">Loading verification images...</p>
+                      <RefreshCw className="w-10 h-10 text-content-tertiary mx-auto mb-4 animate-spin" />
+                      <p className="text-content-secondary">Loading verification images...</p>
                     </div>
                   ) : verificationImages.length === 0 ? (
                     <div className="card p-12 text-center">
-                      <div className="w-20 h-20 bg-gray-100 dark:bg-background-dark-tertiary rounded-full flex items-center justify-center mx-auto mb-6">
-                        <Shield className="w-10 h-10 text-gray-400 dark:text-gray-500" />
+                      <div className="w-20 h-20 bg-surface-secondary rounded-full flex items-center justify-center mx-auto mb-6">
+                        <Shield className="w-10 h-10 text-content-tertiary" />
                       </div>
-                      <h3 className="text-xl font-bold text-text-primary dark:text-white mb-2">No Verification Images Yet</h3>
-                      <p className="text-text-secondary dark:text-gray-400 max-w-md mx-auto">
+                      <h3 className="text-xl font-bold text-content-primary mb-2">No Verification Images Yet</h3>
+                      <p className="text-content-secondary max-w-md mx-auto">
                         Verification images will appear here after you submit verification screenshots via Discord.
                       </p>
                     </div>
@@ -2059,7 +2004,7 @@ const UserDashboardPage: React.FC = () => {
                           initial={{ opacity: 0, scale: 0.9 }}
                           animate={{ opacity: 1, scale: 1 }}
                           key={image.filename}
-                          className="group relative aspect-[9/16] rounded-2xl overflow-hidden bg-gray-100 dark:bg-background-dark-tertiary shadow-lg border border-white/20 dark:border-white/5"
+                          className="group relative aspect-[9/16] rounded-2xl overflow-hidden bg-surface-secondary shadow-glow-sm border border-border"
                         >
                           <img
                             src={`${image.imageUrl}?t=${Date.now()}`}
@@ -2074,8 +2019,8 @@ const UserDashboardPage: React.FC = () => {
                               if (fallback) fallback.style.display = 'flex';
                             }}
                           />
-                          <div className="absolute inset-0 w-full h-full flex items-center justify-center bg-gray-100 dark:bg-background-dark-tertiary" style={{ display: 'none' }}>
-                            <div className="text-center text-gray-500 dark:text-gray-400">
+                          <div className="absolute inset-0 w-full h-full flex items-center justify-center bg-surface-secondary" style={{ display: 'none' }}>
+                            <div className="text-center text-content-tertiary">
                               <Shield className="w-8 h-8 mx-auto mb-2" />
                               <p className="text-sm">Image not found</p>
                             </div>
@@ -2118,12 +2063,12 @@ const UserDashboardPage: React.FC = () => {
                 <div className="max-w-2xl mx-auto">
                   <div className="card p-8 mb-8 border-l-4 border-l-yellow-500">
                     <div className="flex items-start space-x-4">
-                      <div className="p-3 rounded-full bg-yellow-100 dark:bg-yellow-500/20 text-yellow-600 dark:text-yellow-400 flex-shrink-0">
+                      <div className="p-3 rounded-full bg-amber-500/10 text-amber-400 flex-shrink-0">
                         <AlertCircle className="w-6 h-6" />
                       </div>
                       <div>
-                        <h3 className="text-lg font-bold text-text-primary dark:text-white mb-2">Warning</h3>
-                        <p className="text-text-secondary dark:text-gray-300 text-sm leading-relaxed">
+                        <h3 className="text-lg font-bold text-content-primary mb-2">Warning</h3>
+                        <p className="text-content-secondary text-sm leading-relaxed">
                           Submitting a deregistration request will unlink your 8 Ball Pool account. 
                           This requires admin approval. Once approved, you will stop receiving automated rewards.
                         </p>
@@ -2132,10 +2077,10 @@ const UserDashboardPage: React.FC = () => {
                   </div>
 
                   <div className="card p-8">
-                    <h3 className="text-xl font-bold text-text-primary dark:text-white mb-6">Submit Request</h3>
+                    <h3 className="text-xl font-bold text-content-primary mb-6">Submit Request</h3>
                     
                     {linkedAccounts.length === 0 ? (
-                      <div className="text-center py-8 text-text-secondary dark:text-gray-400">
+                      <div className="text-center py-8 text-content-secondary">
                         No eligible accounts found to deregister.
                       </div>
                     ) : (
@@ -2164,7 +2109,7 @@ const UserDashboardPage: React.FC = () => {
                                 );
                               })}
                             </select>
-                            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500 dark:text-gray-400">
+                            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-content-tertiary">
                               <User className="w-4 h-4" />
                             </div>
                           </div>
@@ -2173,7 +2118,7 @@ const UserDashboardPage: React.FC = () => {
                         <button
                           onClick={handleDeregistrationRequest}
                           disabled={!selectedAccountForDeregister || isSubmittingDeregister}
-                          className="btn-primary w-full py-3 text-base shadow-lg shadow-primary-500/20"
+                          className="btn-primary w-full py-3 text-base shadow-glow-sm"
                         >
                           {isSubmittingDeregister ? (
                             <span className="flex items-center space-x-2">
@@ -2193,22 +2138,22 @@ const UserDashboardPage: React.FC = () => {
 
                   {deregistrationRequests.length > 0 && (
                     <div className="mt-8">
-                      <h3 className="text-lg font-bold text-text-primary dark:text-white mb-4 px-2">Request History</h3>
+                      <h3 className="text-lg font-bold text-content-primary mb-4 px-2">Request History</h3>
                       <div className="space-y-3">
                         {deregistrationRequests.map((req) => (
                           <div key={req.id} className="card p-4 flex items-center justify-between">
                             <div>
-                              <p className="font-mono text-sm text-text-primary dark:text-white mb-1">
+                              <p className="font-mono text-sm text-content-primary mb-1">
                                 {req.eight_ball_pool_id}
                               </p>
-                              <p className="text-xs text-text-secondary dark:text-gray-400">
+                              <p className="text-xs text-content-secondary">
                                 {formatDate(req.requested_at)}
                               </p>
                             </div>
                             <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
-                              req.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400' :
-                              req.status === 'denied' ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400' :
-                              'bg-yellow-100 text-yellow-700 dark:bg-yellow-500/20 dark:text-yellow-400'
+                              req.status === 'approved' ? 'bg-green-500/10 text-green-400' :
+                              req.status === 'denied' ? 'bg-red-500/10 text-red-400' :
+                              'bg-amber-500/10 text-amber-400'
                             }`}>
                               {req.status}
                             </span>

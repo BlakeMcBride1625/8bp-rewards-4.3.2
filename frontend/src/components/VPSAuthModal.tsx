@@ -28,14 +28,12 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
   const [codesSent, setCodesSent] = useState<{discord: boolean; telegram: boolean; email: boolean}>({discord: false, telegram: false, email: false});
   const [userEmail, setUserEmail] = useState<string | null>(null);
 
-  // Check access status when modal opens
   useEffect(() => {
     if (isOpen) {
       checkAccessStatus();
     }
   }, [isOpen]);
 
-  // Timer for code expiration
   useEffect(() => {
     if (step === 'verify' && timeLeft > 0) {
       const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
@@ -77,7 +75,7 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
       if (response.data.discordSent) {
         setCodesSent(prev => ({ ...prev, discord: true }));
         toast.success('Discord access code sent!');
-        setTimeLeft(5 * 60); // 5 minutes
+        setTimeLeft(5 * 60);
       } else {
         toast.error('Failed to send Discord access code.');
       }
@@ -103,7 +101,7 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
       if (response.data.telegramSent) {
         setCodesSent(prev => ({ ...prev, telegram: true }));
         toast.success('Telegram access code sent!');
-        setTimeLeft(5 * 60); // 5 minutes
+        setTimeLeft(5 * 60);
       } else {
         toast.error('Failed to send Telegram access code.');
       }
@@ -130,8 +128,7 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
         setCodesSent(prev => ({ ...prev, email: true }));
         setUserEmail(response.data.userEmail || null);
         toast.success(`Email access code sent to ${response.data.userEmail || 'your email'}!`);
-        setTimeLeft(5 * 60); // 5 minutes
-        // Stay on 'request' step - input will appear below the button
+        setTimeLeft(5 * 60);
       } else {
         toast.error('Failed to send email access code. Please check your email configuration.');
       }
@@ -148,12 +145,10 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
   };
 
   const verifyAccessCode = async () => {
-    // Check if user is using email or Discord/Telegram
     const usingEmail = codesSent.email && emailCode.trim();
     const usingDiscord = codesSent.discord && discordCode.trim();
     const needsTelegramCode = codesSent.telegram;
     
-    // Validate based on method chosen
     if (usingEmail) {
       if (!emailCode.trim()) {
         toast.error('Please enter the email access code');
@@ -190,7 +185,6 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
       toast.success(successMessage);
       setStep('success');
       
-      // Wait a moment then close and call success
       setTimeout(() => {
         onSuccess();
         onClose();
@@ -221,36 +215,36 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
+        className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
         onClick={onClose}
       >
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.9, opacity: 0 }}
-          className="bg-white dark:bg-background-dark-secondary rounded-lg shadow-xl max-w-md w-full p-6"
+          className="bg-surface-primary border border-border rounded-lg shadow-xl max-w-md w-full p-6"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center space-x-3">
-              <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                <Shield className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              <div className="p-2 bg-surface-elevated rounded-lg">
+                <Shield className="w-6 h-6 text-content-secondary" />
               </div>
               <div>
-                <h2 className="text-xl font-semibold text-text-primary dark:text-text-dark-primary">
+                <h2 className="text-xl font-semibold text-content-primary">
                   VPS Monitor Access
                 </h2>
-                <p className="text-sm text-text-secondary dark:text-text-dark-secondary">
+                <p className="text-sm text-content-secondary">
                   Secure authentication required
                 </p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-gray-100 dark:hover:bg-background-dark-tertiary rounded-lg transition-colors"
+              className="p-2 hover:bg-surface-hover rounded-lg transition-colors"
             >
-              <X className="w-5 h-5 text-text-secondary dark:text-text-dark-secondary" />
+              <X className="w-5 h-5 text-content-secondary" />
             </button>
           </div>
 
@@ -264,11 +258,11 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
                 className="space-y-4"
               >
                 <div className="text-center">
-                  <Mail className="w-12 h-12 text-blue-500 mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-text-primary dark:text-text-dark-primary mb-2">
+                  <Mail className="w-12 h-12 text-blue-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-content-primary mb-2">
                     Request Access Codes
                   </h3>
-                  <p className="text-text-secondary dark:text-text-dark-secondary">
+                  <p className="text-content-secondary">
                     Request access codes via Discord{accessStatus?.dualChannelAuth ? ', Telegram, or Email' : ' or Email'}.
                     You'll need the provided code to access the VPS Monitor.
                   </p>
@@ -302,7 +296,7 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
                     
                     {codesSent.discord && (
                       <div className="space-y-2">
-                        <label className="block text-sm font-medium text-text-primary dark:text-text-dark-primary">
+                        <label className="block text-sm font-medium text-content-primary">
                           Discord Access Code
                         </label>
                         <input
@@ -310,7 +304,7 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
                           value={discordCode}
                           onChange={(e) => setDiscordCode(e.target.value.toUpperCase())}
                           placeholder="Enter Discord code"
-                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-background-dark-tertiary text-text-primary dark:text-text-dark-primary focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full px-3 py-2 border border-border rounded-lg bg-surface-secondary text-content-primary focus:outline-none focus:ring-2 focus:ring-white/20"
                           maxLength={16}
                         />
                       </div>
@@ -327,7 +321,7 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
                       >
                         {isLoading ? (
                           <>
-                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-600"></div>
+                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-content-tertiary"></div>
                             <span>Sending...</span>
                           </>
                         ) : codesSent.telegram ? (
@@ -345,7 +339,7 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
                       
                       {codesSent.telegram && (
                         <div className="space-y-2">
-                          <label className="block text-sm font-medium text-text-primary dark:text-text-dark-primary">
+                          <label className="block text-sm font-medium text-content-primary">
                             Telegram Access Code
                           </label>
                           <input
@@ -353,7 +347,7 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
                             value={telegramCode}
                             onChange={(e) => setTelegramCode(e.target.value.toUpperCase())}
                             placeholder="Enter Telegram code"
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-background-dark-tertiary text-text-primary dark:text-text-dark-primary focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-border rounded-lg bg-surface-secondary text-content-primary focus:outline-none focus:ring-2 focus:ring-white/20"
                             maxLength={16}
                           />
                         </div>
@@ -365,10 +359,10 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
                   <div className="space-y-2">
                     <div className="relative">
                       <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-gray-300 dark:border-gray-600"></div>
+                        <div className="w-full border-t border-border"></div>
                       </div>
                       <div className="relative flex justify-center text-sm">
-                        <span className="px-2 bg-white dark:bg-background-dark-secondary text-text-secondary dark:text-text-dark-secondary">
+                        <span className="px-2 bg-surface-primary text-content-secondary">
                           or
                         </span>
                       </div>
@@ -377,7 +371,7 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
                     <button
                       onClick={requestEmailCode}
                       disabled={isLoading || codesSent.email}
-                      className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 disabled:from-gray-400 disabled:to-gray-400 disabled:cursor-not-allowed text-white font-medium py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
+                      className="w-full bg-surface-elevated border border-border hover:bg-surface-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
                     >
                       {isLoading ? (
                         <>
@@ -400,11 +394,11 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
                     {codesSent.email && (
                       <div className="space-y-2">
                         {userEmail && (
-                          <div className="text-xs text-text-secondary dark:text-text-dark-secondary text-center">
-                          📧 Code sent to: <span className="font-medium">{userEmail}</span>
+                          <div className="text-xs text-content-secondary text-center">
+                          Code sent to: <span className="font-medium">{userEmail}</span>
                         </div>
                         )}
-                        <label className="block text-sm font-medium text-text-primary dark:text-text-dark-primary">
+                        <label className="block text-sm font-medium text-content-primary">
                           Email Access Code (6 digits)
                         </label>
                         <input
@@ -414,7 +408,7 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
                           placeholder="Enter 6-digit code"
                           disabled={isLoading}
                           autoFocus={codesSent.email}
-                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-background-dark-tertiary text-text-primary dark:text-text-dark-primary focus:outline-none focus:ring-2 focus:ring-purple-500 text-center text-2xl tracking-widest font-mono disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="w-full px-3 py-2 border border-border rounded-lg bg-surface-secondary text-content-primary focus:outline-none focus:ring-2 focus:ring-white/20 text-center text-2xl tracking-widest font-mono disabled:opacity-50 disabled:cursor-not-allowed"
                           maxLength={6}
                         />
                       </div>
@@ -425,7 +419,7 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
                   {(codesSent.discord || codesSent.telegram || codesSent.email) && (
                     <div className="pt-2">
                       {timeLeft > 0 && (
-                        <div className="flex items-center justify-center space-x-2 text-sm text-orange-600 dark:text-orange-400 mb-3">
+                        <div className="flex items-center justify-center space-x-2 text-sm text-amber-400 mb-3">
                           <Clock className="w-4 h-4" />
                           <span>Codes expire in {formatTime(timeLeft)}</span>
                         </div>
@@ -439,7 +433,7 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
                           (codesSent.email && emailCode.trim().length !== 6) ||
                           (!codesSent.email && (!discordCode.trim() || (codesSent.telegram && !telegramCode.trim())))
                         }
-                        className="w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
+                        className="w-full bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium py-2 px-4 rounded-lg flex items-center justify-center space-x-2"
                       >
                         {isLoading ? (
                           <>
@@ -467,11 +461,11 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
                 animate={{ opacity: 1, y: 0 }}
                 className="text-center space-y-4"
               >
-                <CheckCircle className="w-16 h-16 text-green-500 mx-auto" />
-                <h3 className="text-lg font-medium text-text-primary dark:text-text-dark-primary">
+                <CheckCircle className="w-16 h-16 text-green-400 mx-auto" />
+                <h3 className="text-lg font-medium text-content-primary">
                   Access Granted!
                 </h3>
-                <p className="text-text-secondary dark:text-text-dark-secondary">
+                <p className="text-content-secondary">
                   You now have access to the VPS Monitor. Opening...
                 </p>
               </motion.div>
@@ -480,8 +474,8 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
             {/* Loading State */}
             {step === 'check' && isLoading && (
               <div className="text-center space-y-4">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
-                <p className="text-text-secondary dark:text-text-dark-secondary">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-400 mx-auto"></div>
+                <p className="text-content-secondary">
                   Checking access permissions...
                 </p>
               </div>
@@ -489,9 +483,9 @@ const VPSAuthModal: React.FC<VPSAuthModalProps> = ({ isOpen, onClose, onSuccess 
           </div>
 
           {/* Footer */}
-          <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
-            <p className="text-xs text-text-secondary dark:text-text-dark-secondary text-center">
-              🔒 Secure authentication via Discord, Telegram, or Email • Codes expire in 5 minutes
+          <div className="mt-6 pt-4 border-t border-border">
+            <p className="text-xs text-content-secondary text-center">
+              Secure authentication via Discord, Telegram, or Email. Codes expire in 5 minutes.
             </p>
           </div>
         </motion.div>

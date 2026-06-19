@@ -1,10 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './hooks/useAuth';
 import Layout from './components/Layout';
 import ErrorBoundary from './components/ErrorBoundary';
-import DarkModeToggle from './components/DarkModeToggle';
 import HomePage from './pages/HomePage';
 import RegisterPage from './pages/RegisterPage';
 import DeRegisterPage from './pages/DeRegisterPage';
@@ -17,12 +16,16 @@ import UserDashboardPage from './pages/UserDashboardPage';
 import DashboardSelectionPage from './pages/DashboardSelectionPage';
 import FAQPage from './pages/FAQPage';
 
+const ExternalRedirect: React.FC<{ url: string }> = ({ url }) => {
+  useEffect(() => { window.location.href = url; }, [url]);
+  return null;
+};
+
 function App() {
   return (
     <AuthProvider>
       <Router basename="/8bp-rewards">
-        <div className="min-h-screen bg-gradient-subtle dark:bg-background-dark-primary overflow-x-hidden w-full">
-          <DarkModeToggle />
+        <div className="min-h-screen bg-surface-base overflow-x-hidden w-full">
           <Layout>
             <ErrorBoundary>
               <Routes>
@@ -34,6 +37,7 @@ function App() {
                 <Route path="/admin-dashboard" element={<AdminDashboardPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/leaderboard" element={<LeaderboardPage />} />
+                <Route path="/developer" element={<ExternalRedirect url="https://developer.epildevconnect.uk" />} />
                 <Route path="/terms" element={<TermsOfServicePage />} />
                 <Route path="/privacy" element={<PrivacyPolicyPage />} />
                 <Route path="/user-dashboard" element={<UserDashboardPage />} />
@@ -46,12 +50,11 @@ function App() {
             toastOptions={{
               duration: 4000,
               style: {
-                background: '#fff',
-                color: '#334155',
-                border: '1px solid #e2e8f0',
+                background: 'var(--surface-elevated)',
+                color: 'var(--content-primary)',
+                border: '1px solid var(--border-default)',
                 borderRadius: '8px',
               },
-              className: 'dark:bg-background-dark-secondary dark:text-text-dark-primary dark:border-background-dark-quaternary',
             }}
           />
         </div>
@@ -61,5 +64,3 @@ function App() {
 }
 
 export default App;
-
-

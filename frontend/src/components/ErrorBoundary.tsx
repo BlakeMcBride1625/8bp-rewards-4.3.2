@@ -11,10 +11,6 @@ interface State {
   error: Error | null;
 }
 
-/**
- * Catches uncaught errors in the tree and shows a friendly message instead of a blank screen.
- * Logs errors for debugging.
- */
 class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
@@ -40,17 +36,17 @@ class ErrorBoundary extends Component<Props, State> {
       }
       return (
         <div className="min-h-[40vh] flex items-center justify-center px-4">
-          <div className="max-w-md w-full text-center space-y-4 p-6 rounded-2xl bg-gray-100 dark:bg-background-dark-tertiary border border-gray-200 dark:border-white/10">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <div className="max-w-md w-full text-center space-y-4 p-6 rounded-2xl bg-surface-secondary border border-border">
+            <h2 className="text-xl font-semibold text-content-primary">
               Something went wrong
             </h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-sm text-content-tertiary">
               We've been notified. Please try refreshing the page or come back later.
             </p>
             <button
               type="button"
               onClick={() => this.setState({ hasError: false, error: null })}
-              className="px-4 py-2 rounded-lg bg-primary-500 text-white hover:bg-primary-600 transition-colors text-sm font-medium"
+              className="btn-primary px-4 py-2 rounded-lg text-sm font-medium"
             >
               Try again
             </button>

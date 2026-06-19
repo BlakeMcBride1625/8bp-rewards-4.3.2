@@ -5,7 +5,7 @@ import { logger } from '../services/LoggerService';
 
 const router = express.Router();
 
-// Initialize services
+// Initialise services
 const validationService = new ValidationService();
 const dbService = DatabaseService.getInstance();
 

@@ -70,7 +70,6 @@ const SupportTicketsManager: React.FC = () => {
 		fetchTickets();
 	}, [filter, ticketType]);
 
-	// WebSocket for real-time updates
 	const { newMessage: wsNewMessage, consumeNewMessage } = useTicketMessages(selectedTicket?.id || null);
 
 	useEffect(() => {
@@ -79,7 +78,6 @@ const SupportTicketsManager: React.FC = () => {
 		}
 	}, [selectedTicket]);
 
-	// Handle new WebSocket messages
 	useEffect(() => {
 		if (wsNewMessage && selectedTicket) {
 			setMessages((prev) => [...prev, wsNewMessage]);
@@ -170,7 +168,6 @@ const SupportTicketsManager: React.FC = () => {
 			setShowCloseModal(false);
 			setCloseReason('');
 			await fetchTickets();
-			// Update selected ticket
 			const updatedTicket = tickets.find(t => t.id === selectedTicket.id);
 			if (updatedTicket) {
 				setSelectedTicket({ ...updatedTicket, status: 'closed' });
@@ -259,7 +256,7 @@ const SupportTicketsManager: React.FC = () => {
 	if (isLoading) {
 		return (
 			<div className="flex items-center justify-center h-64">
-				<Loader className="w-8 h-8 animate-spin text-primary-500" />
+				<Loader className="w-8 h-8 animate-spin text-content-tertiary" />
 			</div>
 		);
 	}
@@ -271,7 +268,7 @@ const SupportTicketsManager: React.FC = () => {
 				<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
 					<div className="md:col-span-2">
 						<div className="relative">
-							<Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+							<Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-content-tertiary" />
 							<input
 								type="text"
 								placeholder="Search tickets..."
@@ -307,11 +304,11 @@ const SupportTicketsManager: React.FC = () => {
 				<div className="lg:col-span-1 space-y-6">
 					{/* Email Tickets */}
 					<div className="card">
-						<h3 className="text-lg font-semibold text-text-primary mb-4">
+						<h3 className="text-lg font-semibold text-content-primary mb-4">
 							Email Tickets (8RET-EN)
 						</h3>
 						{emailTickets.length === 0 ? (
-							<p className="text-sm text-text-secondary text-center py-4">
+							<p className="text-sm text-content-secondary text-center py-4">
 								No email tickets
 							</p>
 						) : (
@@ -322,28 +319,28 @@ const SupportTicketsManager: React.FC = () => {
 										onClick={() => setSelectedTicket(ticket)}
 										className={`w-full text-left p-3 rounded-lg border transition-colors ${
 											selectedTicket?.id === ticket.id
-												? 'bg-primary-50 dark:bg-primary-900/20 border-primary-500 dark:border-primary-400'
-												: 'border-gray-200 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/5'
+												? 'bg-surface-elevated border-white/20 shadow-glow-sm'
+												: 'border-border hover:bg-surface-hover'
 										}`}
 									>
 										<div className="flex items-start justify-between mb-1">
-											<span className="text-sm font-medium text-text-primary">
+											<span className="text-sm font-medium text-content-primary">
 												{ticket.ticket_number}
 											</span>
 											{ticket.status === 'open' ? (
-												<span className="px-2 py-0.5 text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">
+												<span className="px-2 py-0.5 text-xs bg-green-500/10 text-green-400 rounded">
 													Open
 												</span>
 											) : (
-												<span className="px-2 py-0.5 text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded">
+												<span className="px-2 py-0.5 text-xs bg-surface-secondary text-content-secondary rounded">
 													Closed
 												</span>
 											)}
 										</div>
-										<p className="text-xs text-text-secondary truncate">
+										<p className="text-xs text-content-secondary truncate">
 											{ticket.subject}
 										</p>
-										<p className="text-xs text-text-secondary mt-1">
+										<p className="text-xs text-content-secondary mt-1">
 											{formatDate(ticket.created_at)}
 										</p>
 									</button>
@@ -354,11 +351,11 @@ const SupportTicketsManager: React.FC = () => {
 
 					{/* Website Tickets */}
 					<div className="card">
-						<h3 className="text-lg font-semibold text-text-primary mb-4">
+						<h3 className="text-lg font-semibold text-content-primary mb-4">
 							Website Tickets (8RWT-WN)
 						</h3>
 						{websiteTickets.length === 0 ? (
-							<p className="text-sm text-text-secondary text-center py-4">
+							<p className="text-sm text-content-secondary text-center py-4">
 								No website tickets
 							</p>
 						) : (
@@ -369,28 +366,28 @@ const SupportTicketsManager: React.FC = () => {
 										onClick={() => setSelectedTicket(ticket)}
 										className={`w-full text-left p-3 rounded-lg border transition-colors ${
 											selectedTicket?.id === ticket.id
-												? 'bg-primary-50 dark:bg-primary-900/20 border-primary-500 dark:border-primary-400'
-												: 'border-gray-200 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/5'
+												? 'bg-surface-elevated border-white/20 shadow-glow-sm'
+												: 'border-border hover:bg-surface-hover'
 										}`}
 									>
 										<div className="flex items-start justify-between mb-1">
-											<span className="text-sm font-medium text-text-primary">
+											<span className="text-sm font-medium text-content-primary">
 												{ticket.ticket_number}
 											</span>
 											{ticket.status === 'open' ? (
-												<span className="px-2 py-0.5 text-xs bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded">
+												<span className="px-2 py-0.5 text-xs bg-green-500/10 text-green-400 rounded">
 													Open
 												</span>
 											) : (
-												<span className="px-2 py-0.5 text-xs bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded">
+												<span className="px-2 py-0.5 text-xs bg-surface-secondary text-content-secondary rounded">
 													Closed
 												</span>
 											)}
 										</div>
-										<p className="text-xs text-text-secondary truncate">
+										<p className="text-xs text-content-secondary truncate">
 											{ticket.category || ticket.subject}
 										</p>
-										<p className="text-xs text-text-secondary mt-1">
+										<p className="text-xs text-content-secondary mt-1">
 											{formatDate(ticket.created_at)}
 										</p>
 									</button>
@@ -405,13 +402,13 @@ const SupportTicketsManager: React.FC = () => {
 					{selectedTicket ? (
 						<div className="card flex flex-col h-[800px]">
 							{/* Header */}
-							<div className="border-b border-gray-200 dark:border-white/10 pb-4 mb-4">
+							<div className="border-b border-border pb-4 mb-4">
 								<div className="flex items-center justify-between mb-2">
 									<div>
-										<h3 className="text-lg font-semibold text-text-primary">
+										<h3 className="text-lg font-semibold text-content-primary">
 											{selectedTicket.ticket_number}
 										</h3>
-										<p className="text-sm text-text-secondary">
+										<p className="text-sm text-content-secondary">
 											{selectedTicket.ticket_type === 'email' ? 'Email Ticket' : 'Website Ticket'} • {formatDate(selectedTicket.created_at)}
 										</p>
 									</div>
@@ -419,34 +416,34 @@ const SupportTicketsManager: React.FC = () => {
 										{selectedTicket.status === 'open' && (
 											<button
 												onClick={() => setShowCloseModal(true)}
-												className="px-3 py-1.5 text-sm bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 rounded-lg hover:bg-yellow-200 dark:hover:bg-yellow-900/40"
+												className="px-3 py-1.5 text-sm bg-yellow-500/10 text-yellow-400 rounded-lg hover:bg-yellow-500/20"
 											>
 												Close
 											</button>
 										)}
 										<button
 											onClick={() => handleDeleteTicket(selectedTicket.id)}
-											className="p-1.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded"
+											className="p-1.5 text-status-error hover:bg-status-error/10 rounded"
 										>
 											<Trash2 className="w-4 h-4" />
 										</button>
 									</div>
 								</div>
 								<div className="mt-2">
-									<p className="text-sm text-text-primary">
+									<p className="text-sm text-content-primary">
 										<strong>Subject:</strong> {selectedTicket.subject}
 									</p>
 									{selectedTicket.category && (
-										<p className="text-sm text-text-secondary mt-1">
+										<p className="text-sm text-content-secondary mt-1">
 											<strong>Category:</strong> {selectedTicket.category}
 										</p>
 									)}
 									{selectedTicket.close_reason && (
-										<div className="mt-3 p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
-											<p className="text-sm font-medium text-yellow-800 dark:text-yellow-200 mb-1">
+										<div className="mt-3 p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
+											<p className="text-sm font-medium text-yellow-400 mb-1">
 												Close Reason:
 											</p>
-											<p className="text-sm text-yellow-700 dark:text-yellow-300">
+											<p className="text-sm text-yellow-300">
 												{selectedTicket.close_reason}
 											</p>
 										</div>
@@ -456,8 +453,8 @@ const SupportTicketsManager: React.FC = () => {
 
 							{/* Attachments */}
 							{attachments.length > 0 && (
-								<div className="mb-4 pb-4 border-b border-gray-200 dark:border-white/10">
-									<h4 className="text-sm font-semibold text-text-primary mb-2">
+								<div className="mb-4 pb-4 border-b border-border">
+									<h4 className="text-sm font-semibold text-content-primary mb-2">
 										Attachments ({attachments.length})
 									</h4>
 									<div className="space-y-2">
@@ -465,18 +462,18 @@ const SupportTicketsManager: React.FC = () => {
 											<button
 												key={attachment.id}
 												onClick={() => downloadAttachment(attachment.id, attachment.file_name)}
-												className="w-full flex items-center justify-between p-2 bg-gray-50 dark:bg-white/5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 transition-colors"
+												className="w-full flex items-center justify-between p-2 bg-surface-secondary rounded-lg hover:bg-surface-hover transition-colors"
 											>
 												<div className="flex items-center space-x-2 flex-1 min-w-0">
-													<FileText className="w-4 h-4 text-gray-400 flex-shrink-0" />
-													<span className="text-sm text-text-secondary truncate">
+													<FileText className="w-4 h-4 text-content-tertiary flex-shrink-0" />
+													<span className="text-sm text-content-secondary truncate">
 														{attachment.file_name}
 													</span>
-													<span className="text-xs text-gray-400 flex-shrink-0">
+													<span className="text-xs text-content-tertiary flex-shrink-0">
 														({formatFileSize(attachment.file_size)})
 													</span>
 												</div>
-												<Download className="w-4 h-4 text-primary-500 flex-shrink-0" />
+												<Download className="w-4 h-4 text-content-secondary flex-shrink-0" />
 											</button>
 										))}
 									</div>
@@ -486,8 +483,8 @@ const SupportTicketsManager: React.FC = () => {
 							{/* Messages */}
 							<div className="flex-1 overflow-y-auto space-y-4 mb-4">
 								{messages.length === 0 ? (
-									<div className="text-center py-8 text-text-secondary">
-										<MessageSquare className="w-12 h-12 mx-auto mb-3 text-gray-300 dark:text-gray-600" />
+									<div className="text-center py-8 text-content-secondary">
+										<MessageSquare className="w-12 h-12 mx-auto mb-3 text-content-tertiary" />
 										<p>No messages yet</p>
 									</div>
 								) : (
@@ -501,10 +498,10 @@ const SupportTicketsManager: React.FC = () => {
 											<div
 												className={`max-w-[80%] rounded-lg p-3 ${
 													msg.sender_type === 'admin'
-														? 'bg-blue-500 text-white'
+														? 'bg-surface-hover text-content-primary'
 														: msg.sender_type === 'user'
-														? 'bg-primary-500 text-white'
-														: 'bg-gray-100 dark:bg-white/5 text-text-secondary'
+														? 'bg-surface-elevated text-content-primary'
+														: 'bg-surface-secondary text-content-secondary'
 												}`}
 											>
 												<p className="text-sm whitespace-pre-wrap">{msg.message}</p>
@@ -512,7 +509,7 @@ const SupportTicketsManager: React.FC = () => {
 													className={`text-xs mt-1 ${
 														msg.sender_type === 'admin' || msg.sender_type === 'user'
 															? 'text-white/70'
-															: 'text-text-secondary'
+															: 'text-content-secondary'
 													}`}
 												>
 													{formatDate(msg.created_at)}
@@ -554,7 +551,7 @@ const SupportTicketsManager: React.FC = () => {
 									</button>
 								</div>
 							) : (
-								<div className="p-3 bg-gray-50 dark:bg-white/5 rounded-lg text-center text-sm text-text-secondary">
+								<div className="p-3 bg-surface-secondary rounded-lg text-center text-sm text-content-secondary">
 									This ticket is closed. You cannot send new messages.
 								</div>
 							)}
@@ -562,8 +559,8 @@ const SupportTicketsManager: React.FC = () => {
 					) : (
 						<div className="card flex items-center justify-center h-[800px]">
 							<div className="text-center">
-								<MessageSquare className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-								<p className="text-text-secondary">
+								<MessageSquare className="w-16 h-16 text-content-tertiary mx-auto mb-4" />
+								<p className="text-content-secondary">
 									Select a ticket to view details
 								</p>
 							</div>
@@ -574,13 +571,13 @@ const SupportTicketsManager: React.FC = () => {
 
 			{/* Close Ticket Modal */}
 			{showCloseModal && selectedTicket && (
-				<div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+				<div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
 					<motion.div
 						initial={{ opacity: 0, scale: 0.9 }}
 						animate={{ opacity: 1, scale: 1 }}
 						className="card max-w-md w-full mx-4"
 					>
-						<h3 className="text-lg font-semibold text-text-primary mb-4">
+						<h3 className="text-lg font-semibold text-content-primary mb-4">
 							Close Ticket {selectedTicket.ticket_number}
 						</h3>
 						<div className="mb-4">
@@ -619,4 +616,3 @@ const SupportTicketsManager: React.FC = () => {
 };
 
 export default SupportTicketsManager;
-

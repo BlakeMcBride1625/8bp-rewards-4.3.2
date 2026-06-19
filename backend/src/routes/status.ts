@@ -84,7 +84,7 @@ router.get('/scheduler', async (req, res): Promise<void> => {
       if (!schedulerService) {
         res.json({
           status: 'not_initialized',
-          message: 'Scheduler service not initialized'
+          message: 'Scheduler service not initialised'
         });
         return;
       }

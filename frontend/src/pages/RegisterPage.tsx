@@ -55,13 +55,13 @@ const RegisterPage: React.FC = () => {
           className="max-w-md w-full"
         >
           <div className="card text-center">
-            <div className="w-16 h-16 bg-green-100 dark:bg-gradient-to-br dark:from-green-500 dark:to-green-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg dark:shadow-green-500/40">
-              <CheckCircle className="w-8 h-8 text-green-600 dark:text-white" />
+            <div className="w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center mx-auto mb-4 shadow-glow-sm">
+              <CheckCircle className="w-8 h-8 text-green-400" />
             </div>
-            <h2 className="text-2xl font-bold text-text-primary mb-2">
+            <h2 className="text-2xl font-bold text-content-primary mb-2">
               Registration Successful!
             </h2>
-            <p className="text-text-secondary mb-6">
+            <p className="text-content-secondary mb-6">
               Your account has been registered for automated reward claiming. 
               You'll start receiving rewards automatically every 6 hours.
             </p>
@@ -87,13 +87,13 @@ const RegisterPage: React.FC = () => {
       >
         <div className="card">
           <div className="text-center mb-10">
-            <div className="w-16 h-16 bg-primary-100 dark:bg-gradient-to-br dark:from-blue-500 dark:to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg dark:shadow-blue-500/40">
-              <UserPlus className="w-8 h-8 text-primary-600 dark:text-text-dark-highlight" />
+            <div className="w-16 h-16 bg-surface-elevated rounded-full flex items-center justify-center mx-auto mb-4 shadow-glow-sm">
+              <UserPlus className="w-8 h-8 text-content-primary" />
             </div>
-            <h1 className="text-2xl font-bold text-text-primary mb-2">
+            <h1 className="text-2xl font-bold text-content-primary mb-2">
               Register Your Account
             </h1>
-            <p className="text-text-secondary">
+            <p className="text-content-secondary">
               Enter your 8 Ball Pool details to start receiving automated rewards.
             </p>
           </div>
@@ -122,7 +122,7 @@ const RegisterPage: React.FC = () => {
                 }}
               />
               {errors.eightBallPoolId && (
-                <div className="flex items-center space-x-1 mt-1 text-red-600 text-sm">
+                <div className="flex items-center space-x-1 mt-1 text-red-400 text-sm">
                   <AlertCircle className="w-4 h-4" />
                   <span>{errors.eightBallPoolId.message}</span>
                 </div>
@@ -151,7 +151,7 @@ const RegisterPage: React.FC = () => {
                 placeholder="Your username"
               />
               {errors.username && (
-                <div className="flex items-center space-x-1 mt-1 text-red-600 text-sm">
+                <div className="flex items-center space-x-1 mt-1 text-red-400 text-sm">
                   <AlertCircle className="w-4 h-4" />
                   <span>{errors.username.message}</span>
                 </div>
@@ -167,11 +167,11 @@ const RegisterPage: React.FC = () => {
             </button>
           </form>
 
-          <div className="mt-8 p-4 bg-blue-50 dark:bg-gradient-to-br dark:from-background-dark-tertiary dark:to-background-dark-quaternary rounded-lg border border-transparent dark:border-dark-accent-navy shadow-lg dark:shadow-dark-accent-navy/20">
-            <h3 className="text-sm font-medium text-blue-800 dark:text-text-dark-primary mb-2">
+          <div className="mt-8 p-4 bg-surface-secondary rounded-lg border border-border shadow-glow-sm">
+            <h3 className="text-sm font-medium text-content-primary mb-2">
               How to find your 8 Ball Pool User ID:
             </h3>
-            <ol className="text-sm text-blue-700 dark:text-text-dark-secondary space-y-1">
+            <ol className="text-sm text-content-secondary space-y-1">
               <li>1. Open 8 Ball Pool game</li>
               <li>2. Go to your profile</li>
               <li>3. Look for your User ID number</li>
@@ -180,9 +180,9 @@ const RegisterPage: React.FC = () => {
           </div>
 
           <div className="mt-6 text-center">
-            <p className="text-sm text-text-secondary">
+            <p className="text-sm text-content-secondary">
               Already registered?{' '}
-              <Link to="/leaderboard" className="text-primary-600 hover:text-primary-700 font-medium">
+              <Link to="/leaderboard" className="text-content-primary hover:text-content-secondary font-medium">
                 Check the leaderboard
               </Link>
             </p>
@@ -194,11 +194,3 @@ const RegisterPage: React.FC = () => {
 };
 
 export default RegisterPage;
-
-
-
-
-
-
-
-

@@ -27,7 +27,7 @@ export async function generateTicketNumber(type: 'email' | 'website'): Promise<s
     );
     
     if (result.rows.length === 0) {
-      // Initialize if doesn't exist
+      // Initialise if doesn't exist
       await client.query(
         'INSERT INTO ticket_sequences (type, last_number) VALUES ($1, 1)',
         [type]
